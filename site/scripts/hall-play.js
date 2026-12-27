@@ -13,6 +13,83 @@
     if (ctx) enableRainbow(ctx);
   }
 
+  function glint(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size * .8, size);
+    ctx.fillStyle = '#fffdeb';
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    for (let i = 0; i < 4; i++) {
+      ctx.quadraticCurveTo(.07, -.07, 1, 0);
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw only the rainbow glint. All clouds stay in the original painting.
+  function glimmerRainbow() {
+    const sky = document.createElement('canvas');
+    sky.width = 320;
+    sky.height = 180;
+    const ctx = sky.getContext('2d');
+    if (!ctx) return;
+    sky.className = 'window-sky';
+    sky.setAttribute('aria-hidden', 'true');
+    painting.querySelector('.lucky-bottle').before(sky);
+    ctx.translate(-980, 0);
+    const panes = new Path2D('M1019 82 L1099 75 V158 H1019 Z M1115 73 L1192 67 V162 H1115 Z M1209 65 L1234 62 Q1264 92 1279 142 L1209 157 Z');
+
+    function draw(t) {
+      ctx.clearRect(980, 0, 320, 180);
+      ctx.save();
+      ctx.clip(panes);
+      const sweep = t % 6.5 / 4.5;
+      if (sweep < 1) {
+        const x = 988 + 264 * sweep;
+        const y = 101 + .00275 * (x - 1086) ** 2;
+        const light = ctx.createRadialGradient(x, y, 0, x, y, 31);
+        light.addColorStop(0, '#fffddce6');
+        light.addColorStop(.4, '#fff6bd75');
+        light.addColorStop(1, '#fff0ad00');
+        ctx.fillStyle = light;
+        ctx.fillRect(x - 31, y - 31, 62, 62);
+        for (const [px, py] of [[1038, 108], [1081, 96], [1133, 105], [1179, 123], [1218, 148]]) {
+          const size = 12 * Math.max(0, 1 - Math.abs(x - px) / 24) ** 2;
+          if (size) glint(ctx, px, py, size);
+        }
+      }
+      ctx.restore();
+    }
+
+    let visible = true;
+    let frame;
+    let last = 0;
+    function tick(now) {
+      if (now - last >= 40) {
+        draw(now / 1000);
+        last = now;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      sky.hidden = reduced.matches;
+      if (visible && !sky.hidden && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }).observe(painting);
+    }
+    reduced.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+  if (painting?.querySelector('.lucky-bottle')) glimmerRainbow();
+
   function enableRainbow(ctx) {
     const { canvas } = ctx;
     canvas.className = 'rainbow-trail';
@@ -41,8 +118,9 @@
     const clamp = t => Math.max(0, Math.min(1, t));
     const ease = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
     const steps = 180;
-    const outbound = samplePath('M469 253 C475 93 620 22 765 71 S923 166 1015 121 C1090 84 1192 105 1255 246');
-    const returning = samplePath('M1255 246 C1226 31 974 -28 849 136');
+    const bottleX = 1360 * parseFloat(getComputedStyle(painting).getPropertyValue('--bottle-x') || '92.2') / 100;
+    const outbound = samplePath(`M469 253 C475 93 620 22 765 71 S923 166 1015 121 C1096 80 1146 122 ${bottleX} 246`);
+    const returning = samplePath(`M${bottleX} 246 C1148 40 966 -28 849 136`);
     function samplePath(d) {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
@@ -63,21 +141,6 @@
       light.addColorStop(1, color + '00');
       ctx.fillStyle = light;
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-    }
-
-    function glint(x, y, size) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(size * .8, size);
-      ctx.fillStyle = '#fffdeb';
-      ctx.beginPath();
-      ctx.moveTo(0, -1);
-      for (let i = 0; i < 4; i++) {
-        ctx.quadraticCurveTo(.07, -.07, 1, 0);
-        ctx.rotate(Math.PI / 2);
-      }
-      ctx.fill();
-      ctx.restore();
     }
 
     function charge(power, angle) {
@@ -119,8 +182,8 @@
 
       ctx.globalAlpha = power;
       glow(469, 253, 64, '#fff38a');
-      glint(469, 253, 23 + 11 * power);
-      glint(485, 271, 9);
+      glint(ctx, 469, 253, 23 + 11 * power);
+      glint(ctx, 485, 271, 9);
       ctx.globalAlpha = 1;
     }
 
@@ -135,7 +198,7 @@
         ctx.rect(0, 0, 1360, 544);
         ctx.rect(1100, 66, 12, 115);
         ctx.rect(1194, 62, 10, 116);
-        ctx.rect(1202, 173, 82, 11);
+        ctx.rect(1112, 175, 82, 11);
         ctx.clip('evenodd');
       }
       ctx.lineJoin = 'round';
@@ -160,39 +223,69 @@
         if (i < first || i > last) continue;
         const { x, y, nx, ny } = curve[i];
         const offset = Math.sin(i * 2.3) * (32 + 11 * Math.cos(time * 3 + i));
-        glint(x + offset * nx, y + offset * ny, 6 + 6 * Math.sin(i + time * 8));
+        glint(ctx, x + offset * nx, y + offset * ny, 6 + 6 * Math.sin(i + time * 8));
       }
       ctx.restore();
       const tip = curve[last];
       glow(tip.x, tip.y, 68, '#fff6b5');
-      glint(tip.x, tip.y, 32);
+      glint(ctx, tip.x, tip.y, 32);
+    }
+
+    // The sprites have transparent padding. Confine the drop and moving
+    // highlights to the glass so nothing lands on the table below it.
+    const glass = new Path2D('M-32 286 C-58 206 58 206 32 286 V290 Q50 298 49 326 Q37 392 49 465 V482 Q0 501 -49 482 V465 Q-37 392 -49 326 Q-50 298 -32 290 Z');
+    function liquidEdge(rise, t, drop = false) {
+      ctx.save();
+      ctx.translate(bottleX, 0);
+      ctx.clip(glass);
+      if (drop) {
+        const y = 246 + 231 * ease(t / .16);
+        glow(0, y, 39, '#fff7ba');
+        glint(ctx, 0, y, 16);
+      } else {
+        const y = 511 - 302 * rise;
+        const width = y < 290 ? 28 : 42;
+        ctx.globalAlpha = Math.sqrt(Math.sin(Math.PI * rise));
+        ctx.save();
+        ctx.translate(0, y);
+        ctx.scale(1, .28);
+        glow(0, 0, width * 1.35, '#fffbc4');
+        ctx.restore();
+        for (let i = -2; i <= 2; i++) {
+          const phase = t * 13 + i * 2;
+          glint(ctx, i * width * .36, y + 4 * Math.sin(phase), 6 + 5 * Math.cos(phase));
+        }
+      }
+      ctx.restore();
     }
 
     function dauber(t) {
       if (t < 0) return;
-      if (t >= .2) setFilled(true);
-      const fade = 1 - ease((t - .84) / .64);
-      ctx.globalAlpha = fade;
-      glow(1255, 249, 70, '#fffcb6');
-      glint(1255, 249, 22);
-      glow(1255, 250 + 109 * ease(t / .23), 55, '#ffffdc');
-      const light = ease((t - .08) / .2) * fade;
-      ctx.globalAlpha = light;
-      glow(1254, 358, 96, '#ffda26');
-      glow(1254, 358, 43, '#fff9aa');
+      // Send a drop through the cap, then follow the rising edge of the
+      // rainbow layer. The star only switches on once the cap is full.
+      if (!filled && t < .8) {
+        painting.classList.add('is-filling');
+        liquidEdge(ease((t - .16) / .64), t, t < .16);
+        return;
+      }
+      setFilled(true);
+      const burst = t - .8;
+      ctx.globalAlpha = ease(burst / .12) * (1 - ease((burst - .25) / .65));
+      glow(bottleX, 358, 96, '#ffda26');
+      glow(bottleX, 358, 43, '#fff9aa');
       ctx.fillStyle = '#fffde3';
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const a = i * Math.PI / 5;
         const r = i % 2 ? 10 : 20;
-        ctx.lineTo(1254 + Math.sin(a) * r, 358 - Math.cos(a) * r);
+        ctx.lineTo(bottleX + Math.sin(a) * r, 358 - Math.cos(a) * r);
       }
       ctx.fill();
       for (let i = 0; i < 12; i++) {
         const a = i * turn / 12;
-        const phase = clamp((t - .15 - i % 3 * .08) / .88);
+        const phase = clamp((burst - i % 3 * .055) / .72);
         const radius = 19 + (60 + i % 3 * 13) * (1 - (1 - phase) ** 3);
-        glint(1254 + radius * Math.cos(a), 358 + radius * Math.sin(a), 15 * Math.sin(Math.PI * phase));
+        glint(ctx, bottleX + radius * Math.cos(a), 358 + radius * Math.sin(a), 15 * Math.sin(Math.PI * phase));
       }
       ctx.globalAlpha = 1;
     }
@@ -292,10 +385,13 @@
       const t = (now - pouring.start) / 1000;
       if (t >= 1.62 || reduced.matches) return reset();
       clear();
+      // Draw the last of the stored color up through the tip just as the
+      // tail of the returning ribbon leaves the bottle.
+      if (t >= .08 && t < .66) liquidEdge(ease((t - .08) / .58), t);
       if (t < .28) {
         const y = 358 - 110 * ease(t / .18);
-        glow(1254, y, 52, '#fffac0');
-        glint(1254, y, 20);
+        glow(bottleX, y, 52, '#fffac0');
+        glint(ctx, bottleX, y, 20);
       }
       ribbon(clamp((t - .14) / .54), ease((t - .66) / .52), t, returning);
       const landed = t - .68;
@@ -314,7 +410,7 @@
           ctx.beginPath();
           ctx.arc(x, y, size, 0, turn);
           ctx.fill();
-          glint(x - size * .32, y - size * .32, size * .58);
+          glint(ctx, x - size * .32, y - size * .32, size * .58);
         }
         ctx.restore();
       }
@@ -331,6 +427,7 @@
         surface = layer.getContext('2d');
       }
       pouring = { tint: tint(lastColor), start: performance.now() };
+      painting.classList.add('is-draining');
       window.playSiteSound?.('rainbow', 1.55, reduced.matches ? 0 : .14);
       if (reduced.matches) reset();
       else frame = requestAnimationFrame(pour);
@@ -341,7 +438,7 @@
       status.textContent = 'Use Lucky’s 7 to fill the dauber first.';
       if (painting.classList.contains('needs-fill')) return;
       painting.classList.add('needs-fill');
-      hintTimer = setTimeout(clearHint, 1550);
+      hintTimer = setTimeout(clearHint, 1950);
     }
     function clearHint() {
       clearTimeout(hintTimer);
@@ -350,6 +447,7 @@
 
     marker.addEventListener('click', () => {
       if (!picture?.naturalWidth) return;
+      if (pouring || (!filled && painting.classList.contains('rainbow-active'))) return;
       if (!filled) return showHowToFill();
       reset();
       setFilled(false);
@@ -366,7 +464,7 @@
     function reset() {
       cancelAnimationFrame(frame);
       source = null;
-      painting.classList.remove('rainbow-active');
+      painting.classList.remove('rainbow-active', 'is-filling', 'is-draining');
       if (reduced.matches) button.setAttribute('aria-pressed', 'false');
       else button.removeAttribute('aria-pressed');
       if (pouring) {
@@ -388,7 +486,7 @@
     }
     function draw(now) {
       const time = (now - launch) / 1000;
-      if (launch && time >= 2.48) {
+      if (launch && time >= 2.7) {
         setFilled(true);
         return reset();
       }
@@ -454,7 +552,7 @@
         window.playSiteSound?.('rainbow');
         charge(1, 5.4);
         ribbon(1, 0, 1);
-        dauber(.6);
+        dauber(1.1);
         button.setAttribute('aria-pressed', 'true');
       } else if (!event.detail && source === null) {
         // Activation from assistive technology without a preceding press.
@@ -473,57 +571,127 @@
   const picker = guide.querySelector('.hall-picker');
   if (picker?.querySelector('details')) {
     const halls = [...picker.querySelectorAll('details')];
-    let playing = !reduced.matches;
+    const tracks = new Map(Array.from(document.querySelectorAll('audio[data-hall-music]'),
+      track => [track.dataset.hallMusic, track]));
+    let currentTrack;
     let visible = true;
-    let timer;
     const controls = document.createElement('div');
     controls.className = 'hall-controls';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    controls.append(toggle);
+    function control(label, className) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.setAttribute('aria-label', label);
+      controls.append(button);
+      return button;
+    }
+    const preview = control('View bingo set', 'hall-preview-toggle');
+    const music = control('Hall music', 'hall-music');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const notes = document.createElementNS(icon.namespaceURI, 'path');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.append(notes);
+    music.append(icon);
+    const previous = control('Previous hall', 'hall-prev');
+    const next = control('Next hall', 'hall-next');
+    const announcement = document.createElement('span');
+    announcement.className = 'hall-reader';
+    announcement.setAttribute('role', 'status');
+    controls.append(announcement);
     picker.prepend(controls);
+
+    function showPieces(show) {
+      picker.classList.toggle('show-pieces', show);
+      preview.setAttribute('aria-expanded', String(show));
+      preview.textContent = show ? 'Back' : 'View bingo set';
+      preview.setAttribute('aria-label', show ? 'Back to hall' : preview.textContent);
+    }
+    showPieces(false);
+    const selectedHall = () => halls.find(hall => hall.open) || halls[0];
+    function updateMusicButton() {
+      music.setAttribute('aria-pressed', String(Boolean(currentTrack)));
+      music.title = currentTrack ? 'Mute hall music' : 'Play hall music';
+      notes.setAttribute('d', 'M9 18V5l11-2v12M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0' +
+        (currentTrack ? '' : 'M3 3l18 18'));
+    }
+    function setMusic(track) {
+      if (track === currentTrack) return;
+      currentTrack?.pause();
+      currentTrack = track;
+      updateMusicButton();
+      if (!track) return;
+      // A quick switch can interrupt the previous room before playback starts.
+      track.play().catch(error => {
+        if (error.name === 'AbortError' || currentTrack !== track) return;
+        setMusic(null);
+        announcement.textContent = 'Hall music is unavailable right now.';
+      });
+    }
+    updateMusicButton();
+    music.addEventListener('click', () => {
+      setMusic(currentTrack ? null : tracks.get(selectedHall().dataset.hall));
+    });
 
     function select(hall) {
       for (const item of halls) item.open = item === hall;
+      if (currentTrack) setMusic(tracks.get(hall.dataset.hall));
+      announcement.textContent = hall.querySelector('.hall-caption b').textContent;
+      window.playSiteSound?.('hall-select');
     }
-    function schedule() {
-      clearTimeout(timer);
-      if (!playing || !visible || document.hidden) return;
-      timer = setTimeout(() => {
-        const current = halls.findIndex(item => item.open);
-        select(halls[(current + 1) % halls.length]);
-        schedule();
-      }, 4500);
-    }
-    function setPlaying(value) {
-      playing = value;
-      toggle.classList.toggle('paused', !playing);
-      toggle.setAttribute('aria-label', playing ? 'Pause hall tour' : 'Play hall tour');
-      schedule();
+    function step(direction) {
+      const index = halls.indexOf(selectedHall());
+      const hall = halls[(index + direction + halls.length) % halls.length];
+      select(hall);
+      return hall;
     }
     for (const hall of halls) {
-      const thumbnail = hall.querySelector('summary');
-      thumbnail.addEventListener('focus', () => setPlaying(false));
-      thumbnail.addEventListener('click', event => {
+      hall.querySelector('summary').addEventListener('click', event => {
         event.preventDefault();
-        setPlaying(false);
         select(hall);
-        window.playSiteSound?.('hall-select');
       });
     }
-    toggle.addEventListener('click', () => setPlaying(!playing));
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    preview.addEventListener('click', () => showPieces(!picker.classList.contains('show-pieces')));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && visible && picker.classList.contains('show-pieces')) showPieces(false);
+    });
+    picker.addEventListener('keydown', event => {
+      if (!['ArrowRight', 'ArrowLeft'].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      const selected = step(event.key === 'ArrowRight' ? 1 : -1);
+      if (event.target.closest('summary')) selected.querySelector('summary').focus({ preventScroll: true });
+    });
+
+    // Leave vertical scrolling and pinch zoom to the browser.
+    let swipe;
+    picker.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || !event.target.closest('.hall-view')) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      picker.setPointerCapture(event.pointerId);
+    });
+    picker.addEventListener('pointerup', event => {
+      if (event.pointerId !== swipe?.id) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      if (Math.abs(dx) > Math.max(35, Math.abs(dy) * 1.4)) step(dx < 0 ? 1 : -1);
+      swipe = null;
+    });
+    picker.addEventListener('lostpointercapture', event => {
+      if (event.pointerId !== swipe?.id) return;
+      swipe = null;
+    });
     if ('IntersectionObserver' in window) {
-      visible = false;
       new IntersectionObserver(([entry]) => {
-        visible = entry.intersectionRatio >= .4;
-        schedule();
-      }, { threshold: .4 }).observe(picker);
+        visible = entry.isIntersecting;
+        if (!visible) setMusic(null);
+      }).observe(picker.querySelector('.hall-controls'));
     }
-    reduced.addEventListener('change', () => setPlaying(!reduced.matches));
-    document.addEventListener('visibilitychange', schedule);
-    window.addEventListener('pagehide', () => clearTimeout(timer));
-    window.addEventListener('pageshow', schedule);
-    setPlaying(playing);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setMusic(null);
+    });
+    window.addEventListener('pagehide', () => setMusic(null));
   }
 
   const cage = guide.querySelector('.bingo-cage');

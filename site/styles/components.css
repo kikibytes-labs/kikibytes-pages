@@ -826,6 +826,22 @@
 .project-card a:has(.live) { --project-color: #7fe1b1; }
 .project-art { overflow: hidden; border-radius: 1.1rem; }
 .project-art img { width: 100%; }
+.hall-cover {
+  position: relative;
+  margin-inline: -1.5% -3.5%;
+}
+.hall-cover::after {
+  content: "";
+  position: absolute;
+  left: 79.5%;
+  top: 39%;
+  width: 11%;
+  height: 54.4%;
+  background:
+    url("/assets/projects/lucky-hall/green-dauber.webp") center / 100% 100% no-repeat,
+    radial-gradient(ellipse 37% 3.8% at 50% 93%, #071002 40%, #0b1706b8 74%, transparent),
+    radial-gradient(ellipse 56% 7% at 55% 93%, #121806bc 22%, transparent 92%);
+}
 .project-info {
   align-items: center;
   column-gap: .75rem;
@@ -865,11 +881,11 @@
 }
 .project-card a:is(:hover, :focus-visible) :is(h2, h3) { color: var(--project-color); }
 .project-card a:is(:hover, :focus-visible) .project-arrow { transform: translateX(.4rem); }
-.project-art img { transition: transform .4s; }
+.project-art > :is(img, .hall-cover) { transition: transform .4s; }
 @media (hover: hover) {
-  .project-card a:hover img { transform: scale(1.035); }
+  .project-card a:hover .project-art > :is(img, .hall-cover) { transform: scale(1.035); }
 }
-.project-card a:active img { transform: scale(.98); }
+.project-card a:active .project-art > :is(img, .hall-cover) { transform: scale(.98); }
 
 /* Footer */
 .site-footer { background: var(--color-nav); border-top: 1px solid var(--color-line); }

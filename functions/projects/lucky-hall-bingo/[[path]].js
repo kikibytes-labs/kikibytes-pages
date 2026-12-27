@@ -3,7 +3,7 @@ const route = '/projects/lucky-hall-bingo/';
 const about = new URL('https://luckyhallbingo.com/about/');
 const images = /^\/(?:brand|about\/(?:art|assets))\/[a-zA-Z0-9_/-]+\.webp$/;
 const tags = new Set('section article div h1 h2 h3 h4 p a img span b i small strong em ul ol li details summary br svg path circle ellipse'.split(' '));
-const attributes = new Set('class id aria-label aria-labelledby aria-hidden aria-disabled alt width height loading decoding fetchpriority data-text open viewbox d cx cy r rx ry fill stroke stroke-width'.split(' '));
+const attributes = new Set('class id aria-label aria-labelledby aria-hidden aria-disabled alt width height loading decoding fetchpriority data-text data-hall open viewbox d cx cy r rx ry fill stroke stroke-width'.split(' '));
 
 async function gameFile(path, type) {
   // Never forward a visitor's request, cookies, query string or credentials.
@@ -84,7 +84,9 @@ async function gameContent(response) {
     })
     .transform(response).text();
 
-  if (headings !== 1 || inside || !mainClass.split(/\s+/).includes('hall-guide')) {
+  // Only use live markup compatible with the dauber and hall preview controls.
+  if (headings !== 1 || inside || !mainClass.split(/\s+/).includes('hall-guide') ||
+      !result.includes('class="lucky-bottle"') || !result.includes('data-hall="classic-lucky-hall"')) {
     throw new Error('Incompatible Lucky Hall content');
   }
   return '<div class="game-content' + (mainClass ? ' ' + mainClass : '') + '">' + result + '</div>';
@@ -148,7 +150,9 @@ async function serve(request, assets) {
         (await gameFile(path, 'text/css')).text()));
       // A studio release can precede the corresponding game release.
       // Keep the interactive fallback and its styles together in that window.
-      if (!styles[1].includes('.hall-guide')) throw new Error('Incompatible Lucky Hall styles');
+      if (!styles[1].includes('.hall-guide') || !styles[1].includes('.window-sky') || !styles[1].includes('.hall-music')) {
+        throw new Error('Incompatible Lucky Hall styles');
+      }
       body = gameStyles(styles.join('\n'));
     } else {
       const content = await gameContent(await gameFile(about, 'text/html'));

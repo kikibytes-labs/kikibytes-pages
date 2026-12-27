@@ -31,10 +31,10 @@
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/components.css?v=30">
-    <link rel="stylesheet" href="/styles/pages.css?v=48">
+    <link rel="stylesheet" href="/styles/pages.css?v=58">
     <script src="/scripts/sounds.js?v=7" defer></script>
-    <script src="/scripts/site.js?v=31" defer></script>
-    <script src="/scripts/skitch.js?v=16" defer></script>
+    <script src="/scripts/site.js?v=32" defer></script>
+    <script src="/scripts/skitch.js?v=24" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="skitch-page" id="top">
@@ -81,12 +81,49 @@
           <img class="metro-art" src="/assets/projects/skitch/twilight-metro.webp" width="1296" height="432" alt="Skitch’s violet metro train on an elevated curve above the city skyline" fetchpriority="high">
           <div class="metro-lights" aria-hidden="true">
             <svg class="skyline-windows" viewBox="0 0 1296 432" fill="none">
-              <path d="M639 161v6 M698 148v5 M766 109v8 M1017 101v5 M1098 86v5 M1198 109v6"/>
-              <path d="M677 229v5 M704 174v5 M761 53v5 M790 125v7 M1021 87v4 M1117 97v4 M1253 149v6"/>
-              <path d="M646 187v5 M693 134v5 M757 136v9 M802 115v4 M1066 117v3 M1092 116v5 M1203 86v5"/>
-              <path d="M612 183v4 M699 242v6 M771 91v8 M1021 118v4 M1113 78v4 M1172 119v3 M1193 99v6"/>
+              <path d="M641 161v5 M703 147v5 M766 136v11 M1017.5 101v5 M1113 86v4 M1197 111v5"/>
+              <path d="M576 224v7 M673 179v5 M764 52v7 M794 158v4 M1102.5 125v5 M1203 98v5"/>
+              <path d="M649.5 187v4 M693 134v5 M756 159v15 M1017.5 86v4 M1087 116v5 M1122 78v4"/>
+              <path d="M612 183v4 M699.5 242v8 M767 70v16 M1113 115v4 M1172 145v5 M1193 100v8"/>
+              <path d="M606.5 201v4 M645 170v5 M703 165v5 M770 118v7 M1087 77v5 M1122 97v4"/>
+              <path d="M636 178v4 M680 229v4 M693 174v4 M765 35v5 M761 159v15 M1113 77v4 M1203 78v6"/>
             </svg>
             <i></i><i></i><span class="carriage-windows"></span>
+            <svg class="skyline-visitors" viewBox="0 0 1296 432" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <defs>
+                <clipPath id="rooftops">
+                  <path d="M600 0H800V178L776 183L749 178L730 190L720 187V127H714V122H690V128H684V156L665 161V151L655 149L629 154V172H600Z"/>
+                </clipPath>
+                <image id="swing-pose" href="/assets/projects/skitch/sunset-silverback.webp" width="288" height="332"/>
+                <clipPath id="torso"><path d="M0 0H288V332H102V190Q76 175 81 145H0Z"/></clipPath>
+                <clipPath id="upper-arm"><path d="M40 207L78 145Q94 121 117 134Q139 147 124 166L94 207L71 233Q53 240 40 207Z"/></clipPath>
+                <clipPath id="forearm"><path d="M0 223L47 206Q73 194 78 223L46 332H0Z"/></clipPath>
+                <g id="night-bat" fill="#080e2b" stroke="#888fea" stroke-width=".45">
+                  <path d="M-3-5L0-3 3-5 2 1 0 6-2 1Z"/>
+                  <g class="bat-wings" stroke="none">
+                    <path d="M0 0Q-9-11-21-9Q-16-6-16 1Q-10-3-8 4Q-5 1 0 6Q5 1 8 4Q10-3 16 1Q16-6 21-9Q9-11 0 0"/>
+                    <path d="M-21-9Q-9-11 0 0Q9-11 21-9" fill="none" stroke="#a5aaff" stroke-width=".6"/>
+                  </g>
+                </g>
+              </defs>
+              <g class="silverback" clip-path="url(#rooftops)">
+                <g class="tower-climb">
+                  <image class="climbing-pose" href="/assets/projects/skitch/climbing-silverback.webp" x="678" y="15" width="95" height="109"/>
+                  <g class="swing-pose">
+                    <g transform="translate(678 15) scale(.33)">
+                      <use href="#swing-pose" clip-path="url(#torso)"/>
+                      <g class="swing-arm">
+                        <use href="#swing-pose" clip-path="url(#upper-arm)"/>
+                        <g class="swing-elbow">
+                          <use href="#swing-pose" clip-path="url(#forearm)"/>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g class="moon-bats"></g>
+            </svg>
           </div>
         </div>
       </section>
@@ -95,8 +132,8 @@
         <div class="container">
           <div class="trip-copy">
             <h2 id="sample-title">Next stop<span>?</span></h2>
-            <p class="ride-prompt">A sample ride from Harbor to Market covers a third of the Sunset Line. Both stations count as visits.</p>
-            <div class="stop-picker" role="group" aria-label="Choose an exit on the sample Sunset Line" hidden>
+            <p class="ride-prompt">This first ride on the Sunset Line goes from Harbor to Market.</p>
+            <div class="stop-picker" role="group" aria-label="Select a destination or return to the start at Harbor" hidden>
               <div class="rail" aria-hidden="true">
                 <i></i>
                 <svg viewBox="0 0 44 44" fill="none">
@@ -107,12 +144,45 @@
                   <circle cx="30" cy="29" r="2.5" fill="#ffdb85"/>
                 </svg>
               </div>
-              <span>Harbor</span>
+              <button type="button" aria-pressed="false" aria-label="Harbor, start over">Harbor</button>
               <button type="button" aria-pressed="true">Market</button>
               <button type="button" aria-pressed="false">Park</button>
               <button type="button" aria-pressed="false">Hilltop</button>
             </div>
-            <p class="trip-summary" role="status" aria-atomic="true"><strong>One stop, four stamps.</strong> One for the ride, one for the area and one for each station.</p>
+            <p class="trip-summary" role="status" aria-atomic="true"><strong>4 stamps for your ride to Market</strong> You earn First Ride and New Area, plus a stamp each for Harbor and Market.</p>
+            <ul class="earned-stamps" aria-label="Stamps earned on this ride">
+              <li>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <rect x="7" y="4" width="18" height="20" rx="5"/>
+                  <path d="M7 15h18M16 9v6m-3-8h6M11 24l-3 4m13-4 3 4M9 27h14M12 20h.2m7.6 0h.2"/>
+                </svg>
+                First Ride
+              </li>
+              <li>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M3 9l9-4 8 4 9-4v18l-9 4-8-4-9 4Zm9-4v18m8-14v18"/>
+                </svg>
+                New Area
+              </li>
+              <li>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <g><path d="M16 29C12 24 6 19 6 13a10 10 0 0 1 20 0c0 6-6 11-10 16Z"/><circle cx="16" cy="13" r="4"/></g>
+                </svg>
+                Harbor
+              </li>
+              <li>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path data-stop-icon="1" d="M5 13h22l-3-7H8zM7 13v13h18V13M12 26v-8h8v8M13 6l-1 7m7-7 1 7"/>
+                  <path data-stop-icon="2" d="M16 4 8 15h4L5 23h22l-7-8h4ZM16 23v5"/>
+                  <path data-stop-icon="3" d="m3 25 12-20 6 10 3-4 6 14zM10 14l4 2 3-3 4 2"/>
+                </svg>
+                <span data-exit-stamp>Market</span>
+              </li>
+              <li aria-hidden="true">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 16 7 7L26 9" stroke-width="3.5"/></svg>
+                Line Complete
+              </li>
+            </ul>
           </div>
           <div class="travel-keepsake" aria-hidden="true">
             <div class="passport-cover">
@@ -132,7 +202,7 @@
                   <path id="stamp-arc" d="M23 61a37 37 0 0 1 74 0" stroke="none"/>
                   <path id="stamp-base" d="M15 60a45 45 0 0 0 90 0" stroke="none"/>
                   <text text-anchor="middle" fill="currentColor" stroke="none">
-                    <textPath href="#stamp-arc" startOffset="50%" data-seal>FIRST RIDE</textPath>
+                    <textPath href="#stamp-arc" startOffset="50%" data-seal>MARKET</textPath>
                     <textPath href="#stamp-base" startOffset="50%">SKITCH</textPath>
                   </text>
                   <g stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -140,14 +210,6 @@
                       <rect x="39" y="33" width="42" height="46" rx="11"/>
                       <path d="M40 59h40M60 45v14M53 39h14M50 79l-6 8m26-8 6 8M46 84h28"/>
                       <circle cx="49" cy="69" r="2"/><circle cx="71" cy="69" r="2"/>
-                    </g>
-                    <g class="stamp-stop">
-                      <path d="M60 87C52 78 39 64 39 51a21 21 0 0 1 42 0c0 13-13 27-21 36Z"/>
-                      <circle cx="60" cy="51" r="8"/>
-                    </g>
-                    <g class="stamp-complete">
-                      <circle cx="60" cy="59" r="25"/>
-                      <path d="m46 59 10 10 18-20" stroke-width="6"/>
                     </g>
                   </g>
                 </svg>
@@ -184,41 +246,13 @@
           <details>
             <summary>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="5" y="2" width="14" height="20" rx="3"/>
-                <path d="M12 6v8m-3-3 3 3 3-3m-4.5 7h3"/>
-              </svg>
-              Can I download Skitch yet?
-            </summary>
-            <p>Not yet. Skitch is in development for iOS and Android.</p>
-          </details>
-          <details>
-            <summary>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/>
-              </svg>
-              Why isn’t my ride showing up on the map?
-            </summary>
-            <p>A route number alone doesn’t tell Skitch how far you rode. Open the ride in your Log, choose the route and confirm where you got on and off. Skitch highlights just that stretch. If the route isn’t available in your city’s transit catalog yet, the ride stays in your Log until you can match it.</p>
-          </details>
-          <details>
-            <summary>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 20V10a9 9 0 0 1 18 0v10M6 22l3-4m9 4-3-4M8 20h8"/>
                 <rect x="7" y="7" width="10" height="10" rx="2"/>
                 <path d="M7 12h10m-7.5 2.5h.1m4.8 0h.1"/>
               </svg>
-              Can I log a ride underground?
+              Can I replay a trip, stop by stop?
             </summary>
-            <p>Yes. Download your transit system before heading underground. Even without a signal, you can pick the route and stops by hand and save the ride on your phone.</p>
-          </details>
-          <details>
-            <summary>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-5v6l4 2"/>
-              </svg>
-              What if I only remember part of an old trip?
-            </summary>
-            <p>Save what you remember in the Log, even if the date is a mystery. You can fill in the gaps later. If your rides are already in a spreadsheet, import an Excel or CSV file.</p>
+            <p>Open a ride ticket and tap the map to follow the route in full screen. Pause at any stop or swipe to the next leg to retrace a trip with transfers.</p>
           </details>
           <details>
             <summary>
@@ -226,9 +260,9 @@
                 <path d="M12 22C9 18 4 13.5 4 10a8 8 0 1 1 16 0c0 3.5-5 8-8 12Z"/>
                 <circle cx="12" cy="10" r="3"/>
               </svg>
-              Does passing through a station count as a visit?
+              Do I get a stamp for a station I ride through?
             </summary>
-            <p>A visit counts when you get on or off. On a ride from Harbor to Park, the stretch through Market fills in on your map. Hop off at Market another day to earn its station stamp.</p>
+            <p>Station stamps mark where you get on or off. Ride from Harbor to Park and the whole stretch fills in on your map. Hop off at Market on another trip to collect its stamp.</p>
           </details>
           <details>
             <summary>
@@ -236,9 +270,9 @@
                 <circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/>
                 <path d="M8 5h9.5a3.5 3.5 0 0 1 0 7h-11a3.5 3.5 0 0 0 0 7H16"/>
               </svg>
-              Can I finish a line over several trips?
+              Do I need to ride every branch in both directions?
             </summary>
-            <p>Yes. Ride one branch this weekend and another next month. Once you’ve covered every regular stretch of the line, you earn the Line Complete stamp. Either direction counts.</p>
+            <p>One ride over each stretch counts, in either direction. If two branches share a stretch, you only need to ride it once. Cover every stretch in regular service to earn the Line Complete stamp.</p>
           </details>
           <details>
             <summary>
@@ -249,7 +283,7 @@
               </svg>
               What’s included in Passport Plus?
             </summary>
-            <p>Passport Plus lets you set route goals, group rides into trip diaries, compare two years of travel and preview souvenir prints. It also removes ads and includes optional Auto Detect, which can start a journey for you on supported routes.</p>
+            <p>Set route goals, group rides into trip diaries, compare two years of travel and preview souvenir prints. Plus also removes ads and offers optional Auto Detect on supported routes.</p>
           </details>
         </div>
       </section>
@@ -316,7 +350,14 @@
       </div>
     </footer>
     <audio data-effect="nightfall" src="/assets/projects/skitch/sounds/nightfall.mp3" preload="none"></audio>
-    <audio data-effect="daytime" src="/assets/projects/skitch/sounds/daytime.mp3" preload="none"></audio>
+    <audio data-effect="daytime" src="/assets/projects/skitch/sounds/daytime.mp3?v=5" preload="none"></audio>
+    <audio data-effect="bats" src="/assets/projects/skitch/sounds/flutter.mp3" preload="none"></audio>
+    <audio data-effect="gorilla" src="/assets/projects/skitch/sounds/gorilla-grunt.mp3" preload="none">
+      Gorilla Single Grunt 5, recorded by R. Salmi for
+      <a href="https://huggingface.co/datasets/apecalls/recordings">ApeCalls</a>
+      (<a href="https://doi.org/10.64898/2026.12.02.769195">Rossi et al., 2026</a>).
+      Trimmed, filtered and faded under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    </audio>
     <audio data-effect="next-stop" src="/assets/projects/skitch/sounds/next-stop.mp3?v=7" preload="none"></audio>
     <audio data-effect="bus-ding" src="/assets/projects/skitch/sounds/bus-ding.mp3" preload="none"></audio>
   </body>

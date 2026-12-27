@@ -107,8 +107,10 @@ function introduce(button, delay = 680) {
   if (!noHover.matches) return;
   playOnceInView(button, () => {
     if (button.matches('.is-playing, :focus-visible')) return;
+    const visible = { opacity: 1 };
+    if (button.matches('.skyline-trigger')) visible.pointerEvents = 'auto';
     button.querySelector('.play-hint').animate([
-      { opacity: 0 }, { opacity: 1 }, { opacity: 1 }, { opacity: 0 }
+      { opacity: 0 }, visible, visible, { opacity: 0 }
     ], { delay, duration: 2400 });
   }, .8);
 }

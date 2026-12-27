@@ -424,7 +424,7 @@ strong {
 }
 
 
-.welcome-painting { position: relative; }
+.welcome-painting { position: relative; --bottle-x: 85%; }
 .welcome-painting img { width: 100%; }
 .welcome .hall-width, .welcome-scene::after, .welcome-scene > i { pointer-events: none; }
 .welcome-copy { pointer-events: auto; }
@@ -536,8 +536,68 @@ strong {
   width: 13.6%;
   aspect-ratio: 1;
 }
+/* 320 × 180 sky detail, aligned to x = 980 in the original artwork. */
+.window-sky {
+  position: absolute;
+  left: 72.058824%;
+  top: 0;
+  width: 23.529412%;
+  height: 33.088235%;
+  pointer-events: none;
+}
+.window-sky[hidden] { display: none; }
+/* Keep the artwork proportional even when the touch target expands to 44px. */
+.lucky-bottle {
+  position: absolute;
+  left: var(--bottle-x);
+  top: 39%;
+  translate: -50% 0;
+  width: 11%;
+  height: 54.4%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 37% 3.8% at 50% 93%, #071002 40%, #0b1706b8 74%, transparent),
+    radial-gradient(ellipse 56% 7% at 55% 93%, #121806bc 22%, transparent 92%);
+}
+.lucky-bottle::before, .lucky-bottle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/projects/lucky-hall/green-dauber.webp") center / 100% 100% no-repeat;
+}
+.lucky-bottle::before { filter: drop-shadow(0 1px 1px #12200a9c); }
+.lucky-bottle::after {
+  /* Match the colored pixels inside the two differently padded game sprites.
+     Keep the green silhouette and its contact shadow still underneath. */
+  inset: -1.04% 1% -.86% 0;
+  background-image: url("/assets/projects/lucky-hall/rainbow-dauber.webp");
+  clip-path: inset(100% 0 0);
+}
+.welcome-painting.is-draining .lucky-bottle::after {
+  clip-path: inset(0 0 100%);
+  transition: clip-path .58s cubic-bezier(.3333, 0, .6667, 1) .08s;
+}
+.welcome-painting.is-filling .lucky-bottle::after,
+.welcome-painting:has(.is-filled) .lucky-bottle::after {
+  clip-path: inset(0);
+  transition: clip-path .64s cubic-bezier(.3333, 0, .6667, 1) .16s;
+}
+/* A small kick as the last bit of color settles or leaves the tip.
+   Only the sprites move. The shadow and the tap target stay put. */
+.lucky-bottle::before, .lucky-bottle::after { transform-origin: 50% 94%; }
+.is-filling .lucky-bottle::before, .is-filling .lucky-bottle::after {
+  animation: bottle-settle .34s .74s ease-out;
+}
+.is-draining .lucky-bottle::before, .is-draining .lucky-bottle::after {
+  animation: bottle-settle .34s .6s ease-out;
+}
+@keyframes bottle-settle {
+  22% { rotate: 1.55deg; }
+  48% { rotate: -1.2deg; }
+  73% { rotate: .65deg; }
+}
 .lucky-dauber {
-  left: 92.2%;
+  left: var(--bottle-x);
   top: 40%;
   width: max(9.3%, 44px);
   height: 52%;
@@ -565,18 +625,24 @@ strong {
 .needs-fill .lucky-dauber::before,
 .needs-fill .lucky-dauber::after {
   opacity: 0;
-  animation: empty-star .38s ease-in-out 2;
+  animation: empty-star .34s ease-in-out 2;
 }
 .needs-fill .lucky-seven button::after {
-  inset: 15.8% 13.24% 22.56% 24.04%;
+  inset: 15.9% 16% 22.5% 22.4%;
   background: radial-gradient(ellipse closest-side, #ffed7c22 52%, #fff6b49e 92%, #fff9db 99%);
   box-shadow: 0 0 6px 1px #ffe38f, 0 0 18px 3px #ffb621ae;
-  animation: find-seven 1.45s ease-out both;
+  animation: find-seven 1.35s .48s ease-in-out both;
 }
-@keyframes empty-star { 42% { opacity: 1; } }
+.needs-fill .lucky-seven .play-hint {
+  transition-delay: .48s;
+}
+@keyframes empty-star {
+  0%, 100% { opacity: 0; scale: .84; }
+  44% { opacity: .92; scale: 1; }
+}
 @keyframes find-seven {
   0%, 100% { opacity: 0; }
-  27%, 72% { opacity: 1; }
+  23%, 62% { opacity: 1; }
 }
 @keyframes star-pulse {
   from { scale: .82; opacity: .8; }
@@ -695,28 +761,125 @@ strong {
   pointer-events: auto;
 }
 .hall-controls button:is(:hover, :focus-visible) { color: var(--hall-gold); }
-.hall-controls button::before {
+.hall-music svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hall-controls .hall-music[aria-pressed="true"] {
+  color: var(--hall-gold);
+  border-color: currentColor;
+  background: #08251ef5;
+}
+.hall-view {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.hall-controls .hall-preview-toggle {
+  left: .65rem;
+  right: auto;
+  border-radius: 2rem;
+  width: auto;
+  padding-inline: 1rem;
+  font: 600 1rem/1 var(--hall-type);
+}
+.hall-controls :is(.hall-prev, .hall-next) {
+  top: 42%;
+  translate: 0 -50%;
+}
+.hall-controls .hall-prev { left: .6rem; right: auto; }
+.hall-controls :is(.hall-prev, .hall-next)::before {
   content: "";
-  width: 5px;
-  height: 14px;
-  border-inline: 4px solid;
-  box-sizing: content-box;
+  width: .65rem;
+  height: .65rem;
+  border: solid currentColor;
+  border-width: 3px 3px 0 0;
+  rotate: 45deg;
+  margin-right: .25rem;
 }
-.hall-controls .paused::before {
-  width: 0;
-  height: 0;
-  margin-left: 3px;
-  border: 8px solid transparent;
-  border-left: 13px solid currentColor;
-  border-right: 0;
+.hall-controls .hall-prev::before { rotate: -135deg; margin: 0 0 0 .25rem; }
+.hall-pieces {
+  z-index: 1;
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #0c131a61, #030d17a8);
 }
+.show-pieces .hall-pieces { display: block; }
+.show-pieces .hall-caption p { display: none; }
+.show-pieces .hall-caption { text-align: center; }
+.hall-picker .hall-pieces img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  transform: none;
+  filter: drop-shadow(0 5px 6px #0007);
+}
+.hall-picker [open] .hall-pieces > img {
+  position: absolute;
+  top: 3%;
+  left: 47%;
+  height: 80%;
+  translate: -50% 0;
+  rotate: -8deg;
+  animation: deal-card .38s ease-out;
+}
+.hall-pieces span {
+  position: absolute;
+  height: 31%;
+  right: 21%;
+  bottom: 20%;
+  container-type: size;
+  aspect-ratio: 1;
+  animation: roll-piece .5s ease-out;
+}
+.hall-picker .hall-pieces span img { width: 100%; }
+/* The game positions each number on the enamel disc, excluding hats and halos. */
+.hall-pieces .classic-hall-ball { --face-y: 48.1%; }
+.hall-pieces .circus-carnival-ball { --face-y: 47.25%; }
+.hall-pieces .pirate-ship-ball { --face-x: 49.14%; --face-y: 56.15%; }
+.hall-pieces .icy-tundra-ball { --face-x: 49.14%; --face-y: 44.66%; }
+.hall-pieces .retro-vegas-ball { --face-y: 47.78%; }
+.hall-pieces .celestial-angelic-ball { --face-y: 53.3%; }
+.hall-pieces b {
+  position: absolute;
+  left: var(--face-x, 50%);
+  top: var(--face-y);
+  translate: -50% -50%;
+  color: #291806;
+  font: 650 26cqh/.94 var(--hall-type);
+  text-align: center;
+  z-index: 1;
+}
+.hall-pieces small { display: block; font-size: .54em; }
+@keyframes deal-card {
+  from { opacity: 0; translate: -70% 25%; rotate: -19deg; }
+}
+@keyframes roll-piece {
+  from { translate: 100% -15%; rotate: 105deg; opacity: 0; }
+  76% { translate: -6% 0; rotate: -8deg; }
+}
+@media (max-width: 760px) {
+  .hall-controls { aspect-ratio: 10 / 7; }
+  .hall-controls .hall-preview-toggle { font-size: .88rem; padding-inline: .72rem; }
+  .hall-controls :is(.hall-prev, .hall-next) { top: 39%; }
+  .show-pieces .hall-controls :is(.hall-prev, .hall-next) { top: 52%; }
+  .hall-picker [open] .hall-pieces > img { height: 74%; top: 6%; left: 49%; }
+}
+
+
 .hall-view {
   border-radius: clamp(1rem, 2vw, 1.7rem);
   overflow: hidden;
   background: #0b261e;
   box-shadow: 0 1rem 2rem #0004, 0 0 0 1.5px #ffcc7166;
 }
-.hall-view img { width: 100%; filter: brightness(1.05) contrast(1.035); transform: scale(1.25); }
+.hall-view img { pointer-events: none; }
+.hall-view > img { width: 100%; filter: brightness(1.05) contrast(1.035); transform: scale(1.25); }
 .hall-view::after {
   content: "";
   position: absolute;
@@ -748,7 +911,7 @@ strong {
   text-wrap: balance;
 }
 .hall-picker:has([open]) .default-hall { visibility: hidden; }
-.hall-picker [open] .hall-view img { animation: look-around .46s ease-out; }
+.hall-picker [open] .hall-view > img { animation: look-around .46s ease-out; }
 @keyframes look-around { from { scale: 1.04; opacity: .65; } }
 
 
@@ -1043,7 +1206,7 @@ strong {
 }
 .hall-guide .needs-fill:not(.rainbow-active) .lucky-seven .play-hint { opacity: 1; }
 .hall-guide .lucky-dauber .play-hint { left: auto; right: 0; transform: none; }
-.hall-guide .rainbow-active .lucky-seven .play-hint,
+.hall-guide :is(.rainbow-active, .is-draining) .play-hint,
 .hall-guide [aria-disabled="true"] .play-hint { opacity: 0; }
 .hall-guide .sample-card .play-hint { bottom: 115%; }
 @media (max-width: 760px) {
@@ -2012,7 +2175,7 @@ button.collection {
   .hall-picker { position: relative; padding-top: calc(70% + .8rem); }
   .hall-view, .hall-controls { transform: none; width: 100%; top: 0; }
   .hall-view { aspect-ratio: 10 / 7; }
-  .hall-view img { height: 100%; object-fit: cover; transform: scale(1.04); }
+  .hall-view > img { height: 100%; object-fit: cover; transform: scale(1.04); }
   .hall-caption { padding: 2rem 4% .8rem; }
   .hall-caption p { margin-inline: auto; }
   .hall-picker summary img { aspect-ratio: 2.15; min-height: 44px; }

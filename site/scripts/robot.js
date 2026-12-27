@@ -284,8 +284,8 @@
     if (phase === 'ready') {
       const touch = noHover.matches;
       label('KIKI’S LAB DASH', 35, 28, 2, '#4b2852', 3);
-      label('KIKI’S LAB', 35, 25, 2, '#ffbd49', 3);
-      label('DASH', 159, 25, 2, '#68f7ef', 3);
+      label('KIKI’S', 35, 25, 2, '#ffbd49', 3);
+      label('LAB DASH', 115, 25, 2, '#68f7ef', 3);
       const action = touch ? 'TAP' : hop.matches(':focus-visible') ? 'SPACE' : 'CLICK';
       label(action + ' TO JUMP', touch ? 59 : 47, 55, 2, '#fffadb');
     } else {
