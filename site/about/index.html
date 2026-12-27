@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Learn about KikiBytes Labs, an independent software studio building thoughtful apps and games.">
-    <meta name="theme-color" content="#050b15">
+    <meta name="description" content="How a shift at a bingo hall and a few transit spreadsheets inspired Lucky Hall Bingo and Skitch at KikiBytes Labs, an indie studio in New York City.">
+    <meta name="theme-color" content="#10112b">
     <link rel="canonical" href="https://www.kikibytes.com/about/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="KikiBytes Labs">
     <meta property="og:title" content="About — KikiBytes Labs">
-    <meta property="og:description" content="Meet the independent software studio building thoughtful apps and games with creativity, quality, and care.">
+    <meta property="og:description" content="Inside the New York City studio behind Lucky Hall Bingo and Skitch.">
     <meta property="og:url" content="https://www.kikibytes.com/about/">
     <meta property="og:image" content="https://www.kikibytes.com/assets/banners/about.webp">
     <meta property="og:image:width" content="2172">
@@ -17,7 +17,7 @@
     <meta property="og:image:alt" content="About KikiBytes Labs illustrated banner">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="About — KikiBytes Labs">
-    <meta name="twitter:description" content="Meet the independent software studio building thoughtful apps and games.">
+    <meta name="twitter:description" content="Inside the New York City studio behind Lucky Hall Bingo and Skitch.">
     <meta name="twitter:image" content="https://www.kikibytes.com/assets/banners/about.webp">
     <meta name="twitter:image:alt" content="About KikiBytes Labs illustrated banner">
     <title>About — KikiBytes Labs</title>
@@ -27,22 +27,21 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="msapplication-TileImage" content="/assets/icons/cat-head-favicon-192.png">
+    <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css">
-    <link rel="stylesheet" href="/styles/pages.css">
-    <script src="/scripts/site.js" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=2">
+    <link rel="stylesheet" href="/styles/pages.css?v=2">
+    <script src="/scripts/site.js?v=2" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
-  <body class="about-page">
-    <div class="site-loader" role="status" aria-label="Loading KikiBytes Labs">
-      <img src="/assets/icons/cat-head.webp" width="121" height="100" alt="">
-    </div>
+  <body class="about-page" id="top">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/" aria-label="KikiBytes Labs home">
-          <img src="/assets/brand/logo.webp" width="156" height="55" alt="KikiBytes Labs">
+          <img src="/assets/icons/cat-head.webp" width="121" height="100" alt="">
+          <span>KikiBytes <b>Labs</b></span>
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
           <span class="sr-only">Open navigation</span>
@@ -52,103 +51,99 @@
           <a href="/">Home</a>
           <a class="is-active" href="/about/" aria-current="page">About</a>
           <a href="/projects/">Projects</a>
-          <a href="/contact/">Contact</a>
+          <a href="/contact/">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="m3 6 9 7 9-7"></path>
+            </svg>
+            Contact
+          </a>
         </nav>
       </div>
     </header>
 
     <main id="main-content">
-      <section class="page-hero" aria-labelledby="page-title">
+      <section class="studio-hero" aria-labelledby="page-title">
+        <picture>
+          <source media="(max-width: 600px)" srcset="/assets/banners/stargazing-mobile.webp" width="1024" height="1536">
+          <img class="studio-scene" src="/assets/banners/stargazing.webp" width="1609" height="977" alt="The KikiBytes tabby stargazing over New York City" fetchpriority="high">
+        </picture>
         <div class="container">
-          <div class="page-hero-copy">
-            <p class="eyebrow">About KikiBytes Labs</p>
-            <h1 id="page-title">Indie studio.<br>Real passion.</h1>
-            <p>Thoughtfully crafted apps, games, and digital experiences.</p>
+          <div class="studio-copy">
+            <h1 id="page-title">Inside<br><span>the lab.</span></h1>
+            <p>We’re a New York City studio with a soft spot for bingo nights and long subway rides.</p>
+            <a class="button button-primary" href="/projects/">Explore projects <span aria-hidden="true">→</span></a>
           </div>
-          <div class="page-hero-art" aria-hidden="true">
-            <img src="/assets/banners/about.webp" width="2172" height="724" alt="" decoding="async" fetchpriority="high">
+        </div>
+        <svg class="horizon" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 29Q270 0 681 25T1440 6V56H0Z"></path>
+        </svg>
+      </section>
+
+      <section class="section" aria-labelledby="story-title">
+        <div class="container studio-story">
+          <div class="prose">
+            <h2 id="story-title">One more round.<br>One more stop.</h2>
+            <p>We kept a list of things we’d love to build after work. That list became KikiBytes Labs.</p>
+            <p><a class="bingo-link" href="/projects/lucky-hall-bingo/">Lucky Hall Bingo</a> grew out of a shift at a bingo hall and the thrill of being one number away.</p>
+            <p><a class="train-link" href="/projects/skitch-transit-passport/">Skitch</a> started with a question. What if a spreadsheet of subway rides could become a passport?</p>
+            <p>We build both with respect for your time and privacy.</p>
+          </div>
+          <div class="illustration sketchbook" aria-hidden="true">
+            <img src="/assets/illustrations/studio-sketchbook.webp" width="840" height="840" alt="" loading="lazy" decoding="async">
+            <svg viewBox="0 0 840 840" aria-hidden="true">
+              <g class="bingo-ink" fill="#ff4724">
+                <circle cx="186" cy="426" r="19"></circle>
+                <circle cx="265" cy="314" r="19"></circle>
+              </g>
+              <g class="train-ink" fill="#fffcc9">
+                <path d="M489 512Q497 473 528 473C565 463 584 501 611 494Q652 496 674 452Q709 406 740 415" pathLength="1" fill="none" stroke="#ffbc48" stroke-width="16" stroke-linecap="round"></path>
+                <circle cx="487" cy="334" r="14"></circle>
+                <circle cx="612" cy="326" r="14"></circle>
+              </g>
+            </svg>
           </div>
         </div>
       </section>
 
-      <section class="section content-section" aria-labelledby="who-we-are-title">
-        <div class="container prose">
-          <p class="section-title-label">The story</p>
-          <h2 id="who-we-are-title">Professional experience. Indie curiosity.</h2>
-          <p>KikiBytes Labs grew from a simple habit: years of building production systems and applications professionally kept producing more ideas worth bringing to life.</p>
-          <p>That background in designing, engineering, and supporting software that needs to be reliable, maintainable, and useful shapes everything here. KikiBytes Labs brings the same care and experience to apps and games with more room for experimentation and personality.</p>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="values-title">
+      <section class="studio-invite skyline" aria-labelledby="contact-title">
         <div class="container">
-          <div class="values-layout">
-            <div class="about-values-art" aria-hidden="true">
-              <img src="/assets/illustrations/about-values.webp" width="509" height="490" alt="" loading="lazy" decoding="async">
-            </div>
-            <div class="values-cards-column">
-              <h2 id="values-title" class="section-title-label">Guiding principles</h2>
-              <div class="value-grid">
-                <article class="value-card">
-                  <img class="value-card-icon" src="/assets/icons/idea.webp" width="65" height="100" alt="">
-                  <h3>Big ideas</h3>
-                  <p>Stay curious, explore new possibilities, and give good ideas room to grow.</p>
-                </article>
-                <article class="value-card">
-                  <img class="value-card-icon" src="/assets/icons/ribbon.webp" width="67" height="100" alt="">
-                  <h3>Quality standards</h3>
-                  <p>Professional standards, thoughtful details, and pride in everything that ships.</p>
-                </article>
-                <article class="value-card">
-                  <img class="value-card-icon" src="/assets/icons/balloon.webp" width="67" height="100" alt="">
-                  <h3>Pure joy</h3>
-                  <p>The best software balances thoughtful design with creativity, warmth, and a little fun.</p>
-                </article>
-                <article class="value-card">
-                  <img class="value-card-icon" src="/assets/icons/earth.webp" width="104" height="100" alt="">
-                  <h3>People first</h3>
-                  <p>Building for the community, with respect for people’s time, privacy, and trust.</p>
-                </article>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section home-cta" aria-labelledby="about-cta-title">
-        <div class="container home-cta-inner">
-          <div>
-            <p class="section-title-label">Keep in touch</p>
-            <h2 id="about-cta-title">Have a question? Let’s talk.</h2>
-            <p>Thoughts on KikiBytes Labs or one of the projects? Feedback is always welcome.</p>
-          </div>
+          <h2 id="contact-title">Say hello to the lab<span>.</span></h2>
+          <p>What should we put on the list next?</p>
           <a class="button button-primary" href="/contact/">Get in touch <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-grid">
-        <div class="footer-brand">
+      <div class="container">
+        <div class="footer-main">
           <a class="brand" href="/" aria-label="KikiBytes Labs home">
-            <img src="/assets/brand/logo.webp" width="156" height="55" alt="KikiBytes Labs">
+            <img src="/assets/brand/logo.webp" width="156" height="55" alt="KikiBytes Labs" loading="lazy">
           </a>
-          <p>Building apps and games with creativity, quality, and care.</p>
-          <small>© 2026 KikiBytes LLC</small>
-        </div>
-        <div>
-          <h2 class="footer-heading">Navigation</h2>
-          <nav class="footer-links" aria-label="Footer navigation">
-            <a href="/">Home</a><a href="/about/">About</a><a href="/projects/">Projects</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>
+          <nav class="footer-links" aria-labelledby="footer-navigation">
+            <h2 class="footer-heading sr-only" id="footer-navigation">Navigation</h2>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+            <a href="/projects/">Projects</a>
           </nav>
-        </div>
-        <div>
-          <h2 class="footer-heading">Connect</h2>
           <div class="social-links">
-            <a class="social-icon-link" href="https://www.instagram.com/kikibytes/" rel="noreferrer" aria-label="Instagram"><img src="/assets/icons/instagram.webp" width="51" height="50" alt=""></a>
-            <a class="social-icon-link" href="https://www.facebook.com/profile.php?id=61588637222576" rel="noreferrer" aria-label="Facebook"><img src="/assets/icons/facebook.webp" width="51" height="50" alt=""></a>
-            <a class="social-icon-link" href="mailto:hello@kikibytes.com" aria-label="Email KikiBytes Labs"><img src="/assets/icons/email.webp" width="50" height="50" alt=""></a>
+            <h2 class="footer-heading sr-only">Connect</h2>
+            <a class="social-icon-link" href="https://www.instagram.com/kikibytes/" rel="noreferrer" aria-label="Instagram"><img src="/assets/icons/instagram.webp" width="51" height="50" alt="" loading="lazy"></a>
+            <a class="social-icon-link" href="https://www.facebook.com/profile.php?id=61588637222576" rel="noreferrer" aria-label="Facebook"><img src="/assets/icons/facebook.webp" width="51" height="50" alt="" loading="lazy"></a>
+            <a class="social-icon-link" href="mailto:hello@kikibytes.com" aria-label="Email KikiBytes Labs"><img src="/assets/icons/email.webp" width="50" height="50" alt="" loading="lazy"></a>
           </div>
+        </div>
+        <div class="footer-meta">
+          <small>© 2026 KikiBytes LLC</small>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a class="back-to-top" href="#top" aria-label="Back to top">
+            <span>Back to top</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20V4m-7 7 7-7 7 7"></path>
+            </svg>
+          </a>
         </div>
       </div>
     </footer>

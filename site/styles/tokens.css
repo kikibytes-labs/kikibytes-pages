@@ -1,36 +1,56 @@
 :root {
-  --color-ink: #f7f8fb;
-  --color-muted: #a9b3c4;
-  --color-muted-strong: #d4dbe7;
-  --color-bg: #050b15;
-  --color-bg-soft: #0a1422;
-  --color-surface: #0d1a2a;
-  --color-line: rgba(174, 193, 218, .18);
-  --color-orange: #ff8a00;
-  --color-orange-bright: #ffad2f;
-  --color-blue: #29b8ff;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --heading-1-size: clamp(2.75rem, 6vw, 5.7rem);
-  --heading-2-size: clamp(2rem, 4vw, 3.3rem);
-  --heading-3-size: clamp(1.45rem, 2vw, 2rem);
-  --heading-line-height: 1.08;
-  --heading-tracking: -.035em;
-  --title-size: 1.35rem;
-  --title-line-height: 1.1;
-  --title-tracking: .02em;
-  --card-heading-size: 1.25rem;
-  --compact-heading-size: 1.15rem;
-  --contact-heading-mobile-size: clamp(2.25rem, 11vw, 3rem);
-  --legal-heading-size: 1.5rem;
-  --container: 1200px;
-  --section-space: clamp(1.25rem, 2.5vw, 1.75rem);
-  --card-title-size: 16px;
-  --card-copy-size: 16px;
-  --card-copy-color: var(--color-muted);
-  --radius: 18px;
-  --shadow: 0 20px 60px rgba(0, 0, 0, .24);
+  --color-bg: #10112b;
+  --color-surface: #1b1d40;
+  --color-nav: #0b0c25;
+  --color-ink: #fffaf1;
+  --color-copy: #d6d8ed;
+  --color-muted: #b5bad8;
+  --color-line: #babaff30;
+  --color-accent: #ffae42;
+  --color-focus: #85dfff;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: Fredoka, "Arial Rounded MT Bold", var(--font-sans);
+  --container: 1160px;
+  --header-height: 84px;
+  --gutter: clamp(1.25rem, 6vw, 6rem);
+  --section-space: clamp(2rem, 4vw, 3.25rem);
+  --grid-gap: clamp(1.25rem, 2.3vw, 2rem);
+  --radius: 24px;
 }
-/* Keep late font downloads from reflowing already-visible copy and inflating CLS. */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: optional; src: url("../assets/fonts/inter-regular.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: optional; src: url("../assets/fonts/inter-bold.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: optional; src: url("../assets/fonts/inter-extrabold.woff2") format("woff2"); }
+
+@media (max-width: 800px) {
+  :root { --header-height: 68px; }
+  .no-js { --header-height: 98px; }
+}
+
+@font-face {
+  font-family: Fredoka;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/fredoka.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/assets/fonts/inter-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url("/assets/fonts/inter-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Encode Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/encode-sans.woff2") format("woff2");
+}

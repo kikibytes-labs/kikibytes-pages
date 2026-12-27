@@ -5,6 +5,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import worker, { onRequest } from '../functions/projects/lucky-hall-bingo/[[path]].js';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const siteRoot = resolve(repositoryRoot, 'site');
@@ -114,6 +115,15 @@ function htmlReferences(html) {
 
   for (const match of html.matchAll(attributePattern)) {
     references.push({ attribute: match[1].toLowerCase(), value: match[3].trim() });
+  }
+
+  // Some illustrated banners are used only when sharing a page.
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attribute = htmlAttribute(tag, 'property') ?? htmlAttribute(tag, 'name');
+    if (attribute !== 'og:image' && attribute !== 'twitter:image') continue;
+    const url = new URL(htmlAttribute(tag, 'content'));
+    assert.equal(url.origin, 'https://www.kikibytes.com', 'Social images must be self-hosted');
+    references.push({ attribute, value: url.pathname });
   }
 
   for (const match of html.matchAll(srcsetPattern)) {
@@ -301,8 +311,9 @@ test('every page has essential metadata and accessible document landmarks', () =
     assert.equal((html.match(/class=["'][^"']*social-icon-link[^"']*["']/gi) ?? []).length, 3, `${pageName} must include all three shared social links`);
     assert.match(html, /<script\b[^>]*\bdefer\b[^>]*\bsrc=["']https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js["'][^>]*\bdata-cf-beacon=/i, `${pageName} must load the shared analytics beacon`);
 
-    const stylesheetOrder = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref=["']([^"']+)["'][^>]*>/gi)]
-      .map((match) => match[1]);
+    const head = html.split('</head>')[0];
+    const stylesheetOrder = [...head.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref=["']([^"']+)["'][^>]*>/gi)]
+      .map((match) => match[1].replace(/\?v=\d+$/, ''));
     assert.deepEqual(
       stylesheetOrder,
       ['/styles/tokens.css', '/styles/base.css', '/styles/components.css', '/styles/pages.css'],
@@ -327,6 +338,18 @@ test('shared header and footer markup cannot drift between routes', () => {
     const expected = normalizedFragment(pages[0], element);
     for (const page of pages.slice(1)) {
       assert.equal(normalizedFragment(page, element), expected, `${displayPath(page)} has drifted shared ${element} markup`);
+    }
+  }
+});
+
+test('jump links land on real sections, including links to sections on other pages', () => {
+  for (const page of pages) {
+    for (const { attribute, value } of htmlReferences(read(page))) {
+      if (attribute !== 'href' || !value.includes('#') || !/^(?:#|\/(?!\/))/.test(value)) continue;
+      const [path, fragment] = value.split('#');
+      const target = path ? localTarget(page, path) : page;
+      const html = read(statSync(target).isDirectory() ? resolve(target, 'index.html') : target);
+      assert.ok(fragment && html.includes(`id="${fragment}"`), `${displayPath(page)} links to missing ${value}`);
     }
   }
 });
@@ -395,6 +418,74 @@ test('every image reserves its intrinsic aspect ratio', () => {
       );
     }
   }
+});
+
+test('studio illustrations use the right intrinsic dimensions on phones', () => {
+  for (const route of ['index.html', 'about/index.html', 'projects/index.html', 'contact/index.html']) {
+    const page = resolve(siteRoot, route);
+    const source = read(page).match(/<source\b[^>]*>/)?.[0];
+    assert.ok(source);
+    const target = localTarget(page, htmlAttribute(source, 'srcset'));
+    assert.deepEqual(imageDimensions(target), {
+      width: Number(htmlAttribute(source, 'width')),
+      height: Number(htmlAttribute(source, 'height')),
+    });
+  }
+});
+
+test('Lucky Hall keeps the game page and its styles within the shared navigation', () => {
+  const html = read(resolve(siteRoot, 'projects/lucky-hall-bingo/index.html'));
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.doesNotMatch(main, /<iframe\b|<script\b|lhb-screenshot-link/i);
+  assert.match(main, /<template shadowrootmode="open">/);
+  assert.match(main, /<link rel="stylesheet" href="\/projects\/lucky-hall-bingo\/about.css">/);
+  assert.match(main, /<div class="game-content">/);
+  assert.match(main, /Before you join the hall/);
+  assert.match(main, /cannot be exchanged for cash or real-world prizes/);
+  for (const route of ['', 'about/', 'support/', 'privacy/', 'terms/']) {
+    assert.ok(main.includes(`href="https://luckyhallbingo.com/${route}"`), `Missing game link to /${route}`);
+  }
+  assert.match(main, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.luckyhallbingo\.lucky_hall_bingo/);
+  assert.equal(main.match(/class="section-card feature-card"/g)?.length, 8);
+});
+
+test('Lucky Hall uses a fixed upstream and returns local content when unavailable', async (t) => {
+  const base = 'https://www.kikibytes.com/projects/lucky-hall-bingo/';
+  const env = { ASSETS: { fetch: async url => new Response(new URL(url).pathname) } };
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  t.mock.method(console, 'warn', () => {});
+  const request = new Request(base + '?preview=1', { headers: { Cookie: 'example=private' } });
+  const page = await worker.fetch(request, env);
+  assert.equal(await page.text(), '/projects/lucky-hall-bingo/');
+  const [url, options] = upstream.mock.calls[0].arguments;
+  assert.equal(url, 'https://luckyhallbingo.com/about/');
+  assert.equal(options.headers, undefined);
+  assert.equal(options.redirect, 'manual');
+
+  const css = await onRequest({ request: new Request(base + 'about.css'), env });
+  assert.equal(await css.text(), '/projects/lucky-hall-bingo/about.css');
+  const logo = await worker.fetch(new Request(base + 'media/brand/luckyhall-logo-v2.webp'), env);
+  assert.equal(await logo.text(), '/assets/projects/lucky-hall/logo.webp');
+  const previousCalls = upstream.mock.callCount();
+  for (const path of ['media/brand/example.js', 'media/unrelated/example.webp', 'media//example.com/test.webp']) {
+    const response = await worker.fetch(new Request(base + path), env);
+    assert.equal(response.status, 404);
+  }
+  assert.equal(upstream.mock.callCount(), previousCalls);
+});
+
+test('live game styles stay isolated and keep the studio security headers', async (t) => {
+  const request = new Request('https://www.kikibytes.com/projects/lucky-hall-bingo/about.css');
+  const headers = { 'Content-Type': 'text/css', 'Content-Security-Policy': "default-src 'self'" };
+  const env = { ASSETS: { fetch: async () => new Response('fallback', { headers }) } };
+  t.mock.method(globalThis, 'fetch', async url => new Response(url.endsWith('about.css')
+    ? 'main { color: green; }' : ':root { --ink: green; } body { margin: 0; }', { headers }));
+  const response = await worker.fetch(request, env);
+  assert.equal(response.headers.get('Content-Security-Policy'), headers['Content-Security-Policy']);
+  const css = await response.text();
+  assert.match(css, /:host \{ --ink: green; \}/);
+  assert.match(css, /\.game-content \{ color: green; \}/);
+  assert.match(css, /\.about-page \{ margin: 0; \}/);
 });
 
 test('the contact form preserves its fallback, abuse controls, and AJAX endpoint', () => {
@@ -479,9 +570,10 @@ test('legal pages stay aligned with the current website and its data flows', () 
 
   for (const [name, html] of [['privacy', privacy], ['terms', terms]]) {
     assert.match(html, /Effective and last updated: August 12, 2026/, `${name} must show its current effective date`);
-    for (const match of html.matchAll(/href=["']#([^"']+)["']/g)) {
-      assert.match(html, new RegExp(`\\bid=["']${match[1]}["']`), `${name} links to missing section #${match[1]}`);
-    }
+    const contents = html.match(/<nav class="legal-toc"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const links = [...contents.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+    const sections = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, sections, `${name} must link to every policy section in reading order`);
   }
 
   for (const disclosure of [
@@ -622,5 +714,5 @@ test('legacy implementations are not retained alongside current components', () 
   assert.doesNotMatch(css, /\.section-title-label\s+h2/, 'section titles use the shared class directly');
   assert.doesNotMatch(css, /inter-semibold/, 'the unused semibold font must not return');
   assert.doesNotMatch(html, /\b(?:src|href)=["']\.\.?\//, 'shared internal paths must remain root-relative');
-  assert.doesNotMatch(html, /\bdata-lightbox=/, 'the lightbox uses its shared class hook only');
+  assert.doesNotMatch(html, /\bdata-lightbox=/, 'retired gallery markup must not return');
 });

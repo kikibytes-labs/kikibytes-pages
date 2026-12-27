@@ -1,6 +1,6 @@
 # KikiBytes Labs website
 
-The public website for KikiBytes Labs is a dependency-free static site built with HTML, CSS, and vanilla JavaScript. Cloudflare Pages publishes the contents of `site/` directly; there is no application build step.
+The KikiBytes Labs website uses HTML, CSS, and vanilla JavaScript. Cloudflare serves `site/` directly with no application build step. One Cloudflare function keeps the Lucky Hall Bingo project page in sync with the game website.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ Serve the deployment directory from the repository root:
 python3 -m http.server 8000 --directory site
 ```
 
-Then open <http://localhost:8000/>. Use an HTTP server instead of opening an HTML file directly because the site uses directory routes and root-relative URLs.
+Then open <http://localhost:8000/>. This preview uses the static Lucky Hall fallback. To review the live integration with Wrangler installed, run `wrangler dev --local` or `wrangler pages dev site` from the repository root and open the printed URL.
 
 Run the complete validation suite before opening a pull request or deploying:
 
@@ -33,6 +33,7 @@ npm run check
 .
 ├── AGENTS.md                 # Working conventions for contributors and coding agents
 ├── README.md                 # Project setup and operations
+├── functions/                # Cloudflare handler for the Lucky Hall project route
 ├── package.json              # Dependency-free quality-check commands
 ├── site/                     # Cloudflare Pages deployment root; everything here is public
 │   ├── _headers              # Production response headers and cache policy
@@ -49,6 +50,12 @@ npm run check
 ```
 
 Keep source images, temporary exports, generated output, and private notes out of the repository root and the public `site/` directory. See `AGENTS.md` for placement and implementation conventions.
+
+## Lucky Hall Bingo
+
+The [game’s About page](https://luckyhallbingo.com/about/) blocks framing. The handler in `functions/projects/lucky-hall-bingo/[[path]].js` retrieves its main content, styles and game images on the server. It keeps the shared studio header and footer, filters the game markup, and resolves game links against the original site. A declarative shadow root isolates the game styles without client JavaScript.
+
+The same handler runs as a Pages Function or via the Workers static asset binding in `wrangler.jsonc`. A static-only upload serves the fallback. When the source changes substantially, review the allowed elements, asset paths and styles, then refresh the fallback in `site/projects/lucky-hall-bingo/` and its local artwork. The fallback also covers unavailable or incompatible upstream responses.
 
 ## Production services
 
@@ -75,7 +82,7 @@ Do not send test submissions to the production contact address. If the endpoint 
 
 1. Run `npm run check`.
 2. Review all changed routes through a local HTTP server at mobile and desktop widths.
-3. Check keyboard navigation, the mobile menu, the Lucky Hall screenshot dialog, and contact-form validation without sending a production message.
+3. Check keyboard navigation, the mobile menu and contact-form validation without sending a production message. Compare the Lucky Hall route with the live About page and verify that the game logo loads from `/projects/lucky-hall-bingo/media/` on Cloudflare.
 4. Confirm the browser console and network panel show no missing files or Content Security Policy errors.
 5. Verify that `site/` contains only intentional public files.
 

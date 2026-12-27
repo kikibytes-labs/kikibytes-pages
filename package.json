@@ -1,6 +1,7 @@
 {
   "name": "kikibytes-pages",
   "private": true,
+  "type": "module",
   "version": "1.0.0",
   "description": "KikiBytes Labs static website quality checks",
   "scripts": {

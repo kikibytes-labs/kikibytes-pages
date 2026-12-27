@@ -3,8 +3,8 @@
   "short_name": "KikiBytes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050b15",
-  "theme_color": "#050b15",
+  "background_color": "#10112b",
+  "theme_color": "#10112b",
   "icons": [
     {
       "src": "/assets/icons/cat-head-favicon-192.png",
