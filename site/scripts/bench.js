@@ -46,7 +46,9 @@ function benchScope(glassware) {
     for (const spark of sparks) spark.getAnimations().forEach(animation => animation.cancel());
   });
   addIllustrationButton(glassware, 'zap', 'Power surge', () => {
-    if (reducedMotionQuery.matches || meter.classList.contains('surge')) return 'Zap!';
+    if (meter.classList.contains('surge')) return 'Zap!';
+    window.playSiteSound?.('shock');
+    if (reducedMotionQuery.matches) return 'Zap!';
     meter.classList.add('surge');
     // Sparks leave the plug in a fan, then fall under gravity.
     sparks.forEach((spark, i) => {
@@ -145,7 +147,7 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
 }
 
 // Paint only the left side of the bench, in the same coordinates as the glassware.
-function flaskBurst(glassware, hue) {
+function flaskBurst(glassware, hue, burstAt) {
   const layer = document.createElement('canvas');
   layer.className = 'boom';
   layer.setAttribute('aria-hidden', 'true');
@@ -368,7 +370,7 @@ function flaskBurst(glassware, hue) {
   return t => {
     ctx.clearRect(0, -16, 520, 640);
     pressure(t);
-    if (t >= .65) detonate(t - .65);
+    if (t >= burstAt) detonate(t - burstAt);
   };
 }
 
@@ -467,6 +469,7 @@ function mixColors(glassware, sources) {
     cancelAnimationFrame(frame);
     frame = 0;
     glassware.classList.remove('mixing');
+    window.playSiteSound?.stop('boom');
     glassware.querySelector('.boom')?.remove();
     tint();
     draw(0, current, 1);
@@ -474,6 +477,9 @@ function mixColors(glassware, sources) {
 
   addIllustrationButton(glassware, 'mix', 'Mix colors', button => {
     if (frame) return 'Mixing';
+    const burstAt = .65;
+    window.playSiteSound?.('fizz');
+    window.playSiteSound?.('boom', 1, burstAt);
     const from = current;
     current = (current + 1) % orders.length;
     const next = orders[current];
@@ -484,7 +490,7 @@ function mixColors(glassware, sources) {
       return 'Mixed!';
     }
     glassware.classList.add('mixing');
-    const paint = flaskBurst(glassware, hues[next[0]]);
+    const paint = flaskBurst(glassware, hues[next[0]], burstAt);
     const start = performance.now();
     let blended = false;
     function swirl(now) {

@@ -22,23 +22,40 @@
     button.type = 'button';
     holder.append(button);
 
+    const picture = painting.querySelector('img');
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = 'lucky-dauber';
+    const hint = document.createElement('span');
+    hint.className = 'play-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    marker.append(hint);
+    const status = document.createElement('span');
+    status.className = 'hall-reader';
+    status.setAttribute('role', 'status');
+    painting.append(marker, status);
+
     // All positions are in the original painting's 1360 by 544 coordinates.
     const colors = ['#ff466c', '#ff9427', '#ffef45', '#61fa74', '#27efff', '#5085ff', '#bf69ff'];
     const turn = 2 * Math.PI;
     const clamp = t => Math.max(0, Math.min(1, t));
     const ease = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', 'M469 253 C475 93 620 22 765 71 S923 166 1015 121 C1090 84 1192 105 1255 246');
-    const length = path.getTotalLength();
     const steps = 180;
-    const curve = Array.from({ length: steps + 1 }, (_, i) => {
-      const d = i * length / steps;
-      const { x, y } = path.getPointAtLength(d);
-      const a = path.getPointAtLength(d - 1);
-      const b = path.getPointAtLength(d + 1);
-      const angle = Math.atan2(b.y - a.y, b.x - a.x);
-      return { x, y, nx: -Math.sin(angle), ny: Math.cos(angle) };
-    });
+    const outbound = samplePath('M469 253 C475 93 620 22 765 71 S923 166 1015 121 C1090 84 1192 105 1255 246');
+    const returning = samplePath('M1255 246 C1226 31 974 -28 849 136');
+    function samplePath(d) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      const length = path.getTotalLength();
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const distance = i * length / steps;
+        const { x, y } = path.getPointAtLength(distance);
+        const a = path.getPointAtLength(distance - 1);
+        const b = path.getPointAtLength(distance + 1);
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        return { x, y, nx: -Math.sin(angle), ny: Math.cos(angle) };
+      });
+    }
 
     function glow(x, y, radius, color) {
       const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -108,17 +125,19 @@
     }
 
     // A moving ribbon with tapered ends. The light passes behind the window bars.
-    function ribbon(head, tail, time) {
+    function ribbon(head, tail, time, curve = outbound) {
       const first = Math.round(steps * tail);
       const last = Math.round(steps * head);
       if (last <= first) return;
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, 1360, 544);
-      ctx.rect(1100, 66, 12, 115);
-      ctx.rect(1194, 62, 10, 116);
-      ctx.rect(1202, 173, 82, 11);
-      ctx.clip('evenodd');
+      if (curve === outbound) {
+        ctx.beginPath();
+        ctx.rect(0, 0, 1360, 544);
+        ctx.rect(1100, 66, 12, 115);
+        ctx.rect(1194, 62, 10, 116);
+        ctx.rect(1202, 173, 82, 11);
+        ctx.clip('evenodd');
+      }
       ctx.lineJoin = 'round';
       function stripe(offset, width, color) {
         ctx.beginPath();
@@ -151,6 +170,7 @@
 
     function dauber(t) {
       if (t < 0) return;
+      if (t >= .2) setFilled(true);
       const fade = 1 - ease((t - .84) / .64);
       ctx.globalAlpha = fade;
       glow(1255, 249, 70, '#fffcb6');
@@ -177,6 +197,165 @@
       ctx.globalAlpha = 1;
     }
 
+    let filled;
+    function setFilled(value) {
+      if (filled === value) return;
+      clearHint();
+      filled = value;
+      marker.classList.toggle('is-filled', filled);
+      marker.setAttribute('aria-label', filled ? 'Paint Lucky with the rainbow dauber' : 'Empty dauber. Use Lucky’s 7 to fill it');
+      hint.textContent = filled ? 'Paint Lucky' : 'Fill with the 7';
+      status.textContent = filled ? 'The star is glowing. Tap the dauber to paint Lucky.' : '';
+    }
+
+    // Shadow, midtone and highlight stops sampled from the game's troll charms.
+    // Green uses the untouched painting, including its original reflections.
+    const shades = {
+      green:  [0x011500, 0x147801, 0x6cc50c, 0xddf93e, 0xfffee4],
+      blue:   [0x020931, 0x0039af, 0x167ee9, 0x82d2ff, 0xe6faff],
+      purple: [0x1a002e, 0x521979, 0xa657cb, 0xe9a2f6, 0xffedff],
+      red:    [0x320001, 0x830201, 0xc00f0f, 0xec4e47, 0xffcdc0],
+      pink:   [0x450325, 0xb11c5c, 0xf97eaf, 0xfcc1d9, 0xffeff7],
+      orange: [0x481400, 0xc33e01, 0xf68209, 0xfbb622, 0xffefbc],
+      yellow: [0x523100, 0xc48703, 0xfde21c, 0xfdf44d, 0xfffee0],
+      brown:  [0x100200, 0x280b00, 0x5c2b09, 0xb0662a, 0xffbf77],
+      grey:   [0x1f1c1a, 0x5c5a54, 0xa49f99, 0xe7e2da, 0xfffaf2],
+      black:  [0x020102, 0x070706, 0x1d1d1c, 0x4f4d4c, 0xbfb8b4],
+      white:  [0x554944, 0xa99d99, 0xe9e5e0, 0xfcfaf7, 0xffffff],
+    };
+    const rainbow = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'];
+    const palette = [...Object.keys(shades), 'rainbow'];
+    let lastColor = 'green';
+    let surface;
+    let pouring;
+
+    // Use the original brushwork as the value map. Limit the mask to Lucky's
+    // greens so the glass, ball, gold trim and skin keep their original colors.
+    function tint(name) {
+      if (name === 'green') return null;
+      const paint = canvas.cloneNode().getContext('2d');
+      paint.clip(new Path2D('M650 0 H954 L970 82 Q1018 121 1019 199 L1030 192 L1025 218 L1033 213 L1034 257 L1041 249 L1030 298 L941 426 L961 458 L921 544 H549 L584 500 L537 493 L596 369 Q617 320 586 273 L557 145 L643 58 Z'));
+      paint.drawImage(picture, 0, 0);
+      const area = paint.getImageData(530, 0, 520, 544);
+      const pixels = area.data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (!pixels[i + 3]) continue;
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        const x = i / 4 % 520, y = Math.floor(i / 4 / 520);
+        // Hair has warm yellow highlights. Keep that light, but exclude
+        // the gold fasteners around the collar and the edge of the coat.
+        const hair = y < 192 || (x > 350 && y < 282);
+        const warmth = (g - r) / Math.max(1, g - b);
+        const coverage = hair ? ease((warmth + .36) * 3.3) : ease((warmth + .08) * 5);
+        pixels[i + 3] *= coverage * clamp((g - b) / 12);
+        if (!pixels[i + 3]) continue;
+        const value = (g + .55 * r + .4 * b) / (1.8 * 255) * 3.5;
+        const stop = Math.floor(value);
+        const mix = value - stop;
+        let left = shades[name], right = left, blend = 0;
+        if (name === 'rainbow') {
+          const band = 6 * clamp((x + 35 * Math.sin(y / 50) - 54) / 402);
+          left = shades[rainbow[Math.floor(band)]];
+          right = shades[rainbow[Math.ceil(band)]];
+          blend = ease(band % 1);
+        }
+        for (let c = 0; c < 3; c++) {
+          const shift = 16 - 8 * c;
+          const from = (left[stop] >> shift & 255) * (1 - mix) + (left[stop + 1] >> shift & 255) * mix;
+          const to = (right[stop] >> shift & 255) * (1 - mix) + (right[stop + 1] >> shift & 255) * mix;
+          pixels[i + c] = from + (to - from) * blend;
+        }
+      }
+      paint.putImageData(area, 530, 0);
+      return paint.canvas;
+    }
+
+    function reveal(radius) {
+      surface.save();
+      if (radius < 550) {
+        surface.beginPath();
+        for (let i = 0; i < 96; i++) {
+          const angle = turn * i / 96;
+          const d = radius + Math.min(14, radius / 6) * Math.sin(angle * 7 + radius / 60);
+          surface.lineTo(849 + Math.cos(angle) * d, 136 + Math.sin(angle) * d);
+        }
+        surface.clip();
+      }
+      surface.clearRect(530, 0, 520, 544);
+      if (pouring.tint) surface.drawImage(pouring.tint, 0, 0);
+      surface.restore();
+    }
+
+    // The star feeds the tip, then the returning stream breaks into drops
+    // at the crown. Start the color wash only when it reaches Lucky.
+    function pour(now) {
+      const t = (now - pouring.start) / 1000;
+      if (t >= 1.62 || reduced.matches) return reset();
+      clear();
+      if (t < .28) {
+        const y = 358 - 110 * ease(t / .18);
+        glow(1254, y, 52, '#fffac0');
+        glint(1254, y, 20);
+      }
+      ribbon(clamp((t - .14) / .54), ease((t - .66) / .52), t, returning);
+      const landed = t - .68;
+      if (landed >= 0) {
+        const radius = 550 * ease(landed / .88);
+        reveal(radius);
+        ctx.save();
+        ctx.globalAlpha = 1 - ease(landed / .8);
+        glow(849, 136, 105, '#fff5a1');
+        for (let i = 0; i < 21; i++) {
+          const p = clamp((landed - i % 3 * .065) / .59);
+          const x = 849 + Math.sin(2.4 * i) * (85 + i * 6) * p;
+          const y = 136 - (400 + 65 * (i % 4)) * p + 590 * p * p;
+          const size = Math.sin(Math.PI * p) * (6 + i % 5);
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.beginPath();
+          ctx.arc(x, y, size, 0, turn);
+          ctx.fill();
+          glint(x - size * .32, y - size * .32, size * .58);
+        }
+        ctx.restore();
+      }
+      frame = requestAnimationFrame(pour);
+    }
+
+    function paintLucky() {
+      const choices = palette.filter(color => color !== lastColor);
+      lastColor = choices[Math.floor(Math.random() * choices.length)];
+      if (!surface) {
+        const layer = canvas.cloneNode();
+        layer.className = 'lucky-paint';
+        painting.insertBefore(layer, canvas);
+        surface = layer.getContext('2d');
+      }
+      pouring = { tint: tint(lastColor), start: performance.now() };
+      window.playSiteSound?.('rainbow', 1.55, reduced.matches ? 0 : .14);
+      if (reduced.matches) reset();
+      else frame = requestAnimationFrame(pour);
+    }
+
+    let hintTimer;
+    function showHowToFill() {
+      status.textContent = 'Use Lucky’s 7 to fill the dauber first.';
+      if (painting.classList.contains('needs-fill')) return;
+      painting.classList.add('needs-fill');
+      hintTimer = setTimeout(clearHint, 1550);
+    }
+    function clearHint() {
+      clearTimeout(hintTimer);
+      painting.classList.remove('needs-fill');
+    }
+
+    marker.addEventListener('click', () => {
+      if (!picture?.naturalWidth) return;
+      if (!filled) return showHowToFill();
+      reset();
+      setFilled(false);
+      paintLucky();
+    });
+
     let source = null;
     let start = 0;
     let launch = 0;
@@ -188,10 +367,18 @@
       cancelAnimationFrame(frame);
       source = null;
       painting.classList.remove('rainbow-active');
-      button.removeAttribute('aria-pressed');
+      if (reduced.matches) button.setAttribute('aria-pressed', 'false');
+      else button.removeAttribute('aria-pressed');
+      if (pouring) {
+        reveal(550);
+        pouring = null;
+        status.textContent = 'Lucky is now ' + lastColor + '.';
+      }
       clear();
     }
     function prepare() {
+      clearHint();
+      window.playSiteSound?.stop('rainbow');
       reset();
       if (canvas.width !== 1360) {
         canvas.width = 1360;
@@ -201,7 +388,10 @@
     }
     function draw(now) {
       const time = (now - launch) / 1000;
-      if (launch && time >= 2.48) return reset();
+      if (launch && time >= 2.48) {
+        setFilled(true);
+        return reset();
+      }
       clear();
       const held = clamp((now - start) / 800);
       // Even a quick tap gets a short, complete wind-up.
@@ -226,15 +416,16 @@
       source = null;
       const now = performance.now();
       launch = now + 260 * (1 - clamp((now - start) / 800));
+      window.playSiteSound?.('rainbow', 1, (launch - now) / 1000);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(draw);
     }
     function configure() {
       reset();
+      setFilled(false);
       button.setAttribute('aria-label', reduced.matches
         ? 'Light up Lucky’s rainbow and dauber'
         : 'Hold Lucky’s 7 and release to send a rainbow to the dauber');
-      if (reduced.matches) button.setAttribute('aria-pressed', 'false');
     }
 
     button.addEventListener('pointerdown', event => {
@@ -260,6 +451,7 @@
       if (reduced.matches) {
         if (painting.classList.contains('rainbow-active')) return configure();
         prepare();
+        window.playSiteSound?.('rainbow');
         charge(1, 5.4);
         ribbon(1, 0, 1);
         dauber(.6);
@@ -278,6 +470,62 @@
     configure();
   }
 
+  const picker = guide.querySelector('.hall-picker');
+  if (picker?.querySelector('details')) {
+    const halls = [...picker.querySelectorAll('details')];
+    let playing = !reduced.matches;
+    let visible = true;
+    let timer;
+    const controls = document.createElement('div');
+    controls.className = 'hall-controls';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    controls.append(toggle);
+    picker.prepend(controls);
+
+    function select(hall) {
+      for (const item of halls) item.open = item === hall;
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!playing || !visible || document.hidden) return;
+      timer = setTimeout(() => {
+        const current = halls.findIndex(item => item.open);
+        select(halls[(current + 1) % halls.length]);
+        schedule();
+      }, 3500);
+    }
+    function setPlaying(value) {
+      playing = value;
+      toggle.classList.toggle('paused', !playing);
+      toggle.setAttribute('aria-label', playing ? 'Pause hall tour' : 'Play hall tour');
+      schedule();
+    }
+    for (const hall of halls) {
+      const thumbnail = hall.querySelector('summary');
+      thumbnail.addEventListener('focus', () => setPlaying(false));
+      thumbnail.addEventListener('click', event => {
+        event.preventDefault();
+        setPlaying(false);
+        select(hall);
+        window.playSiteSound?.('hall-select');
+      });
+    }
+    toggle.addEventListener('click', () => setPlaying(!playing));
+    if ('IntersectionObserver' in window) {
+      visible = false;
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .4;
+        schedule();
+      }, { threshold: .4 }).observe(picker);
+    }
+    reduced.addEventListener('change', () => setPlaying(!reduced.matches));
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pagehide', () => clearTimeout(timer));
+    window.addEventListener('pageshow', schedule);
+    setPlaying(playing);
+  }
+
   const cage = guide.querySelector('.bingo-cage');
   if (!cage) return;
   const balls = Array.from(cage.querySelectorAll('.tray b'));
@@ -290,6 +538,8 @@
   if (!grip || !tray) return;
   cage.classList.add('interactive');
   function turn() {
+    if (cage.classList.contains('turning')) return;
+    if (navigator.userActivation?.hasBeenActive !== false) window.playSiteSound?.('cage');
     if (!reduced.matches) cage.classList.add('turning');
   }
   cage.addEventListener('animationend', event => {
@@ -323,6 +573,13 @@
   });
 
   let pool = [];
+  // Staggered drops overlap. Give each ball its own sound at first impact.
+  tray.addEventListener('animationstart', event => {
+    if (event.animationName === 'ball-drop') window.playSiteSound?.('ball', 1, .298, event.target);
+  });
+  tray.addEventListener('animationcancel', event => {
+    if (event.animationName === 'ball-drop') window.playSiteSound?.stop(event.target);
+  });
   cage.querySelector('summary').addEventListener('click', event => {
     event.preventDefault();
     // Draw without replacement. Even at a refill, avoid the previous three.
@@ -336,6 +593,7 @@
       return n;
     });
     turn();
+    if (reduced.matches) window.playSiteSound?.('ball', 1, .3);
     scheduleTurn();
     cage.open = true;
     calls.textContent = 'Numbers drawn: ' + drawn.join(', ') + '.';

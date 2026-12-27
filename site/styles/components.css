@@ -146,29 +146,34 @@
 
 /* A workbench framing the invitation */
 .lab-bench {
-  --bench-art: url("/assets/backgrounds/glassware.webp") center bottom / 100% 100% no-repeat;
-  --bench-height: min(100%, max(32vw, 17rem));
+  --bench-art: url("/assets/backgrounds/glassware.webp") center bottom / contain no-repeat;
   background: linear-gradient(var(--color-bg), #020c26 40%, var(--color-nav));
   isolation: isolate;
   position: relative;
 }
+/* Keep the painting and the glassware controls on the same 2172 × 724 canvas. */
+.lab-bench::after, .glassware {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(100%, 1440px);
+  aspect-ratio: 3;
+  pointer-events: none;
+}
 .lab-bench::after {
   background: var(--bench-art);
-  bottom: 0;
   content: "";
-  height: var(--bench-height);
-  left: 0;
   mask-image: linear-gradient(transparent, #000 38% 97%, transparent);
-  position: absolute;
-  right: 0;
   z-index: -3;
 }
-.glassware {
-  pointer-events: none;
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: var(--bench-height);
+@media (min-width: 1441px) {
+  .lab-bench::after {
+    mask-image: linear-gradient(transparent, #000 38% 97%, transparent),
+      linear-gradient(90deg, transparent, #000 4% 96%, transparent);
+    mask-composite: intersect;
+  }
 }
 /* Register the animated trace to the glass inside the oscilloscope bezel. */
 .scope-screen {
@@ -504,9 +509,6 @@
 }
 .fireflies i:nth-child(4n) { height: 2px; width: 2px; }
 
-@media (max-width: 800px) {
-  .lab-bench { --bench-height: 33vw; }
-}
 @media (max-width: 600px) {
   .lab-bench::after { mask-image: linear-gradient(transparent, #000 32% 98%, transparent); }
 }
@@ -542,7 +544,7 @@
 }
 .section:has(+ .studio-invite) { padding-bottom: 0; }
 .studio-invite {
-  --sky-space: max(5.25rem, 7vw);
+  --sky-space: clamp(5.25rem, 7.5vw, 6.75rem);
   padding-block: var(--sky-space);
   text-align: center;
 }
@@ -571,9 +573,9 @@
 .studio-copy { width: 46%; padding-block: clamp(1.6rem,3.5vw,4rem); pointer-events: auto; }
 .lab-scene {
   position: relative;
-  width: min(64%, 1160px);
+  width: min(64%, 896px);
   justify-self: end;
-  margin-right: max(0px, 50% - 900px);
+  margin-right: max(0px, 50% - 700px);
 }
 .studio-scene { width: 100%; mask-image: linear-gradient(to right, transparent, #000 27%); }
 /* Each desk lamp is a light switch. Leave the glowing equipment visible at night. */
@@ -751,8 +753,8 @@
 .studio-hero .fireflies i:nth-child(11) { top: 45%; left: 47%; }
 .studio-hero .fireflies i:nth-child(14) { left: 98%; }
 .studio-hero .fireflies i:nth-child(12) { left: 53%; }
-@media (min-width: 1800px) {
-  .studio-scene { mask-image: linear-gradient(to right, transparent, #000 27% 92%, transparent); }
+@media (min-width: 1401px) {
+  .lab-scene { mask-image: linear-gradient(to right, #000 92%, transparent); }
 }
 .studio-copy h1 {
   font-size: clamp(4.4rem, 6.9vw, 6.3rem);

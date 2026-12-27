@@ -307,6 +307,7 @@
   }
   function point() {
     score++;
+    window.playSiteSound?.('dash-point', score % 5 === 0 ? 1.25 : 1, reducedMotionQuery.matches ? .2 : 0);
     best = Math.max(score, best);
     speed = Math.min(180, 128 + score * 4);
     if (!reducedMotionQuery.matches) status.textContent = 'Score ' + score + '.';
@@ -337,6 +338,7 @@
       item.x -= step;
       // Leave a little room around the tail, ears and feet.
       if (item.x < runner + 27 && item.x + 15 > runner + 9 && height < item.height - 3) {
+        window.playSiteSound?.('dash-over');
         setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
         return;
       }
@@ -358,7 +360,20 @@
   }
   function play() {
     if (phase === 'closed') return;
-    if (phase === 'over') reset();
+    if (phase === 'over') {
+      window.playSiteSound?.stop('dash-over');
+      reset();
+    }
+    if (!reducedMotionQuery.matches && phase === 'paused') {
+      setPhase('running', 'Resumed.');
+      return;
+    }
+    if (jump > 0) return;
+    if (phase === 'ready' || phase === 'over') {
+      window.playSiteSound?.stop('dash-tune');
+      window.playSiteSound?.('dash-start', 1, .11);
+    }
+    window.playSiteSound?.('dash-jump');
     if (reducedMotionQuery.matches) {
       // Untimed mode advances one hurdle at a time with no scrolling.
       jump = 0;
@@ -367,15 +382,13 @@
       setPhase('running', 'Score ' + score + '. Tap to clear the next hurdle.');
       return;
     }
-    if (phase === 'paused') {
-      setPhase('running', 'Resumed.');
-    } else if (jump === 0) {
-      jump = jumpTime;
-      if (phase !== 'running') setPhase('running', 'Tap or press Space to jump.');
-    }
+    jump = jumpTime;
+    if (phase !== 'running') setPhase('running', 'Tap or press Space to jump.');
   }
 
   function openGame() {
+    window.playSiteSound?.stop('servo');
+    window.playSiteSound?.('dash-tune');
     face = scene.dataset.face;
     for (const button of switches) button.disabled = true;
     for (const hint of scene.querySelectorAll('.play-hint')) {
@@ -401,6 +414,7 @@
   });
 
   function finish() {
+    for (const cue of ['dash-tune', 'dash-start', 'dash-jump', 'dash-point', 'dash-over']) window.playSiteSound?.stop(cue);
     cancelAnimationFrame(frame);
     phase = 'closed';
     arcade.hidden = true;

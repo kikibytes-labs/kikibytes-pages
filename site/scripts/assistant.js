@@ -166,6 +166,7 @@
   monitor.addEventListener('pointerleave', () => { gaze = 0; });
 
   function tapScreen() {
+    window.playSiteSound?.('servo');
     if (tip < 0) tips = shuffledRound(secrets, tips[tips.length - 1]);
     tip = tip === tips.length - 1 ? -1 : tip + 1;
     const [, message, label, url] = tips[tip] || ['happy', welcome, 'Inside the lab', '/about/'];
@@ -244,7 +245,14 @@ if (face && Element.prototype.animate) {
     }
     frame = requestAnimationFrame(move);
   }
-  function purr() {
+  let nextPurr = 0;
+  function purr(event) {
+    const now = performance.now();
+    // A long stroke can fire dozens of pointer events. Let each purr finish.
+    if (now >= nextPurr && (event.type === 'click' || navigator.userActivation?.hasBeenActive)) {
+      window.playSiteSound?.('purr');
+      nextPurr = now + 1300;
+    }
     clearTimeout(reset);
     face.classList.add('happy');
     pet.classList.add('is-playing');
@@ -260,7 +268,7 @@ if (face && Element.prototype.animate) {
   pet.addEventListener('pointermove', e => {
     if (Math.abs(e.clientX - startX) < pet.clientWidth * .18) return;
     startX = e.clientX;
-    purr();
+    purr(e);
   });
   reducedMotionQuery.addEventListener('change', () => {
     if (reducedMotionQuery.matches) blink(face.classList.contains('happy') ? 1 : 0);

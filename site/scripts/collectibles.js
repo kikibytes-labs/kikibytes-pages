@@ -82,20 +82,108 @@
     requestAnimationFrame(draw);
   }
 
+  // Same 2.4 s field, spectrum, density and stagger as DaubMarkRainbowGlitter.
+  function rainbowGlitter(sample) {
+    const field = [
+      [.02, .40], [.09, .20], [.16, .44], [.24, .11], [.31, .34], [.38, .46], [.46, .25],
+      [.53, .42], [.61, .15], [.68, .37], [.75, .46], [.83, .23], [.90, .35], [.97, .08],
+    ];
+    const colors = ['#ff7a7a', '#ffb86b', '#ffe66b', '#8ce99a', '#6bc5ff', '#b88cff'];
+    const star = new Path2D();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5, r = i % 2 ? .19 : .5;
+      star.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    star.closePath();
+    const faces = [...sample.querySelectorAll('.sample-card .ink-light, .rainbow .ink-light')].map(target => {
+      const canvas = element(target, 'canvas', 'glitter');
+      canvas.width = canvas.height = 128;
+      return canvas.getContext('2d');
+    }).filter(Boolean);
+    let visible = true, frame, last = 0;
+    function draw(now) {
+      frame = requestAnimationFrame(draw);
+      if (now - last < 40) return;
+      last = now;
+      for (const ctx of faces) {
+        const size = ctx.canvas.offsetWidth;
+        if (!size) continue;
+        const step = size < 24 ? 3 : size < 44 ? 2 : 1;
+        ctx.clearRect(0, 0, 128, 128);
+        for (let i = 0; i < field.length; i += step) {
+          const [angle, distance] = field[i];
+          const phase = (now / 2400 + i * .618) % 1;
+          const light = Math.sin(Math.PI * phase) ** 3;
+          if (light <= .02) continue;
+          const a = angle * Math.PI * 2, radius = 128 * distance;
+          const grain = 128 * (.07 + .035 * (i % 3)) * (.55 + .45 * light);
+          ctx.save();
+          ctx.translate(64 + Math.cos(a) * radius, 64 + Math.sin(a) * radius);
+          ctx.scale(grain, grain);
+          const color = colors[i % colors.length];
+          const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.5);
+          halo.addColorStop(0, color);
+          halo.addColorStop(1, color + '00');
+          ctx.globalAlpha = .55 * light;
+          ctx.fillStyle = halo;
+          ctx.fillRect(-1.5, -1.5, 3, 3);
+          ctx.globalAlpha = light;
+          ctx.fillStyle = color;
+          ctx.fill(star);
+          ctx.restore();
+        }
+      }
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(draw);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }).observe(sample);
+    }
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+    sync();
+  }
+
   function playCard(sample) {
     const calls = [...sample.querySelectorAll('.calls .call')];
     const cells = [...sample.querySelectorAll('.sample-card details')];
     if (!cells.length || cells.length !== calls.length) return;
     const table = sample.querySelector('.bingo-table');
+    const rack = sample.querySelector('.dauber-rack');
+    let pressing = false;
+    for (const choice of rack.querySelectorAll('details')) {
+      choice.querySelector('summary').addEventListener('click', event => {
+        if (choice.open || pressing) event.preventDefault();
+      });
+    }
+    for (const target of sample.querySelectorAll('.dauber-rack summary, .sample-card summary, .marked, .free-space')) {
+      element(target, 'span', 'ink-light').setAttribute('aria-hidden', 'true');
+    }
+    rainbowGlitter(sample);
     const notice = element(sample.querySelector('.card-copy'), 'span', 'hall-reader');
     notice.setAttribute('role', 'status');
     const replay = element(table, 'button', 'play-again', 'Play again');
     const labels = cells.map(cell => cell.querySelector('summary').getAttribute('aria-label'));
     let next;
     sample.classList.add('guided');
-    sample.querySelector('.calls').setAttribute('aria-hidden', 'true');
+    const rail = sample.querySelector('.calls');
+    rail.setAttribute('aria-hidden', 'true');
+    // The first bounce lands at 68% of the roll or 60% of the mobile drop.
+    rail.addEventListener('animationstart', event => {
+      if (!event.target.classList.contains('current') || navigator.userActivation?.hasBeenActive === false) return;
+      if (event.animationName === 'roll-call') window.playSiteSound?.('ball', 1, .5);
+      if (event.animationName === 'fall-call') window.playSiteSound?.('ball', 1, .44);
+    });
+    rail.addEventListener('animationcancel', () => window.playSiteSound?.stop('ball'));
 
     function call(index, keyboard = false) {
+      if (index === 0) window.playSiteSound?.stopPreview();
+      if (reduced.matches && next !== undefined && index < calls.length) window.playSiteSound?.('ball', 1, .18);
       next = index;
       const won = next === cells.length;
       table.classList.toggle('winner', won);
@@ -113,12 +201,39 @@
       else table.querySelector('.confetti')?.remove();
       if (keyboard) (won ? replay : cells[next].querySelector('summary')).focus({ preventScroll: true });
     }
+    let hop;
+    function hopBottle() {
+      hop?.cancel();
+      const bottle = rack.querySelector('[open] img') || rack.querySelector('.rainbow img');
+      if (reduced.matches || !bottle?.animate) return 0;
+
+      // Stamp at the peak. Leave the selection lift and stamp icon in place.
+      const peak = 135;
+      const duration = 310;
+      hop = bottle.animate([
+        { translate: '0 0', rotate: '0deg', easing: 'cubic-bezier(.25,.55,.55,1)' },
+        { translate: '8% -22%', rotate: '17deg', offset: peak / duration, easing: 'cubic-bezier(.45,0,.7,.42)' },
+        { translate: '0 0', rotate: '0deg' },
+      ], duration);
+      return peak;
+    }
+
     cells.forEach((cell, i) => {
       const button = cell.querySelector('summary');
       hint(button, labels[i], false);
       button.addEventListener('click', event => {
         event.preventDefault();
-        if (i === next) call(next + 1, event.detail === 0);
+        if (i !== next || pressing) return;
+        const delay = hopBottle();
+        window.playSiteSound?.('stamp', 1, delay / 1000);
+        if (i === cells.length - 1) window.playSiteSound?.('win', 1, delay / 1000 + (reduced.matches ? .12 : .4));
+        const keyboard = event.detail === 0;
+        if (!delay) return call(i + 1, keyboard);
+        pressing = true;
+        setTimeout(() => {
+          pressing = false;
+          call(i + 1, keyboard && root.activeElement === button);
+        }, delay);
       });
     });
     replay.addEventListener('click', event => call(0, event.detail === 0));
@@ -133,7 +248,7 @@
           else if (entry.intersectionRatio >= .5) sample.classList.remove('waiting');
         }
       }, { threshold: [0, .5] });
-      watch.observe(sample.querySelector('.calls'));
+      watch.observe(rail);
     }
   }
 
@@ -160,6 +275,7 @@
     dismiss.setAttribute('aria-label', 'Close preview');
     dismiss.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
+      window.playSiteSound?.stopPreview();
       dialog.remove();
       trigger.focus({ preventScroll: true });
     }, { once: true });
@@ -174,6 +290,10 @@
     // Every strip reveals a chest down the middle. The game awards nothing.
     const cells = [4, 0, 6, 2, 0, 3, 1, 0, 5, 8, 0, 7];
     const line = [1, 4, 7, 10];
+    // PullTabsConfig.revealToPrizeDelayFor(4), in milliseconds after the final peel.
+    const beat = 160, stagger = 110, riseTime = 480, hold = 1500;
+    const litAt = beat + (line.length - 1) * stagger + riseTime;
+    const resultAt = litAt + hold;
     const trigger = interactive(fan, 'Open a Lucky’s Loot pull tab');
     trigger.setAttribute('aria-haspopup', 'dialog');
     hint(trigger, 'Try a pull tab');
@@ -200,11 +320,22 @@
       dialog.setAttribute('aria-describedby', instruction.id);
       const board = element(play, 'div', 'ticket-board');
       const canvas = element(board, 'canvas', 'ticket-picture');
-      canvas.width = 650;
-      canvas.height = 853;
+      // Keep the ticket and its peel animation in the same design coordinates.
+      // The full-size game art supports a double-resolution backing store.
+      const scale = window.devicePixelRatio > 1 ? 2 : 1;
+      canvas.width = 650 * scale;
+      canvas.height = 853 * scale;
       canvas.setAttribute('aria-hidden', 'true');
       const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
       ctx.translate(150, 0);
+      ctx.imageSmoothingQuality = 'high';
+      // Clip just inside the painted edge. The board supplies the soft outer shadow.
+      const outline = new Path2D('M60 3H390C419 3 444 26 444 55V783C444 813 420 837 390 837H60C30 837 7 813 7 783V55C7 26 31 3 60 3Z');
+      const edge = ctx.createLinearGradient(0, 3, 0, 837);
+      edge.addColorStop(0, '#fff1b7');
+      edge.addColorStop(.5, '#e9b758');
+      edge.addColorStop(1, '#92551f');
       const notice = element(board, 'strong', 'bingo-banner ticket-notice');
       notice.setAttribute('role', 'status');
       const guideArrow = element(board, 'span', 'peel-arrow');
@@ -216,6 +347,8 @@
       const columns = [104, 220, 336];
       const rows = [257, 383, 508, 637];
       const sizes = [121, 117, 120, 124];
+      const centers = rows.map((y, i) => y + .03 * sizes[i]);
+      const gameScale = 450 / 290;
       const widths = [.78, .677, .583, .643, .556, .74, .53, .639, .554];
       const labels = ['coins', 'XP', 'Lucky Dust', 'dauber', 'clover', 'dice', 'key', 'penny', 'ladybug'];
       const stripsUI = strips.map((strip, i) => {
@@ -234,19 +367,27 @@
       });
       const live = element(play, 'span', 'hall-reader');
       live.setAttribute('role', 'status');
-      let state, pops, pointer, dragged, frame, finish, shown;
+      let state, pops, pointer, dragged, frame, finish, shown, sparkTrack;
       const back = document.createElement('canvas');
-      back.width = 74;
-      back.height = 136;
+      back.width = 74 * scale;
+      back.height = 136 * scale;
       const fold = back.getContext('2d');
+      fold.scale(scale, scale);
+      fold.imageSmoothingQuality = 'high';
 
-      function newTicket() {
+      function stopTicket() {
         cancelAnimationFrame(frame);
         frame = null;
+        for (const button of stripsUI) window.playSiteSound?.stop(button);
+      }
+
+      function newTicket() {
+        window.playSiteSound?.stopPreview();
+        stopTicket();
         live.textContent = '';
         pops = [];
         state = strips.map(() => ({ peel: 0 }));
-        finish = pointer = null;
+        finish = pointer = sparkTrack = null;
         shown = dragged = false;
         board.classList.remove('ticket-bump');
         notice.replaceChildren();
@@ -297,6 +438,8 @@
         const button = stripsUI[index];
         if (row.motion || button.disabled) return;
         if (peel) {
+          // The game plays slotReveal once per accepted strip, even on quick pulls.
+          window.playSiteSound?.('peel', 1, 0, button);
           const focused = root.activeElement === button;
           button.disabled = true;
           const next = point();
@@ -314,10 +457,25 @@
         const height = 397 * strip.naturalHeight / strip.naturalWidth;
         const flat = (1 - peel) * 397;
         const sx = (1 - peel) * strip.naturalWidth;
-        if (flat > 0) ctx.drawImage(strip, 0, 0, sx, strip.naturalHeight, 28, rows[i] - height / 2, flat, height);
+        if (flat > 0) {
+          ctx.save();
+          ctx.translate(28, rows[i] - height / 2);
+          // Keep the rounded paper and thumb notch clean as the strip peels away.
+          ctx.beginPath();
+          ctx.moveTo(29, 1);
+          ctx.arcTo(396, 1, 396, height / 2, 28);
+          ctx.arc(396, height / 2, 24, -Math.PI / 2, Math.PI / 2, true);
+          ctx.arcTo(396, height - 1, 29, height - 1, 28);
+          ctx.arcTo(1, height - 1, 1, 1, 28);
+          ctx.arcTo(1, 1, 29, 1, 28);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(strip, 0, 0, sx, strip.naturalHeight, 0, 0, flat, height);
+          ctx.restore();
+        }
         if (!peel) return;
         const width = 397 * Math.min(.8 * peel, .17);
-        fold.clearRect(0, 0, back.width, back.height);
+        fold.clearRect(0, 0, 74, 136);
         fold.save();
         fold.translate(width, 0);
         fold.scale(-1, 1);
@@ -337,24 +495,120 @@
         ctx.rotate(-.49 * fall);
         ctx.globalAlpha = 1 - clamp((drop - .25) / .75) ** 2;
         ctx.shadowColor = '#281000ad';
-        ctx.shadowBlur = 9;
-        ctx.shadowOffsetX = -6;
-        ctx.shadowOffsetY = 4;
-        ctx.drawImage(back, -width, -height * .535);
+        ctx.shadowBlur = 9 * scale;
+        ctx.shadowOffsetX = -6 * scale;
+        ctx.shadowOffsetY = 4 * scale;
+        ctx.drawImage(back, -width, -height * .535, 74, 136);
         ctx.restore();
       }
 
 
       const easeOut = t => 1 - (1 - clamp(t)) ** 3;
       const easeBoth = t => t < .5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
+
+      // Flutter's light-up curves all have y control points 0 and 1.
+      function cubic(t, x1, x2) {
+        if (t <= 0 || t >= 1) return clamp(t);
+        let low = 0, high = 1;
+        for (let i = 0; i < 12; i++) {
+          const u = (low + high) / 2;
+          const x = 3 * u * (1 - u) * ((1 - u) * x1 + u * x2) + u ** 3;
+          if (x < t) low = u;
+          else high = u;
+        }
+        const u = (low + high) / 2;
+        return u * u * (3 - 2 * u);
+      }
+      const rise = t => cubic(t, 0, .58);
+      const lightAt = (elapsed, order) => clamp((elapsed - beat - stagger * order) / riseTime);
+      const firstY = centers[0], lastY = centers.at(-1);
+      const winX = columns[1];
+
+      // PullTabTicket's light pools and four gold strokes run underneath the chests.
+      function drawWinLine(elapsed) {
+        const cell = sizes[0];
+        ctx.save();
+        centers.forEach((y, i) => {
+          const light = rise(lightAt(elapsed, i));
+          if (!light) return;
+          const radius = cell * .56 * (.6 + .45 * light);
+          const pool = ctx.createRadialGradient(winX, y, 0, winX, y, radius);
+          pool.addColorStop(0, '#fff8d0d9');
+          pool.addColorStop(.45, '#ffe27a99');
+          pool.addColorStop(.78, '#ffc94033');
+          pool.addColorStop(1, '#ffc94000');
+          ctx.globalAlpha = light;
+          ctx.fillStyle = pool;
+          ctx.fillRect(winX - radius, y - radius, radius * 2, radius * 2);
+        });
+        const drawn = cubic((elapsed - beat) / (stagger * (line.length - 1) + 360), .4, .3);
+        const side = cell * .78, reach = side * .36;
+        const path = new Path2D();
+        path.moveTo(winX, firstY - reach);
+        path.lineTo(winX, firstY - reach + drawn * (lastY - firstY + 2 * reach));
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = clamp(drawn / .12);
+        // Only the diffused outer stroke shows beneath the three sharp strokes.
+        ctx.save();
+        ctx.translate(-650, 0);
+        ctx.shadowOffsetX = 650 * scale;
+        ctx.shadowColor = '#ff9a009e';
+        ctx.shadowBlur = 6 * scale * gameScale;
+        ctx.strokeStyle = '#ff9a00';
+        ctx.lineWidth = side * .3;
+        ctx.stroke(path);
+        ctx.restore();
+        for (const [color, width] of [['#d68c0a', .15], ['#ffd648', .115], ['#fffad6', .045]]) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = side * width;
+          ctx.stroke(path);
+        }
+        ctx.restore();
+      }
+
+      function star(x, y, r, color, glow) {
+        ctx.fillStyle = ctx.shadowColor = color;
+        ctx.shadowBlur = glow * 2 * scale * gameScale;
+        ctx.beginPath();
+        ctx.moveTo(x, y - r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.quadraticCurveTo(x, y, x, y + r);
+        ctx.quadraticCurveTo(x, y, x - r, y);
+        ctx.quadraticCurveTo(x, y, x, y - r);
+        ctx.fill();
+      }
+
+      // The last 800 ms trace the line again, then land in the result band.
+      function jackpotSpark(t) {
+        const progress = clamp((t - .65) / .35);
+        const x = winX + (225 - winX) * progress;
+        const bandY = (lastY + .47 * sizes.at(-1) + 853) / 2;
+        const y = firstY + (lastY - firstY) * clamp(t / .65) + (bandY - lastY) * progress;
+        const r = 18 * gameScale;
+        ctx.save();
+        for (let i = 1; i <= 6; i++) {
+          star(x + Math.sin(i * 4 + t * 22) * .42 * r, y - i * .39 * r, r * (7 - i) * .055, '#ffc107', 3);
+        }
+        star(x, y, r, '#ffc107', 8);
+        star(x, y, r * .78, '#fff', 3);
+        ctx.restore();
+      }
+
       function schedule() {
         if (!frame) frame = requestAnimationFrame(paint);
       }
 
       function paint(now) {
         frame = null;
+        if (sparkTrack) return paintResult(reduced.matches ? Infinity : now - finish);
         ctx.clearRect(-150, 0, 650, 853);
+        ctx.save();
+        ctx.clip(outline);
         ctx.drawImage(base, 0, 0, 450, 853);
+        ctx.restore();
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = 1.8;
+        ctx.stroke(outline);
         const instant = reduced.matches;
         state.forEach((row, i) => {
           if (!row.motion) return;
@@ -371,47 +625,39 @@
         });
         if (finish === null && state.every(row => row.off != null)) finish = now;
         const elapsed = finish === null ? -1 : instant ? Infinity : now - finish;
-        const litAt = 160 + (line.length - 1) * 110 + 480;
-        if (elapsed >= 160) {
-          const first = line[0], last = line.at(-1);
-          const t = clamp((elapsed - 160) / (litAt - 440));
-          const x = columns[first % 3], y = rows[Math.floor(first / 3)] + 4;
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + t * (columns[last % 3] - x), y + t * (rows[Math.floor(last / 3)] + 4 - y));
-          ctx.lineCap = 'round';
-          ctx.shadowColor = '#ffac00';
-          ctx.shadowBlur = 12;
-          for (const [color, width] of [['#f78b00', 15], ['#ffe35e', 11], ['#ffffdc', 5]]) {
-            ctx.strokeStyle = color;
-            ctx.lineWidth = width;
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
+        if (elapsed > beat) drawWinLine(elapsed);
         cells.forEach((symbol, i) => {
           const col = i % 3, row = Math.floor(i / 3);
           if (!state[row].peel) return;
           const order = line.indexOf(i);
-          const lit = order < 0 ? 0 : clamp((elapsed - 160 - order * 110) / 480);
+          const lit = order < 0 ? 0 : lightAt(elapsed, order);
           if (state[row].peel >= [.91, .62, .33][col]) pops[i] ??= now;
           const pop = instant || pops[i] == null ? 1 : clamp((now - pops[i]) / 260);
           if (pop < 1) schedule();
-          const zoom = lit ? 1 + .27 * easeOut(lit / .45) - .11 * easeOut((lit - .45) / .55)
-            : 1 + .13 * Math.sin(Math.PI * pop);
+          const swell = rise(lit / .45);
+          const settle = cubic((lit - .45) / .55, .42, .58);
+          const bounce = pop < .45 ? rise(pop / .45) : 1 - rise((pop - .45) / .55);
+          const zoom = (1 + .27 * swell - .11 * settle) * (1 + .13 * bounce);
           const icon = symbols[symbol];
           const w = sizes[row] * widths[symbol] * zoom;
           const h = w * icon.naturalHeight / icon.naturalWidth;
           ctx.save();
-          ctx.translate(columns[col], rows[row] + (symbol === 2 ? 2 : 4));
+          ctx.translate(columns[col], centers[row] - (symbol === 2 ? sizes[row] * .013 : 0));
           if (lit) {
-            ctx.shadowColor = '#ffb000';
-            ctx.shadowBlur = 22;
-            ctx.fillStyle = '#fff8a5';
-            ctx.beginPath();
-            ctx.arc(0, 0, 46 * easeOut(lit / .45), 0, 2 * Math.PI);
-            ctx.fill();
+            // Match the game's three glow layers to the prize silhouette.
+            const strength = swell * (1.35 - .35 * settle);
+            ctx.globalAlpha = clamp(strength);
+            for (const [color, sigma] of [['#ff9a00', 5.5], ['#ffcf24', 2.5], ['#fffbe0', .75]]) {
+              ctx.shadowColor = color;
+              ctx.shadowBlur = 2 * sigma * scale * gameScale * zoom * strength;
+              ctx.drawImage(icon, -w / 2, -h / 2, w, h);
+            }
+            ctx.globalAlpha = 1;
+            ctx.shadowColor = 'transparent';
+          } else {
+            ctx.shadowColor = '#5a2c0b50';
+            ctx.shadowBlur = 3 * scale;
+            ctx.shadowOffsetY = 2 * scale;
           }
           ctx.drawImage(icon, -w / 2, -h / 2, w, h);
           ctx.restore();
@@ -423,15 +669,34 @@
           if (row.off != null && drop < 1) schedule();
         });
         if (elapsed < 0 || shown) return;
-        if (elapsed >= litAt && elapsed < litAt + 420) {
-          board.classList.add('ticket-bump');
+        if (elapsed < litAt) return schedule();
+        if (elapsed < litAt + 420) board.classList.add('ticket-bump');
+        paintResult(elapsed);
+      }
+
+      function paintResult(elapsed) {
+        // Once the prizes settle only the spark moves. Save the center strip
+        // instead of re-drawing the whole ticket and its glows on every frame.
+        const left = winX - 90;
+        const sparkTime = 1 - (resultAt - elapsed) / 800;
+        if (!sparkTrack && elapsed < resultAt) {
+          sparkTrack = document.createElement('canvas');
+          sparkTrack.width = 180 * scale;
+          sparkTrack.height = canvas.height;
+          sparkTrack.getContext('2d').drawImage(canvas, -(150 + left) * scale, 0);
         }
-        if (elapsed < litAt + 1500) return schedule();
+        if (sparkTrack && sparkTime > 0) {
+          ctx.drawImage(sparkTrack, left, 0, 180, 853);
+          if (sparkTime < 1) jackpotSpark(sparkTime);
+        }
+        if (elapsed < resultAt) return schedule();
+        sparkTrack = null;
         shown = true;
         reward();
       }
 
       function reward() {
+        window.playSiteSound?.('jackpot');
         notice.textContent = 'JACKPOT';
         celebrate(board);
         again.hidden = false;
@@ -439,7 +704,7 @@
       }
 
       again.addEventListener('click', newTicket);
-      dialog.addEventListener('close', () => cancelAnimationFrame(frame), { once: true });
+      dialog.addEventListener('close', stopTicket, { once: true });
       dialog.showModal();
       newTicket();
     }
@@ -468,6 +733,8 @@
       // charm_mastery_config.json, including the VIP-only sixth level.
       const bands = [[6, 8], [8, 11], [11, 15], [15, 19], [18, 24], [23, 32]];
       const maxLevel = bands.length;
+      const levelAt = 815;
+      const resultAt = 2086;
       const bonus = element(badge, 'div', 'charm-bonus');
       const amount = element(bonus, 'div', 'bonus-amount');
       amount.setAttribute('aria-hidden', 'true');
@@ -886,11 +1153,11 @@
       function tick(now) {
         frame = null;
         const ms = Math.max(0, now - started);
-        if (ms >= 815 && pending) {
+        if (ms >= levelAt && pending) {
           setLevel(level + 1);
           pending = false;
         }
-        if (ms >= 2086 && level === maxLevel && retry.hidden) {
+        if (ms >= resultAt && level === maxLevel && retry.hidden) {
           showResult(true);
           celebrate(panel);
         }
@@ -923,6 +1190,10 @@
       function sprinkle() {
         if (level === maxLevel || stage.classList.contains('leveling')) return;
         stop();
+        const finalLevel = level + 1 === maxLevel;
+        // The last chord lands on the confetti. Earlier chimes follow the level digit.
+        const cueAt = finalLevel ? resultAt - 450 : levelAt;
+        window.playSiteSound?.(finalLevel ? 'mastery' : 'level-up', 1, reduced.matches ? 0 : cueAt / 1000);
         if (reduced.matches) {
           setLevel(level + 1);
           return;
@@ -952,6 +1223,7 @@
       }, { once: true });
       action.addEventListener('click', sprinkle);
       retry.addEventListener('click', () => {
+        window.playSiteSound?.stopPreview();
         stop();
         setLevel(1);
         action.focus({ preventScroll: true });

@@ -68,35 +68,18 @@ if (contents) {
   });
 }
 
-// Include studio links inside Lucky Hall's shadow root in the background fade.
-if (document.body.matches('.lhb-page, .skitch-page')) {
-  document.addEventListener('click', (event) => {
-    const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
-    if (
-      !link?.hasAttribute('href')
-      || event.defaultPrevented
-      || event.button !== 0
-      || event.metaKey
-      || event.ctrlKey
-      || event.shiftKey
-      || event.altKey
-      || link.hasAttribute('download')
-      || reducedMotionQuery.matches
-    ) return;
-    if (link.target && link.target !== '_self') return;
-
-    const url = new URL(link.href, window.location.href);
-    if (url.origin !== window.location.origin || (url.hash && url.pathname === window.location.pathname)) return;
-
-    event.preventDefault();
-    document.body.classList.add('page-is-leaving');
-    window.setTimeout(() => { window.location.href = url.href; }, 180);
+// Fade the project backdrop while the browser loads the next page. Keep
+// navigation native so even a fast response never waits for the animation.
+if (window.navigation && document.body.matches('.lhb-page, .skitch-page')) {
+  const restore = () => document.documentElement.classList.remove('is-leaving');
+  window.navigation.addEventListener('navigate', event => {
+    if (event.destination.sameDocument || event.downloadRequest != null ||
+        new URL(event.destination.url).origin !== location.origin) return;
+    document.documentElement.classList.add('is-leaving');
+    event.signal.addEventListener('abort', restore, { once: true });
   });
+  window.addEventListener('pageshow', restore);
 }
-
-window.addEventListener('pageshow', () => {
-  document.body.classList.remove('page-is-leaving');
-});
 
 // Deal every entry once, keeping the last pick out of the first slot next time.
 function shuffledRound(entries, previous) {
@@ -230,6 +213,7 @@ if (studioHero && Element.prototype.animate) {
       }));
       const travel = carrier.animate(frames, { delay, duration, fill: 'backwards' });
       travel.onfinish = travel.oncancel = () => carrier.remove();
+      return travel;
     }
 
     let available = 0;
@@ -255,8 +239,10 @@ if (studioHero && Element.prototype.animate) {
       const interval = 164;
       const wait = Math.max(available - now, more ? 0 : 630);
       const transit = 510;
-      const release = wait + transit + 55;
+      const collar = 55;
+      const release = wait + transit + collar;
       available = now + wait + batch.length * interval;
+      window.playSiteSound?.('mail-air', 1, wait / 1000);
       inTube(rear, leftPipe, stationery[0], 46, 0, 710);
       inTube(rear, rightPipe, stationery[1], 44, 140, 790);
       flash.animate([{ opacity: 0 }, { opacity: .84 }, { opacity: .3 }, { opacity: .66 }, { opacity: 0 }], {
@@ -267,7 +253,7 @@ if (studioHero && Element.prototype.animate) {
       });
       batch.forEach(([exit, lift, size, duration], i) => {
         const model = stationery[(first + i) % stationery.length];
-        inTube(inlet, bend, model, 78, wait + i * interval, transit);
+        const travel = inTube(inlet, bend, model, 78, wait + i * interval, transit);
         const letter = model.cloneNode(true);
         const turn = i % 2 ? -1 : 1;
         const dx = (exit + (Math.random() - .5) * .08) * layer.width - x;
@@ -290,13 +276,28 @@ if (studioHero && Element.prototype.animate) {
         });
         stream.append(letter);
         const flight = letter.animate(frames, { duration, delay: release + i * interval, fill: 'backwards' });
+        // Wait for the first sheet to clear the bend, even on a slow or queued delivery.
+        if (i === 0) travel.addEventListener('finish', () => {
+          if (!letter.isConnected || document.hidden || reducedMotionQuery.matches) return;
+          const outlet = flash.getBoundingClientRect();
+          if (outlet.top < 0 || outlet.bottom > innerHeight) return;
+          // Start the rustle as the sheet unfolds, just before it becomes fully visible.
+          const rustle = release + duration * .038;
+          window.playSiteSound?.('mail', 1, Math.max(0, rustle - flight.currentTime) / 1000, letter);
+        });
         flight.onfinish = flight.oncancel = () => letter.remove();
       });
+    }
+
+    function silenceMail() {
+      window.playSiteSound?.stop('mail-air');
+      for (const letter of stream.children) window.playSiteSound?.stop(letter);
     }
 
     function scheduleMail() {
       clearTimeout(nextDelivery);
       if (reducedMotionQuery.matches || document.hidden) {
+        silenceMail();
         available = 0;
         for (const layer of [stream, inlet, rear]) layer.replaceChildren();
         for (const layer of [flash, consoles]) layer.getAnimations().forEach(animation => animation.cancel());
@@ -309,17 +310,39 @@ if (studioHero && Element.prototype.animate) {
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         if (entry.intersectionRatio >= .8) scheduleMail();
-        else clearTimeout(nextDelivery);
+        else {
+          clearTimeout(nextDelivery);
+          silenceMail();
+        }
       }, { threshold: .8 }).observe(flash);
     } else scheduleMail();
 
     addIllustrationButton(studioHero, 'mail-tube', 'More mail', () => {
-      scatter(true);
+      if (reducedMotionQuery.matches) window.playSiteSound?.('mail-air');
+      else scatter(true);
       return 'Special delivery!';
+    });
+    // Only a new delivery can sound the stamp. Returning to an existing
+    // postmark, restoring a URL or leaving the textarea should stay quiet.
+    const postmark = document.querySelector('.contact-form .postmark');
+    let awaitingStamp = false;
+    postmark?.addEventListener('animationstart', event => {
+      if (event.animationName !== 'stamp' || !awaitingStamp) return;
+      awaitingStamp = false;
+      // Contact is at 70% of the .42s animation.
+      window.playSiteSound?.('postmark', 1, .28);
+    });
+    postmark?.addEventListener('animationcancel', () => {
+      awaitingStamp = false;
+      window.playSiteSound?.stop('postmark');
     });
     // Let the native anchor handle scrolling and focus while the letter flies to the form.
     envelope.addEventListener('click', event => {
       if (reducedMotionQuery.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!document.querySelector('#message-title:target') && postmark?.matches('textarea:placeholder-shown ~ .postmark')) {
+        window.playSiteSound?.unlock?.();
+        awaitingStamp = true;
+      }
       const page = envelope.closest('main');
       const point = element => {
         const box = element.getBoundingClientRect();
@@ -340,7 +363,10 @@ if (studioHero && Element.prototype.animate) {
         { transform: at(endX, endY - 33, 18, .95), opacity: 1, offset: .83 },
         { transform: at(endX, endY, 0, .36), opacity: 0 }
       ], { duration: 740, easing: 'ease-in-out' });
-      flight.onfinish = flight.oncancel = () => letter.remove();
+      flight.onfinish = flight.oncancel = () => {
+        awaitingStamp = false;
+        letter.remove();
+      };
     });
   }
 
@@ -350,6 +376,7 @@ if (studioHero && Element.prototype.animate) {
     const messages = ['Heart eyes!', 'Wink!', 'Beep boop!', 'Hello!'];
     let face = 0;
     addIllustrationButton(studioHero, 'robot-ear', 'Change expression', (button) => {
+      window.playSiteSound?.('servo');
       if (faces[face]) studioHero.dataset.face = faces[face];
       else delete studioHero.dataset.face;
       const message = messages[face];
@@ -396,6 +423,7 @@ function oscilloscope(parent) {
     reducedMotionQuery.addEventListener('change', () => pulse?.cancel());
     addIllustrationButton(parent, 'tune', 'Change the signal', button => {
       index = (index + 1) % signals.length;
+      window.playSiteSound?.('signal', [1, 1.12, .9, 1.2, .82, 1.32][index]);
       const [name, color, path] = signals[index];
       trace.setAttribute('d', 'M0 50' + path.repeat(2));
       trace.setAttribute('color', color);

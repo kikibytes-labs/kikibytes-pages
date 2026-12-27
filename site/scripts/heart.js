@@ -134,20 +134,68 @@
   if (!heart) return;
   projection.before(heart);
   let previous;
+  const press = projection.querySelector('.button-press');
+  const paw = press.querySelector('.pressing-paw');
+  function pressButton(start, contact) {
+    // Flex only the sleeve below the lapel. Paw and cap travel together behind the rim.
+    const duration = contact + 330;
+    const travel = [
+      { offset: 0, y: start, easing: 'cubic-bezier(.35,0,.55,.93)' },
+      { offset: contact / duration, y: 24, easing: 'ease-out' },
+      { offset: (contact + 52) / duration, y: 26, easing: 'cubic-bezier(.3,0,.18,1)' },
+      { offset: 1, y: 0 }
+    ];
+    press.animate([
+      { opacity: start ? 1 : 0 }, { offset: .05, opacity: 1 },
+      { offset: .9, opacity: 1 }, { opacity: 0 }
+    ], duration);
+    press.querySelector('.sleeve').animate(travel.map(({ y, ...frame }) => ({
+      ...frame, transform: 'translateY(604px) scaleY(' + (1 + y / 56) + ') translateY(-604px)'
+    })), duration);
+    paw.animate(travel.map(({ y, ...frame }) => ({
+      ...frame, transform: 'translateY(' + y + 'px)'
+    })), duration);
+    projection.querySelector('.switch-light').animate([
+      { opacity: 0 }, { opacity: .8, offset: .19 }, { opacity: 0 }
+    ], { delay: contact - 25, duration: 310, easing: 'ease-out' });
+  }
+
   function finishSweep() {
     for (const effect of projection.getAnimations({ subtree: true })) effect.cancel();
     heart.getAnimations().forEach(animation => animation.cancel());
     previous?.remove();
   }
+  function keepVisibleColor() {
+    // If the next press interrupts a sweep, retain the colors above the scan line.
+    const progress = heart.getAnimations()[0]?.effect.getComputedTiming().progress;
+    if (!previous?.isConnected || progress == null) return;
+    const height = Math.round(heart.height * Math.min(1, 1.03 - 1.06 * progress));
+    if (height <= 0) return;
+    const ctx = heart.getContext('2d');
+    ctx.save();
+    ctx.resetTransform();
+    ctx.shadowColor = 'transparent';
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, heart.width, height);
+    ctx.drawImage(previous, 0, 0, heart.width, height, 0, 0, heart.width, height);
+    ctx.restore();
+  }
   reducedMotionQuery.addEventListener('change', finishSweep);
   const label = 'Press the button';
   addIllustrationButton(scene, 'experiment', label, button => {
+    // A second tap picks up from the current height, even mid-release.
+    const transform = getComputedStyle(paw).transform;
+    const start = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).f;
+    keepVisibleColor();
     finishSweep();
     if (!remaining.length) remaining = shuffledRound(palettes, current);
     current = remaining.shift();
     const [name, , , highlight] = current;
     const next = render(current);
     if (!next) return label;
+    // One cue keeps the switch, cable current and color sweep in sync.
+    const contact = reducedMotionQuery.matches ? 0 : Math.round(148 - 3.5 * start);
+    window.playSiteSound?.('heart', reducedMotionQuery.matches ? 1.2 : 1, contact / 1000);
     previous = heart;
     heart = next;
     projection.before(heart);
@@ -157,7 +205,8 @@
     if (reducedMotionQuery.matches) {
       previous.remove();
     } else {
-      const sweep = { delay: 285, duration: 745, easing: 'cubic-bezier(.33, 0, .35, 1)', fill: 'backwards' };
+      pressButton(start, contact);
+      const sweep = { delay: contact + 285, duration: 745, easing: 'cubic-bezier(.33, 0, .35, 1)', fill: 'backwards' };
       const reveal = heart.animate([
         { clipPath: 'inset(103% 0 0)' }, { clipPath: 'inset(-3% 0 0)' }
       ], sweep);
@@ -168,10 +217,10 @@
         { strokeDashoffset: 0, opacity: 1, offset: .18 },
         { strokeDashoffset: -94, opacity: 1, offset: .87 },
         { strokeDashoffset: -105, opacity: 0 }
-      ], { duration: 310 });
+      ], { delay: contact, duration: 310 });
       projection.querySelector('.beam').animate([
         { opacity: 0 }, { opacity: .85, offset: .22 }, { opacity: .33, offset: .61 }, { opacity: 0 }
-      ], { delay: 200, duration: 950 });
+      ], { delay: contact + 200, duration: 950 });
       projection.querySelector('.scan').animate([
         { transform: 'translate(584px,765px) scaleX(.38)', opacity: 0 },
         { transform: 'translate(591px,716px) scaleX(.47)', opacity: .96, offset: .1 },

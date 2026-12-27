@@ -16,11 +16,13 @@
 
   function selectExit(index) {
     const count = index + 1;
+    nextStop = count;
+    if (Number(sample.dataset.exit) === count) return;
+    window.playSiteSound?.('next-stop');
     const [name, headline, description] = exits[index];
     const destination = stops[index].textContent;
     const coverage = Math.round(100 * count / stops.length) + '%';
     sample.dataset.exit = count;
-    nextStop = count;
     stops.forEach((stop, i) => stop.setAttribute('aria-pressed', String(i === index)));
     sample.querySelector('[data-station]').textContent = destination;
     sample.querySelector('[data-stops]').textContent = count === 1 ? '1 stop' : count + ' stops';
@@ -70,7 +72,9 @@
     const rope = cord.querySelector('path');
     let drag, travel, releaseFrame, rideFrame;
     let dragged = false;
-    const maxPull = () => Math.min(58, windowFrame.clientHeight * .17);
+    // Leave the invitation readable even with the cord fully extended.
+    const hasOverlay = matchMedia('(min-width: 960px)');
+    const maxPull = () => Math.min(hasOverlay.matches ? 36 : 58, windowFrame.clientHeight * .17);
 
     function pull(distance) {
       rope.setAttribute('d', 'M0 12Q250 22 500 ' + (24 + distance) + 'Q750 22 1000 12');
@@ -147,6 +151,7 @@
       nextStop = (nextStop + 1) % route.length;
       display.classList.add('requested');
       display.textContent = 'Stop requested';
+      window.playSiteSound?.('bus-ding');
 
       // Coast to a halt, show the next stop, then accelerate again.
       function ride(now) {
@@ -173,6 +178,8 @@
   const light = illustrationTarget(scene, 'ride-light', 'Night ride');
   light.addEventListener('click', () => {
     const night = scene.classList.toggle('night-ride');
+    window.playSiteSound?.stop(night ? 'daytime' : 'nightfall');
+    window.playSiteSound?.(night ? 'nightfall' : 'daytime');
     const hint = light.querySelector('.play-hint');
     hint.getAnimations().forEach(motion => motion.cancel());
     hint.textContent = night ? 'Sunset ride' : 'Night ride';

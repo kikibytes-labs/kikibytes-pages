@@ -201,6 +201,7 @@
   }
   trigger.addEventListener('click', () => {
     pause();
+    window.playSiteSound?.('bubbles', trigger.classList.contains('reacting') ? 1.08 : 1);
     trigger.querySelector('.play-hint').getAnimations().forEach(animation => animation.cancel());
     const now = performance.now();
     if (now >= end) start = now;
