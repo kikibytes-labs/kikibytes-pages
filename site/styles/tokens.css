@@ -12,6 +12,9 @@
   --font-display: Fredoka, "Arial Rounded MT Bold", var(--font-sans);
   --container: 1160px;
   --header-height: 84px;
+  --hero-title-size: min(7vw, 5.25rem);
+  --hero-art-height: clamp(19rem, 38.5vw, 26rem);
+  --hero-height: var(--hero-art-height);
   --gutter: clamp(1.25rem, 6vw, 6rem);
   --section-space: clamp(2rem, 4vw, 3.25rem);
   --grid-gap: clamp(1.25rem, 2.3vw, 2rem);
@@ -21,6 +24,14 @@
 @media (max-width: 800px) {
   :root { --header-height: 68px; }
   .no-js { --header-height: 98px; }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --hero-title-size: min(11.5vw, 3.6rem);
+    --hero-art-height: 59vw;
+    --hero-height: calc(var(--hero-art-height) + clamp(13rem, 57vw, 15.5rem));
+  }
 }
 
 @font-face {

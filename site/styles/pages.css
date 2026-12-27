@@ -324,10 +324,12 @@
   from { opacity: .95; transform: scale(.58); }
   to { opacity: 0; transform: scale(1.75); }
 }
+@media (max-width: 700px) {
+  .projects-page .studio-copy { padding-bottom: .5rem; }
+  .projects-page .studio-copy h1 { max-width: none; }
+  .projects-page .studio-copy p { margin: .8rem auto .2rem; }
+}
 @media (max-width: 600px) {
-  .projects-page .studio-copy { padding-bottom: .25rem; }
-  .projects-page .studio-copy h1 { max-width: none; font-size: 12.4vw; }
-  .projects-page .studio-copy p { margin: .8rem 0 .2rem; }
   .catalog { padding-top: 1.35rem; }
 }
 
@@ -397,12 +399,11 @@
 @media (max-width: 850px) {
   .robot-stage { --zoom: 3.52; --pan: -11%; }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .robot-stage {
     --zoom: 4.48;
     --pan: -20.85%;
-    grid-area: auto;
-    mask-image: linear-gradient(transparent, #000 9%);
+    mask-image: none;
   }
 }
 
@@ -762,7 +763,9 @@
   color: #bc4336;
 }
 
-.contact-page .studio-scene { mask-image: linear-gradient(to right, transparent, #000 17%); }
+@media (min-width: 701px) {
+  .contact-page .studio-scene { mask-image: linear-gradient(to right, transparent, #000 17%); }
+}
 .contact-page .studio-copy p { margin-block: 1.25rem .6rem; max-width: 19em; }
 .contact-email {
   align-items: center;
@@ -1092,13 +1095,12 @@ html:has(.skitch-page)::after {
   width: fit-content;
   column-gap: .16em;
   line-height: .98;
-  font-size: clamp(3.15rem, 6.95vw, 6.4rem);
   letter-spacing: -.025em;
 }
 .skitch-hero h1 img { grid-row: 1 / 3; width: 100%; }
 .skitch-hero h1 small {
   color: #8be5ff;
-  font: 750 .188em/1.55 var(--font-sans);
+  font: 750 max(.188em, .655rem)/1.55 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: .165em;
   margin: .4em 0 0 .18em;
@@ -1108,9 +1110,9 @@ html:has(.skitch-page)::after {
 .metro-scene {
   grid-area: 1/1;
   position: relative;
-  width: min(110%, 1540px);
+  width: calc(var(--hero-art-height) * 3);
   justify-self: end;
-  margin-right: max(-4%, 50% - 756px);
+  margin-right: max(-4%, 50% - 660px);
   mask-image: linear-gradient(90deg, transparent 33%, #0004 41%, #000 53%);
 }
 /* Match the violet and coral of the project cover. Keep the standalone
@@ -1137,6 +1139,30 @@ html:has(.skitch-page)::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+/* Trace the same panes in the sunset and midnight paintings. */
+.skyline-windows {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  stroke: #fff9cc;
+  stroke-width: 3;
+  opacity: .43;
+  transition: opacity .7s;
+}
+.night-ride .skyline-windows { opacity: .95; }
+.skyline-windows path {
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #ffbc52);
+  animation: window-light 6.4s ease-in-out infinite;
+}
+.skyline-windows path:nth-child(2) { animation-duration: 7.5s; animation-delay: -4.3s; }
+.skyline-windows path:nth-child(3) { animation-duration: 5.7s; animation-delay: -1.7s; }
+.skyline-windows path:nth-child(4) { animation-duration: 8.2s; animation-delay: -6.2s; }
+@keyframes window-light {
+  0%, 33%, 70%, 100% { opacity: 0; }
+  15% { opacity: 1; }
+  86% { opacity: .65; }
 }
 .carriage-windows {
   position: absolute;
@@ -1167,6 +1193,7 @@ html:has(.skitch-page)::after {
 .metro-lights i + i { left: 67.6%; }
 @keyframes headlamp { 0%, 100% { opacity: .38; } 45% { opacity: .9; } }
 .skitch-hero.at-rest .carriage-windows::after,
+.skitch-hero.at-rest .skyline-windows path,
 .skitch-hero.at-rest .metro-lights i { animation-play-state: paused; }
 .metro-scene .ride-light {
   left: 58.1%;
@@ -1179,30 +1206,24 @@ html:has(.skitch-page)::after {
 @media (forced-colors: active) {
   .stop-picker button[aria-pressed="true"] { text-decoration: underline; }
 }
-@media (min-width: 1513px) {
+@media (min-width: 1321px) {
   .metro-scene { mask-image: linear-gradient(90deg, transparent 35%, #0002 42%, #000 56% 93%, transparent); }
 }
-@media (max-width: 1120px) {
-  .metro-scene { width: 130%; margin-right: -14%; mask-image: linear-gradient(90deg,transparent 38%,#000 57%); }
-  .skitch-hero h1 { font-size: 7.9vw; }
+@media (min-width: 701px) and (max-width: 1120px) {
+  .metro-scene { margin-right: -9%; mask-image: linear-gradient(90deg,transparent 45%, #0003 51%, #000 58%); }
 }
-@media (min-width: 601px) and (max-width: 800px) {
-  .metro-scene { width: 158%; margin-right: -28%; mask-image: linear-gradient(90deg,transparent 44%,#000 58%), linear-gradient(transparent, #000 5% 95%, transparent); mask-composite: intersect; }
+@media (min-width: 701px) and (max-width: 800px) {
   .skitch-hero .studio-copy { width: 51%; }
   .skitch-hero .studio-copy p { font-size: .97rem; }
   .skitch-hero .project-status { font-size: .76rem; margin-top: .95rem; }
-  .skitch-hero h1 small { font-size: max(.188em, .655rem); }
 }
-@media (max-width: 600px) {
-  .skitch-hero .studio-copy { text-align: center; padding-bottom: .55rem; }
-  .skitch-hero h1 { font-size: clamp(3.45rem, 16.5vw, 5rem); margin-inline: auto; }
-  .skitch-hero .studio-copy p { margin-inline: auto; max-width: 23em; text-wrap: balance; }
+@media (max-width: 700px) {
+  .skitch-hero h1 { margin-inline: auto; }
+  .skitch-hero .studio-copy p { max-width: 23em; }
   .skitch-hero .project-status { justify-content: center; margin-top: 1rem; font-size: .75rem; }
   .metro-scene {
-    grid-area: auto;
-    width: 158%;
-    margin-right: -1%;
-    mask-image: linear-gradient(transparent, #000 12%);
+    margin-right: -14%;
+    mask-image: linear-gradient(#000 78%, transparent);
   }
   .metro-scene .ride-light .play-hint { font-size: .8rem; top: 81%; }
 }
@@ -1766,10 +1787,8 @@ html:has(.skitch-page)::after {
   .contact-page .studio-copy p { max-width: 17em; }
   .studio-story p:not(:last-child) { margin-bottom: .7rem; }
 }
-@media (max-width: 740px) {
-  .contact-page .lab-scene { grid-area: auto; width: 100%; }
-  .contact-page .studio-scene { mask-image: linear-gradient(transparent, #000 10%); }
-  .contact-page .studio-copy { padding: 1.6rem 0 .8rem; text-align: center; width: 100%; }
+@media (max-width: 700px) {
+  .about-page .studio-copy h1 br { display: none; }
   .contact-page .studio-copy p { margin: 1rem auto .4rem; max-width: 22em; }
   .contact-email { margin-inline: auto; }
 }

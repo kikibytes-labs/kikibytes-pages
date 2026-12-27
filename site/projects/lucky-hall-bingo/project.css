@@ -1,0 +1,92 @@
+/* Studio layout shared by the live Lucky Hall content and its local fallback.
+   Let the entire painting scale together so the 7 and dauber stay in reach. */
+.welcome {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  isolation: isolate;
+  background: radial-gradient(ellipse 70% 62% at 15% 38%, #104136, transparent);
+}
+
+.welcome .hall-width, .welcome-scene { grid-area: 1 / 1; }
+.welcome-scene {
+  position: relative;
+  justify-self: end;
+  align-self: start;
+  width: min(77%, calc(var(--hero-art-height) * 2.5));
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 12%, #0002 22%, #000 33%);
+}
+.welcome-scene::after {
+  content: "";
+  position: absolute;
+  inset: 78% 0 -1px;
+  background: linear-gradient(transparent, #061e1c);
+}
+.welcome-copy { width: 42%; padding-block: 1.1rem; }
+.welcome h1 {
+  display: block;
+  font-size: var(--hero-title-size);
+  letter-spacing: -.03em;
+  line-height: .96;
+  text-shadow: 0 4px 12px #00241f77;
+}
+.title-balls {
+  display: flex;
+  gap: .055em;
+  margin-top: .12em;
+  font-size: .84em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+}
+.welcome-copy p {
+  margin-block: 1rem 1.15rem;
+  max-width: 22em;
+  font-size: clamp(1rem, 1.5vw, 1.24rem);
+  line-height: 1.45;
+  color: #f4fff3;
+  text-wrap: balance;
+}
+@media (min-width: 1281px) {
+  .welcome-scene {
+    right: calc(50% - 640px);
+    mask-image: linear-gradient(90deg, transparent 12%, #0002 22%, #000 33% 96%, transparent);
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .welcome-scene {
+    width: 76%;
+    mask-image: linear-gradient(90deg, transparent 16%, #0002 25%, #000 34%);
+  }
+  .welcome-scene::after { display: block; }
+  .welcome .play-links { justify-content: flex-start; }
+  .welcome-copy { width: 46%; padding-block: .9rem; }
+  .welcome-copy p { margin-block: .75rem .95rem; max-width: min(20em, 95%); }
+  .welcome-copy small { font-size: .82rem; margin-top: .75rem; }
+}
+@media (max-width: 760px) {
+  .welcome {
+    text-align: center;
+    background: radial-gradient(ellipse 85% 70% at 50% 30%, #124a38, transparent);
+  }
+  .welcome-scene::after { display: none; }
+  .welcome-scene {
+    width: 100%;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+  .welcome-scene > i { width: .26rem; }
+  .welcome .hall-width { grid-row: 2; }
+  .welcome-copy { width: 100%; padding-block: .6rem 1rem; }
+  .welcome h1 { text-shadow: 0 3px 0 #073025, 0 0 12px #041b1a; }
+  .title-balls { justify-content: center; gap: .08em; margin-top: .2em; }
+  .welcome-copy p { max-width: 22em; margin: .9rem auto 1.1rem; font-size: 1.04rem; }
+  .welcome-copy small { margin-top: .85rem; font-size: clamp(.77rem, 3.6vw, .84rem); }
+  .welcome .play-links { justify-content: center; }
+}
+  .hall-guide :is(.room-copy, .card-copy, .play-style) > p { text-wrap: balance; }
+}
+@media (min-width: 371px) and (max-width: 760px) {
+  .android-play img { width: min(36vw, 8.25rem); }
+}

@@ -16,7 +16,15 @@
     y: '#ffd366', b: '#4baeff', w: '#fff7d7', p: '#ff87a1',
     c: '#69fff3', v: '#b4a2ff', r: '#ff4165'
   };
-  const heart = [' pp  pp ', 'pwwppppp', 'pwpprrrp', 'prrrrrrp', ' rrrrrr ', '  rrrr  ', '   rr   '];
+  const eyes = {
+    love: [' pp  pp ', 'pwwppppp', 'pwpprrrp', 'prrrrrrp', ' rrrrrr ', '  rrrr  ', '   rr   '],
+    stars: ['    y    ', '   ywy   ', '   ywy   ', 'yyywwwyyy', ' yywwwyy ', '  yyyyy  ', '  yy yy  ', ' yy   yy '],
+    shock: ['    yyy', '   ywy ', '  ywy  ', ' ywwyyy', 'yyywwy ', '  ywy  ', ' ywy   ', 'yy     '],
+    dizzy: [' vvvvvv ', 'vv    vv', 'v vvv  v', 'v v  v v', 'v  vvv v', 'vv     v', ' vvvvvv '],
+    bliss: ['c      c', 'cc    cc', ' cccccc ', '  cccc  '],
+    shades: ['ccccccccccc', 'cb  ww  w c', 'cb ww  w  c', 'cbww  w   c', ' b   w   b ', '  bbbbbbb  ']
+  };
+  const bashfulEye = ['  cccc  ', ' cwwccc ', 'cwwwwccc', 'ccwwcccc', 'cccccccc', 'ccccccwc', ' bccwwb ', '  bbbb  '];
   const roundEye = [
     '   ccc   ',
     ' ccwwwcc ',
@@ -27,6 +35,7 @@
     ' bbcccbb ',
     '   bbb   '
   ];
+  const lens = ['  ccccc  ', ' cc   cc ', 'cw      c', 'c       c', 'c       c', 'b       b', ' bb   bb ', '  bbbbb  '];
   function sprite(target, rows, x, y, scale = 1) {
     rows.forEach((row, dy) => {
       for (let dx = 0; dx < row.length; dx++) {
@@ -58,18 +67,18 @@
 
   const welcome = 'A face full of pixels and a handful of lab secrets. Tap the screen for a clue.';
   const secrets = [
-    ['excited', 'Tap the flask on About to start a reaction. Keep tapping to keep the burner hot.', 'Try the flask', '/about/'],
+    ['goggles', 'Tap the flask on About to start a reaction. Keep tapping to keep the burner hot.', 'Try the flask', '/about/'],
     ['surprised', 'Tap the brass tube in the mailroom. Watch out for flying letters!', 'Find the tube', '/contact/'],
     ['love', 'The heart shuffles through 14 colors. Press the red button to find the rainbow.', 'Find the heart', '#top'],
     ['wink', 'The robot on Projects can wink. Tap the glowing earpiece twice!', 'Go to Projects', '/projects/'],
-    ['love', 'A gentle stroke between Kiki’s ears earns a little heart. A tap works, too.', 'Pet Kiki', '#top'],
+    ['bliss', 'A gentle stroke between Kiki’s ears earns a little heart. A tap works, too.', 'Pet Kiki', '#top'],
     ['excited', 'On About, tap the blue wave on the TV under the lamp five times. A tiny tabby appears!', 'Find the tabby', '/about/'],
-    ['surprised', 'Tap the coiled wire beside the little blue screen at the bottom of the page for a jolt.', 'Find the wire', '#contact-title'],
-    ['wink', 'Mix the colors in the glassware at the bottom of the page. Stand back for the boom!', 'Mix the colors', '#contact-title'],
+    ['shock', 'Tap the coiled wire beside the little blue screen at the bottom of the page for a jolt.', 'Find the wire', '#contact-title'],
+    ['dizzy', 'Mix the colors in the glassware at the bottom of the page. Stand back for the boom!', 'Mix the colors', '#contact-title'],
     ['nap', 'Dim the desk lamp up top. The fireflies love the dark.', 'Try the lamp', '#top'],
-    ['excited', 'A game hides inside the robot on Projects. Tap the red antenna to start, then tap the visor to jump.', 'Find the game', '/projects/'],
-    ['love', 'Tap the glowing envelope on Contact. Look for a little paw print in the message box.', 'Find the envelope', '/contact/'],
-    ['surprised', 'Tap an empty spot on the lab wall to wake up the nearby fireflies.', 'Find the fireflies', '#top']
+    ['shades', 'A game hides inside the robot on Projects. Tap the red antenna to start, then tap the visor to jump.', 'Find the game', '/projects/'],
+    ['bashful', 'Tap the glowing envelope on Contact. Look for a little paw print in the message box.', 'Find the envelope', '/contact/'],
+    ['stars', 'Tap an empty spot on the lab wall to wake up the nearby fireflies.', 'Find the fireflies', '#top']
   ];
   let tips = [];
   let tip = -1;
@@ -99,15 +108,26 @@
     if (mood === 'surprised') return surprisedFace(blink, lift);
     ctx.save();
     ctx.translate(0, lift);
+    const eye = eyes[mood];
+    if (mood === 'shades' || mood === 'goggles') {
+      ctx.fillStyle = colors.c;
+      ctx.fillRect(25, 10, 14, 2);
+    }
     for (const x of [16, 48]) {
       const center = x + gaze;
-      if (mood === 'love') {
-        sprite(ctx, heart, x - 8, 6, 2);
+      if (eye) {
+        sprite(ctx, eye, x - eye[0].length, 12 - eye.length, 2);
+      } else if (mood === 'goggles') {
+        sprite(ctx, lens, x - 9, 4, 2);
+        ctx.fillStyle = colors.w;
+        ctx.fillRect(center - 2, blink ? 13 : 10, 4, blink ? 1 : 6);
       } else if (mood === 'nap') {
         sprite(ctx, ['vv    vv', 'vvvvvvvv', ' vvvvvv '], x - 8, 13, 2);
       } else if (blink) {
         ctx.fillStyle = colors.c;
         ctx.fillRect(x - 5, 14, 10, 2);
+      } else if (mood === 'bashful') {
+        sprite(ctx, bashfulEye, center - 8, 4, 2);
       } else if (mood === 'excited' || (mood === 'wink' && x === 48)) {
         sprite(ctx, ['  yyy  ', ' yy yy ', 'yy   yy', 'y     y'], x - 7, 9, 2);
       } else {
@@ -118,8 +138,12 @@
         ctx.fillRect(center - 2, 8, 3, 2);
       }
       const cheek = x === 16 ? 10 : 46;
-      ctx.fillStyle = colors.p;
-      ctx.fillRect(cheek, 21, 8, 3);
+      if (mood === 'bashful') {
+        sprite(ctx, ['  pp pp pp', ' pp pp pp ', 'pp pp pp  '], cheek - 1, 22);
+      } else {
+        ctx.fillStyle = colors.p;
+        ctx.fillRect(cheek, 21, 8, 3);
+      }
       ctx.fillStyle = '#87e3ff';
       ctx.fillRect(x === 16 ? 2 : 57, 22, 5, 1);
       ctx.fillRect(x === 16 ? 4 : 56, 25, 4, 1);
@@ -127,7 +151,12 @@
     if (mood === 'nap') {
       sprite(ctx, [' vv ', 'v  v', ' vv '], 28, 22, 2);
       sprite(ctx, ['vvvvv', '   v ', '  v  ', ' v   ', 'vvvvv'], 54, 3 - lift * 2);
+    } else if (mood === 'shock') {
+      sprite(ctx, [' ccc ', 'c   c', 'c   c', ' ccc '], 27, 22, 2);
+    } else if (mood === 'dizzy') {
+      sprite(ctx, [' vv   vv ', 'v  v v  v', '    v    '], 23, 23, 2);
     } else {
+      if (mood === 'bashful') sprite(ctx, ['ppp', ' p '], 29, 17, 2);
       sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 21, 2);
       if (mood === 'excited' || mood === 'wink') sprite(ctx, ['ppp', ' p '], 29, 27, 2);
     }

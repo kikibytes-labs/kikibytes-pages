@@ -424,48 +424,10 @@ strong {
 }
 
 
-.welcome {
-  position: relative;
-  display: grid;
-  align-items: center;
-  isolation: isolate;
-  background: radial-gradient(ellipse at 15% 60%, #104136, transparent 52%), #041b1a;
-}
-
-.welcome .hall-width, .welcome-scene { grid-area: 1 / 1; }
-.welcome-scene {
-  position: relative;
-  justify-self: end;
-  align-self: start;
-  width: min(78%, 1092px);
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent 5%, #0002 18%, #000 33%);
-}
 .welcome-painting { position: relative; }
 .welcome-painting img { width: 100%; }
 .welcome .hall-width, .welcome-scene::after, .welcome-scene > i { pointer-events: none; }
 .welcome-copy { pointer-events: auto; }
-.welcome-scene::after {
-  content: "";
-  position: absolute;
-  inset: 80% 0 0;
-  background: linear-gradient(transparent, #061e1c);
-}
-.welcome-copy { width: 42%; padding-block: 1.2rem; }
-.welcome h1 {
-  font-size: clamp(3.6rem, 6.7vw, 6.3rem);
-  letter-spacing: -.03em;
-  line-height: .96;
-  text-shadow: 0 4px 12px #00241f77;
-}
-.title-balls {
-  display: flex;
-  gap: .055em;
-  margin-top: .12em;
-  font-size: .84em;
-  text-transform: uppercase;
-  -webkit-text-stroke: 0;
-}
 .title-balls b {
   --ball-color: #f12a37;
   display: grid;
@@ -489,13 +451,6 @@ strong {
 .title-balls b:nth-child(3) { --ball-color: #ffae0e; }
 .title-balls b:nth-child(4) { --ball-color: #22b55b; }
 .title-balls b:nth-child(5) { --ball-color: #a854ef; }
-.welcome-copy p {
-  margin-block: 1.2rem 1.5rem;
-  max-width: 21em;
-  font-size: clamp(1.08rem, 1.5vw, 1.34rem);
-  line-height: 1.5;
-  color: #f4fff3;
-}
 .welcome-copy small {
   display: block;
   margin-top: .95rem;
@@ -546,25 +501,6 @@ strong {
 
 @media (hover: hover) {
   .answers summary:hover { color: var(--hall-gold); }
-}
-@media (min-width: 1401px) {
-  .welcome-scene {
-    right: calc(50% - 700px);
-    mask-image: linear-gradient(90deg, transparent 5%, #0002 18%, #000 33% 96%, transparent);
-  }
-}
-@media (max-width: 1000px) {
-  .welcome { display: block; text-align: center; }
-  .welcome-scene::after { display: none; }
-  .welcome-scene {
-    width: 100%;
-    mask-image: linear-gradient(#000 80%, transparent);
-  }
-  .welcome-scene > i { width: .26rem; }
-  .welcome-copy { width: 100%; padding-block: 0 1.5rem; margin-top: 0; }
-  .welcome h1 { font-size: clamp(1.86rem, 9.9vw, 3.8rem); }
-  .welcome-copy p { max-width: 22em; margin: .9rem auto 1.15rem; font-size: 1.05rem; }
-  .welcome-copy small { font-size: .82rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hall-guide *, .hall-guide *::before, .hall-guide *::after {
@@ -2060,14 +1996,7 @@ button.collection {
 }
 
 @media (max-width: 1000px) {
-  .welcome h1 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .25em;
-  }
-  .title-balls { font-size: .77em; margin-top: 0; }
-  .play-links { gap: .65rem; justify-content: center; }
+  .play-links { gap: .65rem; }
   .web-play { font-size: 1rem; padding-inline: .95rem; gap: .38em; }
   .android-play img { width: 7.8rem; }
   .bingo-table { width: 105%; }
@@ -2152,7 +2081,6 @@ button.collection {
 @media (max-width: 370px) {
   .web-play { padding-inline: .7rem; font-size: .94rem; }
   .android-play img { width: 7.2rem; }
-  .welcome-copy small { font-size: .77rem; }
   .call b { font-size: 1.18rem; }
   .card-copy h2 { font-size: 1.75rem; }
   .game-links a { padding-inline: .83rem; }
