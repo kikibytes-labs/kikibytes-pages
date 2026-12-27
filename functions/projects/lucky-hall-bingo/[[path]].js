@@ -66,9 +66,12 @@ async function gameContent(response) {
           let value = raw;
           if (tag === 'a' && name === 'href') value = gameUrl(raw, false);
           else if (tag === 'img' && name === 'src') value = gameUrl(raw, true);
-          // Keep the six hall previews mutually exclusive inside the studio page.
-          else if (tag === 'details' && name === 'name' && raw === 'hall') value = 'hall';
-          else if (!attributes.has(name)) continue;
+          else if (!attributes.has(name)) {
+            // Preserve the two exclusive pickers and the sample card announcement.
+            const pickerGroup = tag === 'details' && name === 'name' && (raw === 'hall' || raw === 'dauber');
+            const cardStatus = tag === 'strong' && name === 'role' && raw === 'status';
+            if (!pickerGroup && !cardStatus) continue;
+          }
           if (value == null) throw new Error('Unsupported Lucky Hall destination');
           result += ' ' + (name === 'viewbox' ? 'viewBox' : name) + '="' + escapeAttribute(value) + '"';
         }
@@ -81,7 +84,9 @@ async function gameContent(response) {
     })
     .transform(response).text();
 
-  if (headings !== 1 || inside) throw new Error('Incomplete Lucky Hall content');
+  if (headings !== 1 || inside || !mainClass.split(/\s+/).includes('hall-guide')) {
+    throw new Error('Incompatible Lucky Hall content');
+  }
   return '<div class="game-content' + (mainClass ? ' ' + mainClass : '') + '">' + result + '</div>';
 }
 
@@ -141,6 +146,9 @@ async function serve(request, assets) {
     if (part === 'about.css') {
       const styles = await Promise.all(['/legal/legal-doc-page.css', 'about.css'].map(async path =>
         (await gameFile(path, 'text/css')).text()));
+      // A studio release can precede the corresponding game release.
+      // Keep the interactive fallback and its styles together in that window.
+      if (!styles[1].includes('.hall-guide')) throw new Error('Incompatible Lucky Hall styles');
       body = gameStyles(styles.join('\n'));
     } else {
       const content = await gameContent(await gameFile(about, 'text/html'));

@@ -59,7 +59,8 @@ function assertBalancedMarkup(page, html) {
   for (const match of markup.matchAll(/<(\/)?([a-z][\w:-]*)\b[^>]*(\/?)>/gi)) {
     const [, closing, rawName, selfClosing] = match;
     const name = rawName.toLowerCase();
-    if (voidElements.has(name) || selfClosing) continue;
+    const closedSvgElement = (name === 'svg' || stack.includes('svg')) && match[0].endsWith('/>');
+    if (voidElements.has(name) || selfClosing || closedSvgElement) continue;
 
     if (!closing) {
       stack.push(name);
@@ -299,11 +300,11 @@ test('every page has essential metadata and accessible document landmarks', () =
     assert.equal(new Set(ids).size, ids.length, `${pageName} contains duplicate id attributes`);
     assertBalancedMarkup(page, html);
 
-    const logos = [...html.matchAll(/<img\b[^>]*\bsrc=["']\/assets\/brand\/logo\.webp["'][^>]*>/gi)];
-    assert.ok(logos.length > 0, `${pageName} must include the shared brand logo`);
+    const logos = [...html.matchAll(/<img\b[^>]*\bsrc=["']\/assets\/icons\/cat-head\.webp["'][^>]*>/gi)];
+    assert.equal(logos.length, 2, `${pageName} must include the shared brand logo`);
     for (const [logo] of logos) {
-      assert.match(logo, /\bwidth=["']156["']/i, `${pageName} has an incorrect logo width`);
-      assert.match(logo, /\bheight=["']55["']/i, `${pageName} has an incorrect logo height`);
+      assert.match(logo, /\bwidth=["']121["']/i, `${pageName} has an incorrect logo width`);
+      assert.match(logo, /\bheight=["']100["']/i, `${pageName} has an incorrect logo height`);
     }
 
     assert.equal((html.match(/<footer\b/gi) ?? []).length, 1, `${pageName} must contain one footer`);
@@ -361,6 +362,7 @@ test('public routes expose consistent search and social metadata', () => {
     const html = read(page);
     const pageName = displayPath(page);
     const canonicalUrl = canonicalUrlFor(page);
+    assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex|<title>[^<]*mockup/i);
 
     assert.match(html, new RegExp(`<link\\b[^>]*\\brel=["']canonical["'][^>]*\\bhref=["']${canonicalUrl.replaceAll('/', '\\/')}["']`, 'i'), `${pageName} has an incorrect canonical URL`);
     assert.match(html, /<meta\b[^>]*\bproperty=["']og:title["'][^>]*\bcontent=["'][^"']+["']/i, `${pageName} is missing og:title`);
@@ -420,15 +422,17 @@ test('every image reserves its intrinsic aspect ratio', () => {
   }
 });
 
-test('studio illustrations use the right intrinsic dimensions on phones', () => {
+test('studio scenes reserve the full painting for the aligned interactive controls', () => {
   for (const route of ['index.html', 'about/index.html', 'projects/index.html', 'contact/index.html']) {
     const page = resolve(siteRoot, route);
-    const source = read(page).match(/<source\b[^>]*>/)?.[0];
-    assert.ok(source);
-    const target = localTarget(page, htmlAttribute(source, 'srcset'));
+    const scene = read(page).match(/<img\b[^>]*class="studio-scene"[^>]*>/)?.[0];
+    assert.ok(scene, route);
+    assert.equal(htmlAttribute(scene, 'fetchpriority'), 'high');
+    assert.notEqual(htmlAttribute(scene, 'loading'), 'lazy');
+    const target = localTarget(page, htmlAttribute(scene, 'src'));
     assert.deepEqual(imageDimensions(target), {
-      width: Number(htmlAttribute(source, 'width')),
-      height: Number(htmlAttribute(source, 'height')),
+      width: Number(htmlAttribute(scene, 'width')),
+      height: Number(htmlAttribute(scene, 'height')),
     });
   }
 });
@@ -438,15 +442,22 @@ test('Lucky Hall keeps the game page and its styles within the shared navigation
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
   assert.doesNotMatch(main, /<iframe\b|<script\b|lhb-screenshot-link/i);
   assert.match(main, /<template shadowrootmode="open">/);
-  assert.match(main, /<link rel="stylesheet" href="\/projects\/lucky-hall-bingo\/about.css">/);
-  assert.match(main, /<div class="game-content">/);
-  assert.match(main, /Before you join the hall/);
+  assert.match(main, /<link rel="stylesheet" href="\/projects\/lucky-hall-bingo\/about\.css(?:\?v=\d+)?">/);
+  assert.match(main, /<div class="game-content hall-guide">/);
+  assert.match(main, /Ask <span>Lucky\.<\/span>/);
   assert.match(main, /cannot be exchanged for cash or real-world prizes/);
   for (const route of ['', 'about/', 'support/', 'privacy/', 'terms/']) {
     assert.ok(main.includes(`href="https://luckyhallbingo.com/${route}"`), `Missing game link to /${route}`);
   }
   assert.match(main, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.luckyhallbingo\.lucky_hall_bingo/);
-  assert.equal(main.match(/class="section-card feature-card"/g)?.length, 8);
+  assert.equal(main.match(/<details name="hall"/g)?.length, 6);
+  assert.equal(main.match(/<details name="dauber"/g)?.length, 3);
+  for (const name of ['sample-card', 'collection charms', 'collection tickets', 'bingo-cage', 'lucky-seven']) {
+    assert.ok(main.includes('class="' + name + '"'), name);
+  }
+  for (const script of ['hall-play.js', 'collectibles.js']) {
+    assert.ok(html.includes('src="/scripts/' + script));
+  }
 });
 
 test('Lucky Hall uses a fixed upstream and returns local content when unavailable', async (t) => {
@@ -474,12 +485,22 @@ test('Lucky Hall uses a fixed upstream and returns local content when unavailabl
   assert.equal(upstream.mock.callCount(), previousCalls);
 });
 
+test('the interactive fallback stays styled while the older game page is live', async (t) => {
+  const request = new Request('https://www.kikibytes.com/projects/lucky-hall-bingo/about.css');
+  const env = { ASSETS: { fetch: async () => new Response('local styles') } };
+  t.mock.method(globalThis, 'fetch', async () => new Response('.feature-card { color: green; }', {
+    headers: { 'Content-Type': 'text/css' },
+  }));
+  t.mock.method(console, 'warn', () => {});
+  assert.equal(await (await worker.fetch(request, env)).text(), 'local styles');
+});
+
 test('live game styles stay isolated and keep the studio security headers', async (t) => {
   const request = new Request('https://www.kikibytes.com/projects/lucky-hall-bingo/about.css');
   const headers = { 'Content-Type': 'text/css', 'Content-Security-Policy': "default-src 'self'" };
   const env = { ASSETS: { fetch: async () => new Response('fallback', { headers }) } };
   t.mock.method(globalThis, 'fetch', async url => new Response(url.endsWith('about.css')
-    ? 'main { color: green; }' : ':root { --ink: green; } body { margin: 0; }', { headers }));
+    ? '.hall-guide { display: block; } main { color: green; }' : ':root { --ink: green; } body { margin: 0; }', { headers }));
   const response = await worker.fetch(request, env);
   assert.equal(response.headers.get('Content-Security-Policy'), headers['Content-Security-Policy']);
   const css = await response.text();
@@ -493,6 +514,7 @@ test('the contact form preserves its fallback, abuse controls, and AJAX endpoint
   const script = read(resolve(siteRoot, 'scripts/site.js'));
 
   assert.match(contactPage, /<form\b(?=[^>]*\bclass=["'][^"']*\bcontact-form\b[^"']*["'])(?=[^>]*\baction=["']https:\/\/formsubmit\.co\/hello@kikibytes\.com["'])(?=[^>]*\bmethod=["']post["'])[^>]*>/i);
+  assert.match(contactPage, /<button class="button button-primary" type="submit">/);
   assert.match(contactPage, /\bname=["']_honey["']/i);
   assert.match(script, /fetch\(["']https:\/\/formsubmit\.co\/ajax\/hello@kikibytes\.com["']/);
   assert.match(script, /cooldownMs\s*=\s*60_000/);
@@ -628,6 +650,14 @@ test('the repository contains no duplicate, orphaned, or misplaced public assets
       const target = localTarget(stylesheet, value);
       if (target.startsWith(`${assetRoot}${sep}`)) referencedAssets.add(target);
     }
+  }
+
+  // The Pages Function can serve a local fallback when a remote image fails.
+  const handler = read(resolve(repositoryRoot, 'functions/projects/lucky-hall-bingo/[[path]].js'));
+  for (const [, asset] of handler.matchAll(/['"](\/assets\/[^'"]+\.webp)['"]/g)) {
+    const path = localTarget(siteRoot, asset);
+    assert.ok(existsSync(path), 'Missing local media fallback ' + asset);
+    referencedAssets.add(path);
   }
 
   const intentionalSupportFiles = new Set([resolve(assetRoot, 'fonts/LICENSE.txt')]);

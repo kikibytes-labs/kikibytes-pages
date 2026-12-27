@@ -98,6 +98,17 @@ window.addEventListener('pageshow', () => {
   document.body.classList.remove('page-is-leaving');
 });
 
+// Deal every entry once, keeping the last pick out of the first slot next time.
+function shuffledRound(entries, previous) {
+  const order = entries.slice();
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order[0] === previous) order.push(order.shift());
+  return order;
+}
+
 function playOnceInView(element, play, threshold = 0) {
   if (!('IntersectionObserver' in window) || reducedMotionQuery.matches) return;
   const observer = new IntersectionObserver(([entry]) => {
@@ -109,13 +120,18 @@ function playOnceInView(element, play, threshold = 0) {
 }
 
 const noHover = window.matchMedia('(hover: none)');
-const sketchbook = document.querySelector('.sketchbook');
-if (sketchbook && noHover.matches) {
-  playOnceInView(sketchbook, () => sketchbook.classList.add('is-drawn'), .55);
+function introduce(button, delay = 680) {
+  if (!noHover.matches) return;
+  playOnceInView(button, () => {
+    if (button.matches('.is-playing, :focus-visible')) return;
+    button.querySelector('.play-hint').animate([
+      { opacity: 0 }, { opacity: 1 }, { opacity: 1 }, { opacity: 0 }
+    ], { delay, duration: 2400 });
+  }, .8);
 }
 
 // Keep the illustrations static unless the browser can run the short effects.
-function addIllustrationButton(scene, className, label, play) {
+function illustrationTarget(scene, className, label) {
   const button = document.createElement('button');
   button.type = 'button';
   button.classList.add('play-target', className);
@@ -126,18 +142,18 @@ function addIllustrationButton(scene, className, label, play) {
   button.append(hint);
   scene.append(button);
 
-  // Introduce just one action per scene on touchscreens.
-  if (noHover.matches) {
-    const target = scene.querySelector('.paper-plane') || button;
-    playOnceInView(target, () => {
-      if (target.matches('.is-playing, :focus-visible')) return;
-      target.querySelector('.play-hint').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 1 }, { opacity: 0 }], {
-        delay: 750, duration: 2400,
-      });
-    });
-  }
+  if (className === 'zap') introduce(button, 3500);
+  else if (className === 'tune') introduce(button, 4400);
+  else if (!['lamp', 'mail-tube', 'robot-ear', 'pet'].includes(className)) introduce(button);
+  return button;
+}
+
+function addIllustrationButton(scene, className, label, play) {
+  const button = illustrationTarget(scene, className, label);
+  const hint = button.querySelector('.play-hint');
 
   let reset;
+  let prompt = label;
   button.addEventListener('click', (event) => {
     const bounds = button.getBoundingClientRect();
     const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
@@ -145,88 +161,381 @@ function addIllustrationButton(scene, className, label, play) {
     window.clearTimeout(reset);
     hint.getAnimations().forEach(animation => animation.cancel());
     button.classList.add('is-playing');
-    hint.textContent = play(button, x, y) || label;
+    const answer = play(button, x, y);
+    if (className === 'lamp') prompt = answer;
+    hint.textContent = answer || prompt;
     reset = window.setTimeout(() => {
       button.classList.remove('is-playing');
-      hint.textContent = label;
+      hint.textContent = prompt;
     }, 1200);
   });
+  return button;
 }
 
-function particle(layer, frames, delay) {
-  const dot = document.createElement('i');
-  layer.append(dot);
-  const still = reducedMotionQuery.matches;
-  const animation = dot.animate(still ? [frames[1], frames[1]] : frames, {
-    delay: still ? 0 : delay,
-    duration: still ? 850 : 1050,
-    easing: 'ease-out',
-    fill: 'backwards',
-  });
-  animation.onfinish = animation.oncancel = () => dot.remove();
-}
-
-const studioHero = document.querySelector('.studio-hero');
+const studioHero = document.querySelector('.lab-scene');
 if (studioHero && Element.prototype.animate) {
-  addIllustrationButton(studioHero, 'pet-cat', 'Pet the cat', (button, x, y) => {
-    button.querySelectorAll('i').forEach(dot => dot.remove());
-    for (let i = -2; i <= 2; i++) {
-      const dx = i * 26;
-      const lift = 55 + Math.random() * 40;
-      particle(button, [
-        { transform: `translate(${x}px, ${y}px) rotate(45deg) scale(.1)`, opacity: 0 },
-        { transform: `translate(${x + dx}px, ${y - lift * .58}px) rotate(${45 + i * 7}deg)`, opacity: 1 },
-        { transform: `translate(${x + dx * 1.6}px, ${y - lift}px) rotate(45deg) scale(.5)`, opacity: 0 },
-      ], Math.abs(i) * 65);
-    }
-    return 'Purrr…';
+  const lamp = addIllustrationButton(studioHero, 'lamp', 'Lights out', (button) => {
+    const night = studioHero.classList.toggle('night');
+    button.setAttribute('aria-pressed', String(!night));
+    return night ? 'Lights on' : 'Lights out';
   });
+  lamp.setAttribute('aria-label', 'Desk lamp');
+  lamp.setAttribute('aria-pressed', 'true');
+  if (noHover.matches) {
+    playOnceInView(lamp, () => {
+      const timer = setTimeout(() => lamp.classList.add('suggest'), 3300);
+      lamp.addEventListener('click', () => {
+        clearTimeout(timer);
+        lamp.classList.remove('suggest');
+      }, { once: true });
+    }, .8);
+  }
+
+  const envelope = studioHero.querySelector('.envelope');
+  if (envelope && studioHero.querySelector('.mailroom')) {
+    // Let the first delivery finish before showing the touch hint.
+    introduce(envelope, 5300);
+    const stream = document.querySelector('.mail-stream');
+    const stationery = studioHero.querySelector('#stationery').content.children;
+    const flash = studioHero.querySelector('.tube-flash');
+    // Exit position across the window, upward kick, size, and time in the air.
+    const paths = [
+      [1.24, .30, 1.05, 1850], [-.21, .287, .84, 2140], [.74, .13, .92, 1840],
+      [.407, .03, 1.07, 1700], [1.09, .21, .82, 2300], [.07, .14, .96, 2140],
+      [.92, .03, 1.12, 1590], [-.18, .23, .87, 1810], [.53, .28, .86, 2230]
+    ];
+    const inlet = studioHero.querySelector('.inlet');
+    const rear = studioHero.querySelector('.rear-tubes');
+    const consoles = studioHero.querySelector('.consoles');
+    const bend = [
+      [294, -44, 16], [294, -17, 15], [295, 10, 12], [299, 37, 6],
+      [308, 62, -4], [322, 86, -16], [340, 106, -28], [364, 124, -34],
+      [391, 139, -39], [416, 155, -39], [442, 171, -39]
+    ];
+    const leftPipe = [[201, 481, 25], [284, 488, 26], [362, 501, 29], [410, 541, 74], [418, 599, 109], [418, 665, 109]];
+    const rightPipe = [[1630, 318, 16], [1554, 318, 8], [1514, 351, -50], [1513, 422, -70], [1480, 460, 14], [1390, 472, 14]];
+
+    function inTube(pipe, route, model, width, delay, duration) {
+      const carrier = document.createElementNS(pipe.namespaceURI, 'g');
+      const paper = model.cloneNode(true);
+      const height = width * .69;
+      paper.setAttribute('x', -width / 2);
+      paper.setAttribute('y', -height / 2);
+      paper.setAttribute('width', width);
+      paper.setAttribute('height', height);
+      carrier.append(paper);
+      pipe.append(carrier);
+      const frames = route.map(([x, y, turn]) => ({
+        transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + turn + 'deg)'
+      }));
+      const travel = carrier.animate(frames, { delay, duration, fill: 'backwards' });
+      travel.onfinish = travel.oncancel = () => carrier.remove();
+    }
+
+    let available = 0;
+    let nextDelivery;
+    let lastTap = -Infinity;
+    function scatter(more = false) {
+      clearTimeout(nextDelivery);
+      if (reducedMotionQuery.matches || document.hidden) return;
+      const mouth = flash.getBoundingClientRect();
+      const layer = stream.getBoundingClientRect();
+      const x = mouth.left + mouth.width / 2 - layer.left;
+      const y = mouth.top + mouth.height / 2 - layer.top;
+      const drop = Math.max(innerHeight - layer.top - y, studioHero.clientHeight * .8) + 125;
+      if (mouth.top < 0 || mouth.bottom > innerHeight || document.activeElement?.closest('form')) return;
+      nextDelivery = setTimeout(scatter, 11500);
+      const now = performance.now();
+      if (now - lastTap < 900) return;
+      if (more) lastTap = now;
+      // Each sheet clears the bend, crosses the opaque brass collar, then
+      // leaves the nozzle. Queue extra mail behind any sheets still in the pipe.
+      const first = more && stream.children.length > 3 ? 5 : 0;
+      const batch = paths.slice(first, more ? paths.length : 5);
+      const interval = 164;
+      const wait = Math.max(available - now, more ? 0 : 630);
+      const transit = 510;
+      const release = wait + transit + 55;
+      available = now + wait + batch.length * interval;
+      inTube(rear, leftPipe, stationery[0], 46, 0, 710);
+      inTube(rear, rightPipe, stationery[1], 44, 140, 790);
+      flash.animate([{ opacity: 0 }, { opacity: .84 }, { opacity: .3 }, { opacity: .66 }, { opacity: 0 }], {
+        delay: release - 130, duration: batch.length * interval + 170
+      });
+      consoles.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.45)' }, { filter: 'brightness(1)' }], {
+        delay: wait, duration: release - wait + batch.length * interval
+      });
+      batch.forEach(([exit, lift, size, duration], i) => {
+        const model = stationery[(first + i) % stationery.length];
+        inTube(inlet, bend, model, 78, wait + i * interval, transit);
+        const letter = model.cloneNode(true);
+        const turn = i % 2 ? -1 : 1;
+        const dx = (exit + (Math.random() - .5) * .08) * layer.width - x;
+        const rise = studioHero.clientHeight * lift * (layer.width <= 600 ? 1.35 : 1);
+        const frames = Array.from({ length: 41 }, (_, step) => {
+          const t = step / 40;
+          const flutter = Math.sin((t * 3.3 + i) * Math.PI);
+          // The paper unfurls at the mouth before the air carries it sideways.
+          const travel = t * (1 - Math.pow(1 - t, 12));
+          const left = x + dx * (1 - Math.pow(1 - travel, 2.25)) + 21 * travel * flutter;
+          const top = y + drop * travel * travel - rise * 4 * travel * (1 - travel);
+          const scale = size * Math.min(1, .12 + 10 * t) * (1 + .13 * Math.sin(t * Math.PI));
+          const roll = turn * (19 * flutter + t * (i % 3 === 1 ? 110 : 39));
+          const pitch = 46 * Math.sin(t * 13 + i);
+          return {
+            transform: 'translate(' + left + 'px,' + top + 'px) translate(-50%,-50%) ' +
+              'rotate(' + roll + 'deg) rotateX(' + pitch + 'deg) scale(' + scale + ')',
+            opacity: Math.min(1, t * 16)
+          };
+        });
+        stream.append(letter);
+        const flight = letter.animate(frames, { duration, delay: release + i * interval, fill: 'backwards' });
+        flight.onfinish = flight.oncancel = () => letter.remove();
+      });
+    }
+
+    function scheduleMail() {
+      clearTimeout(nextDelivery);
+      if (reducedMotionQuery.matches || document.hidden) {
+        available = 0;
+        for (const layer of [stream, inlet, rear]) layer.replaceChildren();
+        for (const layer of [flash, consoles]) layer.getAnimations().forEach(animation => animation.cancel());
+      } else {
+        nextDelivery = setTimeout(scatter, 230);
+      }
+    }
+    reducedMotionQuery.addEventListener('change', scheduleMail);
+    document.addEventListener('visibilitychange', scheduleMail);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= .8) scheduleMail();
+        else clearTimeout(nextDelivery);
+      }, { threshold: .8 }).observe(flash);
+    } else scheduleMail();
+
+    addIllustrationButton(studioHero, 'mail-tube', 'More mail', () => {
+      scatter(true);
+      return 'Special delivery!';
+    });
+    // Let the native anchor handle scrolling and focus while the letter flies to the form.
+    envelope.addEventListener('click', event => {
+      if (reducedMotionQuery.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const page = envelope.closest('main');
+      const point = element => {
+        const box = element.getBoundingClientRect();
+        const parent = page.getBoundingClientRect();
+        return [box.left + box.width / 2 - parent.left - 17, box.top + box.height / 2 - parent.top - 17];
+      };
+      const [x, y] = point(envelope);
+      const [endX, endY] = point(page.querySelector('#message-title span'));
+      const letter = page.querySelector('.contact-email svg').cloneNode(true);
+      letter.classList.add('flying-letter');
+      page.append(letter);
+      const at = (left, top, turn, size) =>
+        'translate(' + left + 'px, ' + top + 'px) rotate(' + turn + 'deg) scale(' + size + ')';
+      const flight = letter.animate([
+        { transform: at(x, y, -16, .9), opacity: 0 },
+        { transform: at(x - 28, y + 8, -28, 1.2), opacity: 1, offset: .15 },
+        { transform: at(x - 44, y + (endY - y) * .62, 8, 1.05), offset: .45 },
+        { transform: at(endX, endY - 33, 18, .95), opacity: 1, offset: .83 },
+        { transform: at(endX, endY, 0, .36), opacity: 0 }
+      ], { duration: 740, easing: 'ease-in-out' });
+      flight.onfinish = flight.oncancel = () => letter.remove();
+    });
+  }
+
+  const visor = studioHero.querySelector('.robot-display');
+  if (visor) {
+    const faces = ['love', 'wink', 'signal', ''];
+    const messages = ['Heart eyes!', 'Wink!', 'Beep boop!', 'Hello!'];
+    let face = 0;
+    addIllustrationButton(studioHero, 'robot-ear', 'Change expression', (button) => {
+      if (faces[face]) studioHero.dataset.face = faces[face];
+      else delete studioHero.dataset.face;
+      const message = messages[face];
+      button.setAttribute('aria-label', message + ' Tap the earpiece again');
+      face = (face + 1) % faces.length;
+      if (!reducedMotionQuery.matches && studioHero.dataset.face) {
+        visor.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140 });
+      }
+      return message;
+    });
+  }
 }
 
-const garden = document.querySelector('.garden');
-if (garden && Element.prototype.animate) {
-  addIllustrationButton(garden, 'water-plant', 'Water the plant', () => {
-    garden.classList.add('in-bloom');
-    garden.classList.toggle('rosy');
-    return 'In bloom!';
+// Two copies of the signal keep the scrolling trace seamless at the screen edge.
+function oscilloscope(parent) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const scope = document.createElementNS(svgNS, 'svg');
+  scope.classList.add('scope-screen');
+  scope.setAttribute('viewBox', '0 0 128 100');
+  scope.setAttribute('preserveAspectRatio', 'none');
+  scope.setAttribute('aria-hidden', 'true');
+  const strip = document.createElementNS(svgNS, 'g');
+  const trace = document.createElementNS(svgNS, 'path');
+  const wave = 'c11 -26 21 -26 32 0s21 26 32 0'.repeat(2);
+  trace.setAttribute('d', 'M0 50' + wave.repeat(2));
+  strip.append(trace);
+  scope.append(strip);
+  parent.append(scope);
+  const sweep = strip.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-128px)' }], {
+    duration: 3700, iterations: Infinity
   });
+
+  if (parent.matches('.about-page .lab-scene')) {
+    const signals = [
+      ['Aqua wave', '#3cffff', wave],
+      ['Pink heartbeat', '#ff639c', 'h15l8 -9 9 18 10 -9h13l9 -33 12 60 9 -27h10l8 -10 10 10h15'],
+      ['Gold triangles', '#ffd54d', 'l16 -26 32 52 16 -26'.repeat(2)],
+      ['Violet steps', '#c68aff', 'h8v-22h32v44h32v-44h32v22h24'],
+      ['Mint ripples', '#63ffab', 'q8 -17 16 0t16 0q8 -49 16 0t16 0q8 -49 16 0t16 0q8 -17 16 0t16 0'],
+      ['Orange tabby', '#ffa144', 'h24l5 -39 21 13q14 -3 28 0l21 -13 5 39m-80 0c0 40 80 40 80 0m-59 -4v6m38 -6v6m-25 8q6 6 12 0m34 -10h24']
+    ];
+    let index = 0;
+    let pulse;
+    reducedMotionQuery.addEventListener('change', () => pulse?.cancel());
+    addIllustrationButton(parent, 'tune', 'Change the signal', button => {
+      index = (index + 1) % signals.length;
+      const [name, color, path] = signals[index];
+      trace.setAttribute('d', 'M0 50' + path.repeat(2));
+      trace.setAttribute('color', color);
+      button.setAttribute('aria-label', 'Change the signal. Now showing ' + name);
+      if (!reducedMotionQuery.matches) {
+        sweep.currentTime = 0;
+        pulse?.cancel();
+        pulse = trace.animate([
+          { transform: 'scaleY(.2)' }, { transform: 'scaleY(1.12)' }, { transform: 'scaleY(1)' }
+        ], { duration: 300, easing: 'ease-out' });
+      }
+      return name;
+    });
+  }
+  return sweep;
 }
 
-const skyline = document.querySelector('.skyline');
-if (skyline && Element.prototype.animate) {
-  const effects = document.createElement('div');
-  effects.className = 'sky-effects';
-  effects.setAttribute('aria-hidden', 'true');
-  skyline.append(effects);
-  const launch = (x, height, delay = 0) => {
-    if (effects.childElementCount >= 96) return;
-    const y = effects.clientHeight - height;
-    const radius = Math.min(65, effects.clientWidth * .115);
-    for (let i = 0; i < 24; i++) {
-      const angle = i * Math.PI / 12;
-      const distance = radius * (i % 2 ? .64 : 1);
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance;
-      particle(effects, [
-        { transform: `translate(${x}px, ${y}px) scale(.2)`, opacity: 0 },
-        { transform: `translate(${x + dx}px, ${y + dy}px)`, opacity: 1, offset: .42 },
-        { transform: `translate(${x + dx * 1.4}px, ${y + dy * 1.4 + 32}px) scale(.2)`, opacity: 0 },
-      ], delay + i % 3 * 35);
+// Keep bubbles inside the painted liquid as each vessel narrows toward its neck.
+function liquidBubbles(parent, viewBox, vessels) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElementNS(svgNS, 'svg');
+  overlay.classList.add('liquid');
+  overlay.setAttribute('viewBox', viewBox);
+  overlay.setAttribute('preserveAspectRatio', 'none');
+  overlay.setAttribute('aria-hidden', 'true');
+  const motions = [];
+  for (const [index, [cx, bottom, surface, baseWidth, topWidth, count, radius, color]] of vessels.entries()) {
+    for (let i = 0; i < count; i++) {
+      const bubble = document.createElementNS(svgNS, 'g');
+      const disc = document.createElementNS(svgNS, 'circle');
+      disc.dataset.vessel = index;
+      disc.setAttribute('r', '9');
+      disc.setAttribute('fill', color);
+      const shine = document.createElementNS(svgNS, 'path');
+      shine.setAttribute('d', 'M-6 -2Q-5 -6 0 -6');
+      bubble.append(disc, shine);
+      overlay.append(bubble);
+      const lane = Math.sin((i + cx) * 2.4);
+      const size = radius * (.065 + (i % 4) * .017);
+      const frames = [0, .18, .48, .78, 1].map(t => {
+        const drift = Math.sin(7 * t + i) * radius * .36;
+        const x = cx + lane * (baseWidth + t * (topWidth - baseWidth)) + drift;
+        const y = bottom + t * (surface - bottom);
+        return {
+          transform: 'translate(' + x + 'px,' + y + 'px) scale(' + size * (.53 + .64 * t) + ')',
+          opacity: t === 0 || t === 1 ? 0 : .94, offset: t
+        };
+      });
+      const duration = 1300 + (cx + 341 * i) % 910;
+      motions.push(bubble.animate(frames, {
+        duration, delay: -duration * ((i * .618 + cx * .027) % 1), iterations: Infinity
+      }));
     }
-  };
-  const showSky = () => {
-    const width = effects.clientWidth;
-    const height = Math.max(108, width * .12);
-    launch(width * .15, height);
-    launch(width * .85, height + 28, 340);
-  };
-  addIllustrationButton(skyline, 'light-sky', 'Light up the sky', (button, x) => {
-    // Keep bursts clear of the invitation and button in the middle.
-    const width = button.offsetWidth;
-    if (Math.abs(x - width / 2) < 140) showSky();
-    else launch(x, button.offsetHeight + 55);
+  }
+  parent.append(overlay);
+  return motions;
+}
+
+// Fireflies stay in the illustrated headers.
+for (const scene of document.querySelectorAll('.studio-hero')) {
+  if (!Element.prototype.animate) continue;
+  const layer = document.createElement('div');
+  layer.className = 'fireflies';
+  layer.setAttribute('aria-hidden', 'true');
+  scene.append(layer);
+
+  const flies = Array.from({ length: 16 }, (_, i) => {
+    const spot = document.createElement('i');
+    layer.append(spot);
+    const direction = i % 2 ? 1 : -1;
+    const span = (13 + i % 5 * 4) * direction;
+    const flight = spot.animate([
+      { transform: 'translate(0, 0) scale(.65)', opacity: .14 },
+      { transform: 'translate('+span+'px, -18px) scale(1)', opacity: .95 },
+      { transform: 'translate('+span*1.2+'px, -36px) scale(.75)', opacity: .32 },
+      { transform: 'translate('+span*.36+'px, -42px) scale(1)', opacity: .88 },
+      { transform: 'translate('+-span*.42+'px, -17px) scale(.5)', opacity: .23 },
+      { transform: 'translate(0, 0) scale(.65)', opacity: .14 }
+    ], { duration: 8500 + i % 7 * 1350, delay: -i * 3601, iterations: Infinity, easing: 'ease-in-out' });
+    return {spot, flight};
   });
-  playOnceInView(skyline.querySelector('.light-sky'), showSky);
+  const ambient = flies.map(({ flight }) => flight);
+  const lab = scene.querySelector('.lab-scene');
+  if (lab && scene.closest('.about-page, .home-page')) ambient.push(oscilloscope(lab));
+  if (lab && scene.closest('.home-page')) {
+    ambient.push(...liquidBubbles(lab, '0 0 1610 977', [
+      [1542, 176, 145, 25, 11, 8, 7, '#ffb127'],
+      [1401, 168, 110, 5, 5, 4, 5, '#28cef8'],
+      [1448, 168, 110, 5, 5, 4, 5, '#28cef8']
+    ]));
+  }
+  if (lab && scene.closest('.projects-page')) {
+    ambient.push(...liquidBubbles(lab, '0 0 1609 977', [
+      [1564, 214, 185, 22, 12, 8, 7, '#ffb127'],
+      [1436, 203, 139, 5, 5, 4, 5, '#28cef8'],
+      [1481, 202, 135, 5, 5, 4, 5, '#28cef8']
+    ]));
+  }
+  let visible = true;
+  function updateDrift() {
+    scene.classList.toggle('at-rest', !visible || document.hidden);
+    for (const flight of ambient) {
+      if (reducedMotionQuery.matches) flight.cancel();
+      else if (visible && !document.hidden) flight.play();
+      else flight.pause();
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateDrift();
+    }, { rootMargin: '-' + headerHeight + 'px 0px 0px' }).observe(scene);
+  }
+  reducedMotionQuery.addEventListener('change', updateDrift);
+  document.addEventListener('visibilitychange', updateDrift);
+  updateDrift();
+  function wake(x) {
+    const rect = scene.getBoundingClientRect();
+    for (const {spot} of flies) {
+      const distance = Math.abs(spot.getBoundingClientRect().left - x);
+      if (distance > rect.width * .45 && Math.abs(x - rect.left - rect.width / 2) > 45) continue;
+      spot.glow?.cancel();
+      const still = reducedMotionQuery.matches;
+      spot.glow = spot.animate(still ? [{opacity:1}, {opacity:1}] : [
+        {opacity: .55, filter: 'brightness(1)', translate: '0 0'},
+        {opacity: 1, filter: 'brightness(2) drop-shadow(0 0 6px #ffde53)', translate: '0 -8px', offset:.26},
+        {opacity: 1, filter:'brightness(1.6)', translate: '0 -14px', offset:.62},
+        {opacity: .5, filter: 'brightness(1)', translate: '0 0'}
+      ], { duration: still ? 800 : 2100, delay: still ? 0 : distance*.65, easing:'ease-in-out' });
+    }
+  }
+  scene.addEventListener('click',event=>{
+    if (event.target.closest('.lamp')) {
+      const bounds = scene.getBoundingClientRect();
+      wake(bounds.left + bounds.width / 2);
+    } else if (!event.target.closest('button, a, form, input, textarea, label')) {
+      wake(event.clientX);
+    }
+  });
 }
 
 const emailLink = document.querySelector('.contact-email a');
@@ -241,7 +550,7 @@ if (emailLink && copyEmail && copyStatus && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(emailLink.textContent.trim());
       copyStatus.textContent = 'Email address copied.';
     } catch {
-      copyStatus.textContent = 'Select the address to copy it.';
+      copyStatus.textContent = 'Select and copy the address.';
     }
     clearMessage = window.setTimeout(() => { copyStatus.textContent = ''; }, 3000);
   });

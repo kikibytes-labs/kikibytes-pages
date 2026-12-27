@@ -43,12 +43,14 @@
     <meta name="msapplication-TileImage" content="/assets/icons/cat-head-favicon-192.png">
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/encode-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/projects/lucky-hall-bingo/about.css" as="style">
+    <link rel="preload" href="/projects/lucky-hall-bingo/about.css?v=40" as="style">
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=2">
-    <link rel="stylesheet" href="/styles/pages.css?v=2">
-    <script src="/scripts/site.js?v=2" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=28">
+    <link rel="stylesheet" href="/styles/pages.css?v=36">
+    <script src="/scripts/site.js?v=20" defer></script>
+    <script src="/scripts/hall-play.js?v=rainbow4" defer></script>
+    <script src="/scripts/collectibles.js?v=rainbow4" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="lhb-page" id="top">
@@ -81,114 +83,339 @@
     <main id="main-content">
       <div class="game-site">
         <template shadowrootmode="open">
-          <link rel="stylesheet" href="/projects/lucky-hall-bingo/about.css">
+          <link rel="stylesheet" href="/projects/lucky-hall-bingo/about.css?v=40">
           <div class="about-page">
-            <div class="game-content">
-              <section class="hero" aria-labelledby="page-title">
-                <div class="hero-grid">
-                  <div class="hero-copy-group">
-                    <p class="hero-eyebrow">KikiBytes Labs presents</p>
-                    <h1 id="page-title">Lucky Hall Bingo</h1>
-                    <p class="hero-copy">
-                      The classic game of bingo, reimagined with cozy rooms, lucky charms, and a little bit of magic.
-                    </p>
-                    <div class="hero-actions">
-                      <ul class="store-badges" aria-label="Download Lucky Hall Bingo">
-                        <li><span class="store-badge is-disabled" aria-disabled="true"><img src="/assets/projects/lucky-hall/app-store-badge.webp" width="496" height="174" alt="Download on the App Store (coming soon)"></span></li>
-                        <li><a class="store-badge" href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer"><img src="/assets/projects/lucky-hall/google-play-badge.webp" width="498" height="176" alt="Get it on Google Play"></a></li>
-                      </ul>
-                      <a class="hero-button" href="https://luckyhallbingo.com/" rel="noreferrer">Play on Web <span aria-hidden="true">→</span></a>
+            <div class="game-content hall-guide">
+              <section class="welcome" aria-labelledby="page-title">
+                <div class="welcome-scene">
+                  <div class="welcome-painting">
+                    <img src="/assets/projects/lucky-hall/preview.webp" width="1360" height="544" fetchpriority="high" alt="">
+                    <span class="lucky-seven"></span>
+                  </div>
+                  <i></i><i></i><i></i>
+                </div>
+                <div class="hall-width">
+                  <div class="welcome-copy">
+                    <h1 id="page-title" aria-label="Lucky Hall Bingo">Lucky Hall
+                      <span class="title-balls" aria-hidden="true"><b>B</b><b>i</b><b>n</b><b>g</b><b>o</b></span>
+                    </h1>
+                    <p>Settle into a cozy hall, line up a few lucky charms and listen for that last number.</p>
+                    <div class="play-links">
+                      <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
+                      <a class="android-play" href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
+                        <img src="/assets/projects/lucky-hall/google-play-badge.webp" width="498" height="176" alt="Get it on Google Play">
+                      </a>
+                    </div>
+                    <small>Free on web and Android · iOS coming soon</small>
+                  </div>
+                </div>
+              </section>
+
+              <section class="room-tour hall-width" aria-labelledby="halls-title">
+                <div class="room-copy">
+                  <h2 id="halls-title">Pick your <span>hall.</span></h2>
+                  <p>From a pirate ship to a moonlit forest, every hall has its own cards and balls. Level up to unlock more.</p>
+                </div>
+                <div class="hall-picker">
+                  <div class="hall-view default-hall" aria-hidden="true">
+                    <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
+                    <b>Classic Lucky Hall</b>
+                  </div>
+                  <details name="hall" open="">
+                    <summary aria-label="Preview Classic Lucky Hall">
+                      <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Classic Lucky Hall</b>
+                    </div>
+                  </details>
+                  <details name="hall">
+                    <summary aria-label="Preview Circus Carnival">
+                      <img src="/assets/projects/lucky-hall/circus-carnival.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/circus-carnival.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Circus Carnival</b>
+                    </div>
+                  </details>
+                  <details name="hall">
+                    <summary aria-label="Preview Pirate Ship">
+                      <img src="/assets/projects/lucky-hall/pirate-ship.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/pirate-ship.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Pirate Ship</b>
+                    </div>
+                  </details>
+                  <details name="hall">
+                    <summary aria-label="Preview Enchanted Forest">
+                      <img src="/assets/projects/lucky-hall/enchanted-forest.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/enchanted-forest.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Enchanted Forest</b>
+                    </div>
+                  </details>
+                  <details name="hall">
+                    <summary aria-label="Preview Retro Vegas">
+                      <img src="/assets/projects/lucky-hall/retro-vegas.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/retro-vegas.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Retro Vegas</b>
+                    </div>
+                  </details>
+                  <details name="hall">
+                    <summary aria-label="Preview Celestial Angelic">
+                      <img src="/assets/projects/lucky-hall/celestial-angelic.webp" width="720" height="405" alt="" loading="lazy">
+                    </summary>
+                    <div class="hall-view">
+                      <img src="/assets/projects/lucky-hall/celestial-angelic.webp" width="720" height="405" alt="" loading="lazy">
+                      <b>Celestial Angelic</b>
+                    </div>
+                  </details>
+                </div>
+              </section>
+
+              <section class="game-sample" aria-labelledby="card-title">
+                <div class="hall-width">
+                  <div class="card-copy">
+                    <h2 id="card-title">Three calls to <span>bingo!</span></h2>
+                    <p>Pick a dauber and stamp each number as it rolls in. Three calls complete the top row.</p>
+                    <div class="calls">
+                      <span class="call"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" alt="" loading="lazy"><b><small>B</small>7</b></span>
+                      <span class="call"><img src="/assets/projects/lucky-hall/circus-carnival-ball.webp" width="438" height="455" alt="" loading="lazy"><b><small>N</small>42</b></span>
+                      <span class="call"><img src="/assets/projects/lucky-hall/celestial-angelic-ball.webp" width="438" height="492" alt="" loading="lazy"><b><small>O</small>68</b></span>
+                    </div>
+                    <div class="dauber-rack">
+                      <details name="dauber" class="pink">
+                        <summary aria-label="Pink dauber, heart stamp">
+                          <img src="/assets/projects/lucky-hall/pink-dauber.webp" width="225" height="460" loading="lazy" alt="">
+                        </summary>
+                        <span class="hall-reader">Pink hearts selected</span>
+                      </details>
+                      <details name="dauber" class="rainbow" open="">
+                        <summary aria-label="Rainbow dauber, star stamp">
+                          <img src="/assets/projects/lucky-hall/rainbow-dauber.webp" width="225" height="475" loading="lazy" alt="">
+                        </summary>
+                        <span class="hall-reader">Rainbow stars selected</span>
+                      </details>
+                      <details name="dauber" class="gold">
+                        <summary aria-label="Golden dauber, trophy stamp">
+                          <img src="/assets/projects/lucky-hall/golden-dauber.webp" width="225" height="480" loading="lazy" alt="">
+                        </summary>
+                        <span class="hall-reader">Golden trophies selected</span>
+                      </details>
                     </div>
                   </div>
-                  <div class="hero-art" aria-hidden="true">
-                    <img class="hero-logo" src="/assets/projects/lucky-hall/logo.webp" width="820" height="746" fetchpriority="high" alt="">
+                  <div class="bingo-table">
+                    <img class="classic-frame" src="/assets/projects/lucky-hall/classic-card.webp" width="450" height="563" loading="lazy" alt="Classic Lucky Hall bingo card">
+                    <div class="sample-card">
+                      <details><summary aria-label="Mark B 7">7</summary><span>B 7 marked</span></details>
+                      <i class="marked">24</i>
+                      <details><summary aria-label="Mark N 42">42</summary><span>N 42 marked</span></details>
+                      <i class="marked">51</i>
+                      <details><summary aria-label="Mark O 68">68</summary><span>O 68 marked</span></details>
+                      <i>4</i><i>22</i><i>39</i><i>56</i><i>64</i>
+                      <i>13</i><i>19</i><i class="free-space">FREE</i><i>53</i><i>75</i>
+                      <i>9</i><i>28</i><i>35</i><i>49</i><i>71</i>
+                      <i>2</i><i>16</i><i>44</i><i>60</i><i>66</i>
+                    </div>
+                    <strong class="bingo-banner" role="status">Bingo!</strong>
                   </div>
                 </div>
               </section>
 
-              <section class="doc-shell" aria-labelledby="about-title">
-                <div class="document">
-                  <article class="section-card">
-                    <h2 id="about-title">A familiar game with more charm.</h2>
-                    <p>Lucky Hall Bingo brings the timeless fun of bingo to your fingertips. Whether you’re a seasoned bingo player or brand new to the game, it offers a welcoming experience packed with personality, satisfying gameplay, and a cozy sense of place.</p>
-                    <p>Play at your own pace, collect the luckiest charms, choose your favorite color dauber, unlock specialty daub marks, and try your hand at pull tabs for surprise rewards. A little magic is always waiting around the corner.</p>
+              <section class="play-style hall-width" aria-labelledby="about-title">
+                <h2 id="about-title">Play <span>your way.</span></h2>
+                <p>Try different card layouts and winning patterns. Leave a little room on the table for a lucky charm.</p>
+                <img class="dust-jar" src="/assets/projects/lucky-hall/charm-dust.webp" width="196" height="204" loading="lazy" alt="">
+                <div class="ticket-art" aria-hidden="true">
+                  <img src="/assets/projects/lucky-hall/ticket-base.webp" width="450" height="853" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-coins.webp" width="96" height="69" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-xp.webp" width="96" height="91" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-dust.webp" width="96" height="112" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-dauber.webp" width="96" height="93" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-clover.webp" width="96" height="111" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-dice.webp" width="96" height="66" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-key.webp" width="96" height="127" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-penny.webp" width="96" height="90" loading="lazy" alt="">
+                  <img class="tile" src="/assets/projects/lucky-hall/symbol-ladybug.webp" width="96" height="108" loading="lazy" alt="">
+                  <img class="strip" src="/assets/projects/lucky-hall/strip-1.webp" width="400" height="115" loading="lazy" alt="">
+                  <img class="strip" src="/assets/projects/lucky-hall/strip-2.webp" width="400" height="121" loading="lazy" alt="">
+                  <img class="strip" src="/assets/projects/lucky-hall/strip-3.webp" width="400" height="118" loading="lazy" alt="">
+                  <img class="strip" src="/assets/projects/lucky-hall/strip-4.webp" width="400" height="120" loading="lazy" alt="">
+                </div>
+                <div class="collectibles">
+                  <article>
+                    <div class="collection charms" aria-hidden="true">
+                      <img src="/assets/projects/lucky-hall/horseshoe-golden.webp" width="312" height="322" loading="lazy" alt="">
+                      <img src="/assets/projects/lucky-hall/cat-lucky.webp" width="375" height="428" loading="lazy" alt="">
+                      <img src="/assets/projects/lucky-hall/ladybug.webp" width="312" height="350" loading="lazy" alt="">
+                    </div>
+                    <h3>Lucky charms</h3>
+                    <p>Each charm gets a new glow and animation as it levels up with Lucky Dust.</p>
                   </article>
+                  <article>
+                    <div class="collection tickets" aria-hidden="true">
+                      <img src="/assets/projects/lucky-hall/ticket-closed.webp" width="271" height="520" loading="lazy" alt="">
+                      <img src="/assets/projects/lucky-hall/ticket-closed.webp" width="271" height="520" loading="lazy" alt="">
+                      <img src="/assets/projects/lucky-hall/ticket-closed.webp" width="271" height="520" loading="lazy" alt="">
+                    </div>
+                    <h3>Pull tabs</h3>
+                    <p>Peel back a tab mid-game or save a few for a surprise between rounds.</p>
+                  </article>
+                </div>
+              </section>
 
-                  <div class="feature-grid">
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/bingo.webp" width="100" height="101" alt="">
-                      <h3>Classic bingo gameplay</h3>
-                      <p>Multiple card layouts and pattern wins keep every game feeling fresh.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/level-up.webp" width="100" height="96" alt="">
-                      <h3>Level up</h3>
-                      <p>Level up to unlock themed rooms, charm mystery boxes, and new daubers.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/horseshoe-golden.webp" width="125" height="129" alt="">
-                      <h3>Lucky charms</h3>
-                      <p>Collect your favorite charms and level them up for higher coin bonuses.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/rainbow-dauber.webp" width="90" height="190" alt="">
-                      <h3>Colorful daubers</h3>
-                      <p>Colorful daubers bring your bingo card to life with different daub mark shapes and XP bonuses.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/pull-tabs.webp" width="94" height="129" alt="">
-                      <h3>Pull tabs</h3>
-                      <p>Open instant-win pull tabs mid-game, or on your own time for surprise rewards.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/daily-events.webp" width="100" height="95" alt="">
-                      <h3>Daily &amp; seasonal events</h3>
-                      <p>Fresh activities and themed moments to keep every visit feeling special.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/daily-rewards.webp" width="100" height="73" alt="">
-                      <h3>Daily rewards</h3>
-                      <p>Come back each day for bonuses, surprises, and a little extra luck.</p>
-                    </article>
-                    <article class="section-card feature-card">
-                      <img loading="lazy" src="/assets/projects/lucky-hall/vip-perks.webp" width="100" height="125" alt="">
-                      <h3>VIP perks</h3>
-                      <p>Enjoy special benefits and thoughtful extras as you make Lucky Hall your own.</p>
-                    </article>
+              <section class="ask-lucky hall-width" aria-labelledby="questions">
+                <div class="ask-title">
+                  <img src="/assets/projects/lucky-hall/troll-media-head.webp" width="512" height="512" alt="" loading="lazy">
+                  <h2 id="questions">Ask <span>Lucky.</span></h2>
+                </div>
+                <div class="answers">
+                  <details>
+                    <summary>Is Lucky Hall Bingo free to play?</summary>
+                    <div class="answer">
+                      <img src="/assets/projects/lucky-hall/coin-pouch.webp" width="188" height="210" loading="lazy" alt="">
+                      <p>Yes. You can start playing for free. Optional in-game purchases and VIP subscriptions are available, and the game contains ads.</p>
+                    </div>
+                  </details>
+                  <details>
+                    <summary>Where can I play?</summary>
+                    <ul class="platforms">
+                      <li>
+                        <a href="https://luckyhallbingo.com/" rel="noreferrer">
+                          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#82e0cd" stroke-width="2" aria-hidden="true">
+                            <circle cx="16" cy="16" r="13"></circle>
+                            <ellipse cx="16" cy="16" rx="6" ry="13"></ellipse>
+                            <path d="M4 11h24M4 21h24"></path>
+                          </svg>
+                          <span><b>Web</b> Play in your browser</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
+                          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                            <path fill="#46bcff" d="M5 2.6Q4 3 4 5v22q0 1.8 1 2.4L19 16Z"></path>
+                            <path fill="#4eda85" d="M5 2.6Q6 1.9 8 3l15.7 9L18 17Z"></path>
+                            <path fill="#ff5465" d="M5 29.4Q6 30 8 29l15.7-9L18 15Z"></path>
+                            <path fill="#ffca43" d="M18 15.9l5-4.4 5.3 3q2.3 1.5 0 3L23 20.6Z"></path>
+                          </svg>
+                          <span><b>Google Play</b> Download for Android</span>
+                        </a>
+                      </li>
+                      <li>
+                        <span class="upcoming">
+                          <svg viewBox="0 0 32 32" width="32" height="32" fill="#fff9e7" aria-hidden="true">
+                            <path d="M16.2 8C16 4.7 18.7 1.6 22 1c.2 3.2-2.5 6.7-5.8 7ZM26.8 11a7 7 0 0 0 .9 12.2c-1.1 3.1-3.8 7.4-6.5 7.4-1.9 0-3-1.1-5.2-1.1s-3.5 1.1-5.1 1.1c-3.2 0-7.3-7-7.3-13.5 0-5.3 3.4-9 7.8-9 1.9 0 3.8 1.3 4.9 1.3s3.3-1.4 5.6-1.4c1.8 0 3.6.9 4.9 3Z"></path>
+                          </svg>
+                          <span><b>iPhone (iOS)</b> Coming soon</span>
+                        </span>
+                      </li>
+                    </ul>
+                  </details>
+                  <details>
+                    <summary>What else is there to discover?</summary>
+                    <ul class="extras">
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/level-up.webp" width="100" height="96" alt="">
+                        <span><b>XP and levels</b> Earn XP as you play bingo to unlock new halls, charm boxes and daubers.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/pink-heart.webp" width="100" height="100" alt="">
+                        <span><b>Daub marks</b> Complete missions to unlock special daub marks for your cards.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/lucky-dust-jar.webp" width="172" height="200" alt="">
+                        <span><b>Lucky Dust</b> Collect Lucky Dust as you play and use it to level up your favorite charms.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/ticket-closed.webp" width="271" height="520" alt="">
+                        <span><b>Daily rewards</b> Collect a new reward every day.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/daily-events.webp" width="100" height="95" alt="">
+                        <span><b>Special events</b> Celebrate the season with special holiday content.</span>
+                      </li>
+                    </ul>
+                  </details>
+                  <details>
+                    <summary>What’s included with VIP?</summary>
+                    <ul class="extras">
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/classic-card.webp" width="450" height="563" alt="">
+                        <span><b>More cards</b> Play up to four bingo cards per round instead of two.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/golden-dauber.webp" width="225" height="480" alt="">
+                        <span><b>Double the daubs</b> Get twice as many charges in each dauber for the same price.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/vip-perks.webp" width="100" height="125" alt="">
+                        <span><b>Reserved rooms</b> Play in VIP rooms, earn 50% more XP there and invite friends even if they don’t have VIP.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/cat-lucky.webp" width="375" height="428" alt="">
+                        <span><b>Exclusive collectibles</b> Collect VIP charms and special daubers. Upgrade Mastered charms to the VIP-only Eternal tier.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/five-pull-tabs.webp" width="120" height="175" alt="">
+                        <span><b>Daily gifts</b> Collect 5 pull tabs and 50 Lucky Dust when you sign in each day.</span>
+                      </li>
+                      <li>
+                        <img loading="lazy" src="/assets/projects/lucky-hall/lucky-dust-jar.webp" width="172" height="200" alt="">
+                        <span><b>Monthly loyalty gift</b> Start with 150 Lucky Dust in month one. Each consecutive month of VIP increases the gift, up to 1,200 Lucky Dust a month.</span>
+                      </li>
+                    </ul>
+                  </details>
+                  <details>
+                    <summary>Can I win real money?</summary>
+                    <div class="answer">
+                      <img src="/assets/projects/lucky-hall/coin-chest.webp" width="375" height="268" loading="lazy" alt="">
+                      <p>No. Lucky Hall Bingo is for entertainment. Coins, pull-tab prizes, and other rewards are virtual only and cannot be exchanged for cash or real-world prizes.</p>
+                    </div>
+                  </details>
+                </div>
+              </section>
+
+              <section class="hall-invite" aria-labelledby="ready-title">
+                <div class="invite-copy">
+                  <h2 id="ready-title">Ready to <span>play?</span></h2>
+                  <p>Grab a seat in the hall. It's free to start.</p>
+                  <div class="play-links">
+                    <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
+                    <a class="android-play" href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
+                      <img src="/assets/projects/lucky-hall/google-play-badge.webp" width="498" height="176" alt="Get it on Google Play" loading="lazy">
+                    </a>
+                  </div>
+                  <div class="game-links">
+                    <a href="https://luckyhallbingo.com/support/" rel="noreferrer">Support</a>
+                    <a href="https://luckyhallbingo.com/privacy/" rel="noreferrer">Privacy</a>
+                    <a href="https://luckyhallbingo.com/terms/" rel="noreferrer">Terms</a>
                   </div>
                 </div>
-              </section>
+                <div class="evening-hall">
+                  <img src="/assets/projects/lucky-hall/twilight-table.webp" width="1480" height="630" loading="lazy" alt="">
+                  <img class="table-ladybug" src="/assets/projects/lucky-hall/ladybug.webp" width="312" height="350" loading="lazy" alt="">
 
-              <section class="doc-shell" aria-labelledby="questions">
-                <h2 id="questions" class="shell-title">Before you join the hall</h2>
-                <div class="document faq-grid">
-                  <article class="section-card">
-                    <h3>Is Lucky Hall Bingo free to play?</h3>
-                    <p>Yes. You can start playing for free. Optional in-game purchases and VIP subscriptions are available, and the game contains ads.</p>
-                  </article>
-                  <article class="section-card">
-                    <h3>Where can I play?</h3>
-                    <p>Play on <a href="https://luckyhallbingo.com/" rel="noreferrer">luckyhallbingo.com</a> in your browser, or download the Android app from <a href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo" rel="noreferrer">Google Play</a>.</p>
-                  </article>
-                  <article class="section-card">
-                    <h3>Can I win real money?</h3>
-                    <p>No. Lucky Hall Bingo is for entertainment. Coins, pull-tab prizes, and other rewards are virtual only and cannot be exchanged for cash or real-world prizes.</p>
-                  </article>
-                </div>
-              </section>
-
-              <section class="support-panel" aria-label="More from Lucky Hall Bingo">
-                <h2>Need a hand?</h2>
-                <p>
-                  Visit Lucky Hall Bingo Support for help with your account, purchases, or anything else, or read our policies below.
-                </p>
-                <div class="panel-links">
-                  <a class="support-link" rel="noreferrer" href="https://luckyhallbingo.com/support/">Contact Support</a>
-                  <a class="support-link" href="/">Visit KikiBytes Labs</a>
-                </div>
-                <div class="footer-links" aria-label="Legal documents">
-                  <a class="footer-link" rel="noreferrer" href="https://luckyhallbingo.com/privacy/">Privacy Policy</a>
-                  <a class="footer-link" rel="noreferrer" href="https://luckyhallbingo.com/terms/">Terms of Service</a>
+                  <svg class="fortune-mark" viewBox="0 0 100 110" aria-hidden="true">
+                    <path d="M14 8 Q19 10 24 15 M6 29 H34 Q25 50 5 66 M21 49 V103 M23 53 L34 65"></path>
+                    <path d="M44 10 H94 M50 26 H88 V44 H50 Z M45 60 H92 V100 H45 Z M68.5 60 V100 M45 80 H92"></path>
+                  </svg>
+                  <details class="bingo-cage">
+                    <summary aria-label="Turn the handle to draw three bingo balls">
+                      <span class="crank-target" aria-hidden="true"></span>
+                      <span class="brass-crank" aria-hidden="true"><i></i></span>
+                      <span class="hopper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                      <span class="ribs" aria-hidden="true"></span>
+                      <span class="tray" aria-hidden="true">
+                        <span class="draw"><i><b>7</b></i><i><b>68</b></i><i><b>42</b></i></span>
+                      </span>
+                    </summary>
+                    <strong class="hall-reader" role="status">Numbers drawn: 7, 68, 42.</strong>
+                  </details>
                 </div>
               </section>
             </div>
@@ -202,7 +429,8 @@
       <div class="container">
         <div class="footer-main">
           <a class="brand" href="/" aria-label="KikiBytes Labs home">
-            <img src="/assets/brand/logo.webp" width="156" height="55" alt="KikiBytes Labs" loading="lazy">
+            <img src="/assets/icons/cat-head.webp" width="121" height="100" alt="" loading="lazy" decoding="async">
+            <span>KikiBytes <b>Labs</b></span>
           </a>
           <nav class="footer-links" aria-labelledby="footer-navigation">
             <h2 class="footer-heading sr-only" id="footer-navigation">Navigation</h2>

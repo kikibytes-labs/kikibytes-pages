@@ -1,13 +1,13 @@
 :root {
-  --color-bg: #10112b;
-  --color-surface: #1b1d40;
-  --color-nav: #0b0c25;
-  --color-ink: #fffaf1;
-  --color-copy: #d6d8ed;
-  --color-muted: #b5bad8;
-  --color-line: #babaff30;
-  --color-accent: #ffae42;
-  --color-focus: #85dfff;
+  --color-bg: #09122c;
+  --color-surface: #16284b;
+  --color-nav: #050c23;
+  --color-ink: #fff9e7;
+  --color-copy: #d6e4f9;
+  --color-muted: #a7bddd;
+  --color-line: #8abbed38;
+  --color-accent: #ffb443;
+  --color-focus: #72edff;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-display: Fredoka, "Arial Rounded MT Bold", var(--font-sans);
   --container: 1160px;
