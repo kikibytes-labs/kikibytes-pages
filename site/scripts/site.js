@@ -70,7 +70,7 @@ if (contents) {
 
 // Fade the project backdrop while the browser loads the next page. Keep
 // navigation native so even a fast response never waits for the animation.
-if (window.navigation && document.body.matches('.lhb-page, .skitch-page')) {
+if (window.navigation && document.body.matches('.skitch-page')) {
   const restore = () => document.documentElement.classList.remove('is-leaving');
   window.navigation.addEventListener('navigate', event => {
     if (event.destination.sameDocument || event.downloadRequest != null ||

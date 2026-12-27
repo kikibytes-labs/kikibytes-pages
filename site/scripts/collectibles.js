@@ -212,7 +212,7 @@
       const duration = 310;
       hop = bottle.animate([
         { translate: '0 0', rotate: '0deg', easing: 'cubic-bezier(.25,.55,.55,1)' },
-        { translate: '8% -22%', rotate: '17deg', offset: peak / duration, easing: 'cubic-bezier(.45,0,.7,.42)' },
+        { translate: '-8% -22%', rotate: '-17deg', offset: peak / duration, easing: 'cubic-bezier(.45,0,.7,.42)' },
         { translate: '0 0', rotate: '0deg' },
       ], duration);
       return peak;

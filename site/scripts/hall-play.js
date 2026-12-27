@@ -493,7 +493,7 @@
         const current = halls.findIndex(item => item.open);
         select(halls[(current + 1) % halls.length]);
         schedule();
-      }, 3500);
+      }, 4500);
     }
     function setPlaying(value) {
       playing = value;

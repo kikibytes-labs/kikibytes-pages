@@ -23,7 +23,7 @@ html::before {
   z-index: -2;
 }
 
-html:has(.lhb-page, .skitch-page)::after {
+html:has(.skitch-page)::after {
   background-size: cover;
   background-position: center;
   content: "";
@@ -31,9 +31,9 @@ html:has(.lhb-page, .skitch-page)::after {
 
 /* Keep the header steady, even if the next page's artwork is still loading. */
 @media (prefers-reduced-motion: no-preference) {
-  main { animation: enter-page .24s ease-out; }
+  body:not(.lhb-page) > main { animation: enter-page .24s ease-out; }
   @keyframes enter-page { from { opacity: .3; } }
-  html:has(.lhb-page, .skitch-page)::after {
+  html:has(.skitch-page)::after {
     animation: fade-in .24s ease-out;
     transition: opacity .18s ease-out;
   }

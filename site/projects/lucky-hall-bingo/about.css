@@ -67,7 +67,7 @@ strong {
   --hall-copy: #d7e9e6;
   --hall-gold: #ffbc4e;
   --hall-type: Fredoka, "Arial Rounded MT Bold", var(--font);
-  --hall-space: clamp(2.6rem, 5vw, 5rem);
+  --hall-space: clamp(1.875rem, 3.5vw, 3.25rem);
 }
 
 .hall-skip {
@@ -561,7 +561,7 @@ strong {
     mask-image: linear-gradient(#000 80%, transparent);
   }
   .welcome-scene > i { width: .26rem; }
-  .welcome-copy { width: 100%; padding-block: 0 2rem; margin-top: 0; }
+  .welcome-copy { width: 100%; padding-block: 0 1.5rem; margin-top: 0; }
   .welcome h1 { font-size: clamp(1.86rem, 9.9vw, 3.8rem); }
   .welcome-copy p { max-width: 22em; margin: .9rem auto 1.15rem; font-size: 1.05rem; }
   .welcome-copy small { font-size: .82rem; }
@@ -1045,7 +1045,7 @@ strong {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 52rem;
-  margin: 2.4rem auto var(--hall-space);
+  margin: 1.875rem auto var(--hall-space);
   gap: 2rem;
 }
 .collection {
@@ -2087,7 +2087,7 @@ button.collection {
   .hall-caption { padding: 2rem 4% .8rem; }
   .hall-caption p { margin-inline: auto; }
   .hall-picker summary img { aspect-ratio: 2.15; min-height: 44px; }
-  .ask-lucky { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .ask-lucky { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
   .game-sample .hall-width {
     grid-template-columns: minmax(0, 1fr) 19%;
     gap: 0 3%;
@@ -2121,8 +2121,8 @@ button.collection {
   }
   .collectibles {
     grid-template-columns: 1fr;
-    gap: 2rem;
-    margin: 2.25rem auto;
+    gap: 1.5rem;
+    margin-block: 1.65rem;
     max-width: 30rem;
     text-align: left;
   }
@@ -2141,7 +2141,7 @@ button.collection {
   .ask-title { display: flex; justify-content: center; align-items: center; gap: .65rem; }
   .ask-title img { width: 4.6rem; margin: 0; }
   .answer { grid-template-columns: 2.45rem 1fr; gap: .8rem; padding-right: 0; }
-  .invite-copy { width: 100%; padding: 2.5rem 1rem 0; margin: 0; }
+  .invite-copy { width: 100%; padding: 1.875rem 1rem 0; margin: 0; }
   .evening-hall {
     grid-area: 2 / 1;
     width: min(181%, 60rem);
