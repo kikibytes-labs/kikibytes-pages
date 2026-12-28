@@ -1088,6 +1088,15 @@
   filter: drop-shadow(0 1px 1px #020317d9) drop-shadow(1px 4px 4px #0208218a);
   animation: lolo-arrives .4s ease-out;
 }
+.little-lolo.hopping {
+  position: fixed;
+  inset: 0 auto auto 0;
+  translate: -50% -50%;
+  rotate: none;
+  animation: none;
+  pointer-events: none;
+  z-index: 100;
+}
 /* Tint only the case of the monitor with light from the nearby equipment. */
 .little-lolo::after, .game-site::part(little-lolo)::after, .lab-notes-title .monitor::after {
   content: "";
@@ -3288,6 +3297,12 @@ html:has(.passport-view[open]) { overflow: hidden; }
   animation: city-ride 62s -8.6s linear infinite;
 }
 .bus-window.at-rest .city-lights { animation-play-state: paused; }
+.city-lights svg.offstage { animation-play-state: paused; }
+/* Hold these images before deferred scripts run, even on a cold load. */
+@media (scripting: enabled) {
+  .bus-window:not(.approaching) .bus-interior { border-image-source: none; }
+  .bus-window:not(.approaching) .city-lights { background-image: none; }
+}
 .no-js .city-lights { animation: none; }
 /* Two districts pass in a minute. The final half-tile carries the first
    encounter across the loop without resetting its movement at the window. */

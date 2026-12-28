@@ -211,14 +211,49 @@ const labClues = (() => {
     follow.href = '/#studio-title';
     book.querySelector('.case-next').hidden = true;
   }
+  // Hop outside the target so a moving button or closing visor can't clip Lolo.
+  function hopAway() {
+    if (reducedMotionQuery.matches || !lolo.animate) return;
+    const box = lolo.getBoundingClientRect();
+    if (!box.width || box.bottom <= 0 || box.top >= innerHeight) return;
+    const copy = lolo.cloneNode(false);
+    copy.classList.add('hopping');
+    document.body.append(copy);
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const button = guide.getBoundingClientRect();
+    const side = x < button.left + button.width / 2 ? -1 : 1;
+    const travel = side * Math.min(box.width * 1.7, side < 0 ? x : innerWidth - x);
+    const lift = Math.min(box.height * 1.35, Math.max(18, box.top - 76));
+    const pose = (dx, dy, tilt, scale) =>
+      `translate(${x + travel * dx}px, ${y + dy}px) rotate(${side * tilt}deg) scale(${scale})`;
+    // A quick crouch, then constant sideways speed through the arc.
+    const frames = [{ transform: pose(0, 0, 0, 1), opacity: 1, offset: 0 }];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16;
+      const fall = Math.max(0, 2 * t - 1);
+      const scale = i ? 1.04 - .85 * fall ** 2 : '1.1,.8';
+      const yOffset = box.height * (.1 + .3 * t) - 4 * lift * t * (1 - t);
+      frames.push({
+        transform: pose(t, yOffset, 40 * t - 6, scale),
+        opacity: 1 - fall ** 2, offset: .15 + .85 * t
+      });
+    }
+    const hop = copy.animate(frames, { duration: 560 });
+    hop.onfinish = hop.oncancel = () => copy.remove();
+  }
+
   function dismiss() {
     lolo.remove();
     if (guide?.matches('.wake-flies')) guide.remove();
     else guide?.classList.remove('guided');
     guide = activeId = null;
   }
-  function found(id) {
-    if (activeId === id) dismiss();
+  function found(id, handoff = false) {
+    if (activeId === id) {
+      if (!handoff) hopAway();
+      dismiss();
+    }
     if (solved.has(id)) return;
     solved.add(id);
     try {
@@ -248,7 +283,7 @@ const labClues = (() => {
     if (clue.id === 'scan-target' && !studioHero.classList.contains('scanning')) return;
     if (clue.id === 'lamp' && !studioHero.classList.contains('night')) return;
     const showLetter = activeId === 'mail-tube' && clue.id === activeId && !solved.has('envelope');
-    found(clue.id);
+    found(clue.id, showLetter);
     if (showLetter) {
       const letter = document.querySelector('.play-target.envelope');
       if (letter) {

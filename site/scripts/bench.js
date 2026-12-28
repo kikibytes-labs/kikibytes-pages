@@ -126,7 +126,7 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
   });
 
   const finishMix = mixColors(glassware, sources);
-  let visible = true;
+  let visible = !('IntersectionObserver' in window);
   function syncBench() {
     const rest = reducedMotionQuery.matches || !visible || document.hidden;
     for (const motion of idle) {
@@ -136,10 +136,12 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
     if (rest) finishMix();
   }
   if ('IntersectionObserver' in window) {
+    // The upper half of the artwork is transparent. Start the bubbles
+    // just before their highest point scrolls into the viewport.
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       syncBench();
-    }).observe(glassware);
+    }, { rootMargin: '0px 0px 24px' }).observe(glassware.querySelector('.mix') || glassware);
   }
   reducedMotionQuery.addEventListener('change', syncBench);
   document.addEventListener('visibilitychange', syncBench);

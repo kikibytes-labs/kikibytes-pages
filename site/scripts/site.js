@@ -595,7 +595,7 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
       [383, 556, 533, 23, 36, 5, 5, '#08c4d8']
     ]));
   }
-  let visible = true;
+  let visible = !('IntersectionObserver' in window);
   function updateDrift() {
     scene.classList.toggle('at-rest', !visible || document.hidden);
     for (const flight of ambient) {
@@ -609,7 +609,7 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updateDrift();
-    }, { rootMargin: '-' + headerHeight + 'px 0px 0px' }).observe(scene);
+    }, { rootMargin: '-' + headerHeight + 'px 0px 0px' }).observe(lab || scene.querySelector('.metro-scene') || scene);
   }
   reducedMotionQuery.addEventListener('change', updateDrift);
   document.addEventListener('visibilitychange', updateDrift);

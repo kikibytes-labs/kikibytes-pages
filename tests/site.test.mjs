@@ -437,6 +437,31 @@ test('studio scenes reserve the full painting for the aligned interactive contro
   }
 });
 
+test('project cards offer smaller images and hall thumbnails retain full-size views', () => {
+  for (const route of ['index.html', 'projects/index.html']) {
+    const page = resolve(siteRoot, route);
+    const previews = read(page).match(/<img\b[^>]*src="[^"]+\/preview\.webp[^"]*"[^>]*>/g);
+    assert.ok(previews?.length, route);
+    for (const img of previews) {
+      assert.equal(htmlAttribute(img, 'loading'), 'lazy');
+      assert.ok(htmlAttribute(img, 'sizes'));
+      const full = localTarget(page, htmlAttribute(img, 'src'));
+      const [small, width] = htmlAttribute(img, 'srcset').split(',')[0].split(' ');
+      const asset = localTarget(page, small);
+      assert.equal(width, imageDimensions(asset).width + 'w');
+      assert.ok(statSync(asset).size < statSync(full).size);
+    }
+  }
+  const page = resolve(siteRoot, 'projects/lucky-hall-bingo/index.html');
+  const halls = read(page).matchAll(/<details name="hall"([^>]*)>([\s\S]*?)<\/details>/g);
+  for (const [, attributes, content] of halls) {
+    if (/\bopen\b/.test(attributes)) continue;
+    const [thumb, full] = [...content.matchAll(/<img src="([^"]+)"/g)].map(match => localTarget(page, match[1]));
+    assert.equal(thumb, full.replace(/\.webp$/, '-thumb.webp'));
+    assert.ok(statSync(thumb).size < statSync(full).size);
+  }
+});
+
 test('Lucky Hall keeps the game page and its styles within the shared navigation', () => {
   const html = read(resolve(siteRoot, 'projects/lucky-hall-bingo/index.html'));
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];

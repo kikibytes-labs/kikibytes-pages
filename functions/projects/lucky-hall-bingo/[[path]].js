@@ -2,6 +2,7 @@
 const route = '/projects/lucky-hall-bingo/';
 const about = new URL('https://luckyhallbingo.com/about/');
 const images = /^\/(?:brand|about\/(?:art|assets))\/[a-zA-Z0-9_/-]+\.webp$/;
+const hallThumb = /^\/about\/assets\/projects\/lucky-hall\/(circus-carnival|pirate-ship|icy-tundra|retro-vegas|royal-riches)\.webp$/;
 const tags = new Set('section article div h1 h2 h3 h4 p a img span b i small strong em ul ol li details summary br svg path circle ellipse'.split(' '));
 const attributes = new Set('class id aria-label aria-labelledby aria-hidden aria-disabled alt width height loading decoding fetchpriority data-text data-hall open viewbox d cx cy r rx ry fill stroke stroke-width'.split(' '));
 
@@ -41,6 +42,7 @@ async function gameContent(response) {
   let result = '';
   let headings = 0;
   let inside = false;
+  let thumbnail;
   let mainClass = '';
   await new HTMLRewriter()
     .on('main', {
@@ -56,6 +58,18 @@ async function gameContent(response) {
     .on('main .feature-card img', {
       element(element) { element.setAttribute('loading', 'lazy'); },
     })
+    .on('main .hall-picker summary img', {
+      element(element) {
+        // Full paintings stay in the expandable views. Match only familiar
+        // filenames and keep the ordinary URL check below for every image.
+        const source = new URL(element.getAttribute('src'), about);
+        thumbnail = hallThumb.exec(source.pathname)?.[1];
+        if (!thumbnail) return;
+        element.setAttribute('width', '288');
+        element.setAttribute('height', '162');
+        element.setAttribute('fetchpriority', 'low');
+      },
+    })
     .on('main *', {
       element(element) {
         const tag = element.tagName;
@@ -68,6 +82,7 @@ async function gameContent(response) {
           else if ((tag === 'img' && name === 'src') ||
               (tag === 'details' && (name === 'data-card-src' || name === 'data-ball-src'))) {
             value = gameUrl(raw, true);
+            if (value && thumbnail) value = '/assets/projects/lucky-hall/' + thumbnail + '-thumb.webp';
           }
           else if (!attributes.has(name)) {
             // Preserve the two exclusive pickers and the sample card announcement.
@@ -78,6 +93,7 @@ async function gameContent(response) {
           if (value == null) throw new Error('Unsupported Lucky Hall destination');
           result += ' ' + (name === 'viewbox' ? 'viewBox' : name) + '="' + escapeAttribute(value) + '"';
         }
+        thumbnail = null;
         if (tag === 'a') result += ' rel="noreferrer"';
         result += '>';
         if (tag !== 'img' && tag !== 'br') {

@@ -760,6 +760,16 @@
     applyBingoSet(selectedHall());
 
     function select(hall) {
+      // Keep the chosen thumbnail behind the full painting while it loads.
+      const image = hall.querySelector('.hall-view > img:not(.hall-placeholder)');
+      const thumb = hall.querySelector('summary img');
+      if (image && thumb && !image.complete && !hall.querySelector('.hall-placeholder')) {
+        const preview = thumb.cloneNode();
+        preview.className = 'hall-placeholder';
+        image.before(preview);
+        image.addEventListener('load', () => preview.remove(), { once: true });
+        image.loading = 'eager';
+      }
       for (const item of halls) item.open = item === hall;
       applyBingoSet(hall);
       if (currentTrack) setMusic(tracks.get(hall.dataset.hall));

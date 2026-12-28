@@ -499,10 +499,26 @@
     }
 
     if ('IntersectionObserver' in window) {
+      const approach = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        windowFrame.classList.add('approaching');
+        approach.disconnect();
+      }, { rootMargin: '850px 0px' });
+      approach.observe(windowFrame);
+
       const observer = new IntersectionObserver(([entry]) => {
         windowFrame.classList.toggle('at-rest', !entry.isIntersecting);
       }, { rootMargin: '80px 0px' });
       observer.observe(windowFrame);
+
+      // Start each encounter just outside the window. The city itself
+      // keeps travelling while its distant districts rest.
+      const districts = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.classList.toggle('offstage', !entry.isIntersecting);
+      }, { root: windowFrame.querySelector('.bus-glass'), rootMargin: '0px 100px' });
+      for (const region of city.querySelectorAll('.valley, .tower-creature, .roof-serpent')) {
+        districts.observe(region);
+      }
 
       // Trigger on either side of the heading. The zones overlap so the
       // first buildings stay down until the whole scene leaves the window.
@@ -517,7 +533,7 @@
         strikeAt('sweeping', hasOverlay.matches ? 28 : 36);
         strikeAt('crushing', hasOverlay.matches ? 78 : 68);
       }
-    }
+    } else windowFrame.classList.add('approaching');
 
     if (!grip.animate) return;
     cord.hidden = false;
