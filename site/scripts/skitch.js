@@ -206,6 +206,7 @@
   const pages = [...book.querySelectorAll('.passport-sheet')];
   const tabs = [...book.querySelectorAll('.page-picker button')];
   const viewer = sample.querySelector('.passport-view');
+  const singleLeaf = matchMedia('(max-width: 700px)');
   const front = cover.cloneNode(true);
   viewer.append(front);
   let page = 0;
@@ -222,6 +223,16 @@
     return print;
   }
 
+  // A spread is printed across both halves. Crop each copy at the spine
+  // so the map and train keep their full width while a single leaf turns.
+  function halfPrint(sheet, layer, left) {
+    const half = document.createElement('div');
+    half.className = left ? 'folio-half left' : 'folio-half';
+    pagePrint(sheet, half);
+    layer.append(half);
+    return half;
+  }
+  window.addEventListener('resize', () => clearTurn?.());
   function turnPage(index) {
     if (index === page || !pages[index] || viewer.classList.contains('closing')) return;
     clearTurn?.();
@@ -233,41 +244,30 @@
     tabs[page].setAttribute('aria-pressed', 'false');
     tabs[index].setAttribute('aria-pressed', 'true');
     page = index;
-    const animate = !reducedMotionQuery.matches && next.animate;
-    window.playSiteSound?.('page-flip', 1, animate ? .06 : 0, 'passport');
-    if (!animate) return;
-
-    // Keep the paper under the turning leaf flat. The two printed halves
-    // rotate about the binding, trading places when the leaf is edge-on.
-    const left = 'inset(0 50% 0 0)';
-    const right = 'inset(0 0 0 50%)';
-    const timing = { duration: 660, easing: 'cubic-bezier(.34,.05,.26,1)', fill: 'both' };
-    const angle = forward ? -1 : 1;
-    const flat = pagePrint(old);
-    const moving = pagePrint(old);
-    const restingSide = forward ? left : right;
-    flat.animate({
-      clipPath: [restingSide, restingSide],
-      filter: ['brightness(1)', 'brightness(.96)', 'brightness(.8)']
-    }, timing);
-    moving.animate([
-      { clipPath: forward ? right : left, transform: 'rotateY(0)', filter: 'brightness(1)' },
-      { clipPath: forward ? right : left, transform: 'rotateY(' + angle * 180 + 'deg)', filter: 'brightness(.6)' }
-    ], timing);
-    // The back of the turning page carries the incoming print.
-    const back = pagePrint(next);
-    const turning = back.animate([
-      { clipPath: forward ? left : right, transform: 'rotateY(' + -angle * 180 + 'deg)', filter: 'brightness(.59)' },
-      { clipPath: forward ? left : right, transform: 'rotateY(0)', filter: 'brightness(1)' }
-    ], timing);
+    const single = singleLeaf.matches;
+    const layer = document.createElement('div');
+    layer.className = 'passport-turn';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.inert = true;
+    book.append(layer);
+    let front, reverse;
+    if (single) {
+      if (!forward) pagePrint(old, layer);
+      front = pagePrint(forward ? old : next, layer);
+    } else {
+      halfPrint(old, layer, forward);
+      front = halfPrint(old, layer, !forward);
+      reverse = halfPrint(next, layer, forward);
+    }
+    const cancel = window.turnPaper?.({
+      pages: layer, front, reverse, single, forward, channel: 'passport', finish: () => clearTurn?.()
+    });
+    if (!cancel) return layer.remove();
     clearTurn = () => {
-      turning.onfinish = null;
-      flat.remove();
-      moving.remove();
-      back.remove();
+      cancel();
+      layer.remove();
       clearTurn = null;
     };
-    turning.onfinish = clearTurn;
   }
   tabs.forEach((tab, i) => tab.addEventListener('click', () => turnPage(i)));
   let start;
@@ -297,18 +297,26 @@
     const scaleX = cover.offsetWidth / front.offsetWidth;
     const scaleY = cover.offsetHeight / front.offsetHeight;
     const timing = { duration: closing ? 620 : 960, easing: 'cubic-bezier(.33,.04,.27,1)', direction: closing ? 'reverse' : 'normal' };
-    // The first left-hand page is printed on the back of the rotating cover.
-    const lining = book.cloneNode(false);
-    lining.classList.add('passport-lining');
-    lining.inert = true;
-    pagePrint(pages[page], lining);
-    viewer.insertBefore(lining, front);
     const hinge = .37;
     front.animate([
       { transform: 'rotateY(0)' },
       { transform: 'rotateY(0)', offset: hinge },
       { transform: 'rotateY(-180deg)' }
     ], timing);
+    if (singleLeaf.matches) {
+      book.animate([{ opacity: 0 }, { opacity: 0, offset: .29 }, { opacity: 1, offset: hinge }, { opacity: 1 }], timing);
+      return viewer.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + ') scale(' + scaleX + ',' + scaleY + ')' },
+        { transform: 'rotate(-2deg) scale(.98)', offset: hinge },
+        { transform: 'none' }
+      ], timing);
+    }
+    // The first left-hand page is printed on the back of the rotating cover.
+    const lining = book.cloneNode(false);
+    lining.classList.add('passport-lining');
+    lining.inert = true;
+    pagePrint(pages[page], lining);
+    viewer.insertBefore(lining, front);
     lining.animate([
       { transform: 'rotateY(180deg)' },
       { transform: 'rotateY(180deg)', offset: hinge },

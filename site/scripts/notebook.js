@@ -35,22 +35,7 @@
   // Only reveal the new side of the binding once the sheet lands.
   const binding = rings.cloneNode(true);
   binding.classList.add('story-binding');
-  const curl = document.createElement('div');
-  curl.className = 'story-curl';
-  curl.setAttribute('aria-hidden', 'true');
-  const light = document.createElement('div');
-  curl.append(light);
-  const shadow = document.createElement('div');
-  shadow.className = 'story-shadow';
-  shadow.setAttribute('aria-hidden', 'true');
-  const shade = document.createElement('div');
-  shadow.append(shade);
-  const margin = document.createElement('div');
-  margin.className = 'story-margin';
-  margin.setAttribute('aria-hidden', 'true');
-  const blank = document.createElement('div');
-  blank.className = 'story-verso';
-  margin.append(blank);
+  let clearTurn;
   let motions = [];
   const animate = (el, frames, timing) => {
     if (!still.matches && el.animate) motions.push(el.animate(frames, {...timing, fill: 'both'}));
@@ -63,10 +48,8 @@
       spread.inert = page !== index;
       spread.classList.toggle('reading', index === page && dialog.open);
     });
-    binding.remove();
-    curl.remove();
-    shadow.remove();
-    margin.remove();
+    clearTurn?.();
+    clearTurn = null;
     flyleaf.hidden = true;
     turning = false;
   }
@@ -86,78 +69,6 @@
       const chapterTitle = chapters[chapters.indexOf(chapter) + 1][0].querySelector('small');
       next.setAttribute('aria-label', 'Read ' + chapterTitle.textContent);
     }
-  }
-  // Reflect the back of the sheet across the moving fold. The bottom corner
-  // lifts first, then the crease straightens as it approaches the rings.
-  function turn(old, incoming, opening, single, forward) {
-    if (still.matches || !pages.animate) return;
-    const left = !single && !forward;
-    const dir = left ? -1 : 1;
-    const front = opening ? flyleaf : single ? (forward ? old : incoming)
-      : old.querySelector(left ? '.story-art' : '.story-copy');
-    const reverse = single ? blank : incoming.querySelector(left ? '.story-copy' : '.story-art');
-    const w = pages.clientWidth / (single ? 1 : 2);
-    const h = pages.clientHeight;
-    if (single) pages.append(margin);
-    else pages.append(binding);
-    reverse.append(curl);
-    shadow.classList.toggle('on-left', left);
-    pages.append(shadow);
-    const frontFrames = [], backFrames = [], highlights = [], shadows = [];
-    const timing = {
-      duration: single ? 545 : 640,
-      delay: opening ? 145 : 0,
-      easing: 'cubic-bezier(.3,.08,.36,1)'
-    };
-    // Extend the free edges beyond the paper so they cast a soft shadow.
-    const cut = (top, bottom, pad = 0) => {
-      const edge = left ? w + pad : -pad;
-      const delta = (top-bottom) * pad / h;
-      const start = left ? w-top-delta : top+delta;
-      const end = left ? w-bottom+delta : bottom-delta;
-      return `polygon(${edge}px ${-pad}px, ${start}px ${-pad}px, ${end}px ${h+pad}px, ${edge}px ${h+pad}px)`;
-    };
-    const steps = 48;
-    for (let i = 0; i <= steps; i++) {
-      const t = single && !forward ? 1 - i/steps : i/steps;
-      // On a phone, sweep the fold past the outer edge of the rings.
-      const overhang = single ? .12 * w * t ** 3 : 0;
-      // Keep the top corner near the book as the lower corner peels up.
-      const curlDepth = (single ? .21 : .16) * (1-t);
-      const top = w * (1-t) * (1 + curlDepth * (1-t)) - overhang;
-      const bottom = w * (1-t) * (1 - curlDepth * t) - overhang;
-      const angle = dir * Math.atan((top-bottom) / h);
-      const lift = Math.sin(t * Math.PI);
-      const rotation = `rotate(${2 * angle}rad)`;
-      // Both sides meet at the same line, including the light along its edge.
-      frontFrames.push({ clipPath: cut(top, bottom), zIndex: 1 });
-      const x = dir * top * (1 + Math.cos(2 * angle));
-      const y = dir * top * Math.sin(2 * angle);
-      backFrames.push({
-        clipPath: cut(w-top, w-bottom, 36 * lift),
-        transform: `translate(${x}px, ${y}px) ${rotation}`,
-        transformOrigin: left ? '0 0' : '100% 0',
-        boxShadow: `inset ${-dir*12}px 0 16px -7px #a8693440,
-          ${-dir*6*lift}px ${5*lift}px ${15*lift}px rgba(58,27,9,${.26*lift})`,
-        zIndex: 3
-      });
-      const opacity = Math.min(1, lift * 2.4);
-      highlights.push({ transform: `translateX(${-dir*top}px) rotate(${-angle}rad) scaleX(${dir})`, opacity });
-      shadows.push({ transform: `translateX(${dir*top}px) rotate(${angle}rad) scaleX(${dir})`, opacity });
-    }
-    if (!single) {
-      // Follow the crease across the spine without fading metal through paper.
-      const covered = left ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
-      animate(binding, [
-        { clipPath: covered, offset: 0 },
-        { clipPath: covered, offset: .81 },
-        { clipPath: 'inset(0 0% 0 0%)' }
-      ], { ...timing, easing: 'linear' });
-    }
-    animate(front, frontFrames, timing);
-    animate(reverse, backFrames, timing);
-    animate(light, highlights, timing);
-    animate(shade, shadows, timing);
   }
   function read(index, opening = false) {
     if (turning || closing || !spreads[index]) return;
@@ -184,16 +95,18 @@
       ], { duration: 385, easing: 'cubic-bezier(.15,.7,.22,1)' });
       flyleaf.hidden = false;
     }
-    turn(old, incoming, opening, single, forward || opening);
-    if (!opening || navigator.userActivation?.isActive) {
-      const delay = still.matches ? 0 : (opening ? .145 : 0) + (single ? .05 : .08);
-      window.playSiteSound?.('notebook-page', 1, delay, 'story');
-    }
+    const left = !forward && !opening;
+    const front = opening ? flyleaf : single ? (forward ? old : incoming)
+      : old.querySelector(left ? '.story-art' : '.story-copy');
+    clearTurn = window.turnPaper?.({
+      pages, front, single, opening, binding, finish,
+      forward: forward || opening,
+      reverse: single ? null : incoming.querySelector(left ? '.story-copy' : '.story-art'),
+      channel: 'story'
+    });
     if (!page && document.activeElement === back) next.focus({preventScroll:true});
     update();
-    const last = motions.at(-1);
-    if (last) last.onfinish = finish;
-    else finish();
+    if (!clearTurn) finish();
   }
   function shut() {
     if (!dialog.open || closing) return;
