@@ -584,6 +584,8 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
     return {spot, flight};
   });
   const ambient = flies.map(({ flight }) => flight);
+  // A few more lift off on a tap, then fade back into the scenery.
+  const visitors = Array.from({ length: 4 }, () => layer.appendChild(document.createElement('i')));
   const lab = scene.querySelector('.lab-scene');
   if (lab && scene.closest('.about-page, .error-page')) ambient.push(oscilloscope(lab));
   const distiller = lab?.querySelector('.distiller');
@@ -614,11 +616,21 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
   updateDrift();
   function wake(x) {
     const rect = scene.getBoundingClientRect();
+    const still = reducedMotionQuery.matches;
+    visitors.forEach((spot, index) => {
+      spot.glow?.cancel();
+      const drift = index % 2 ? 1 : -1;
+      spot.glow = spot.animate([
+        { opacity: 0, transform: 'none' },
+        { opacity: 1, transform: still ? 'none' : 'translate(' + drift * 12 + 'px, -19px)', offset: .32 },
+        { opacity: .82, transform: still ? 'none' : 'translate(' + drift * 6 + 'px, -37px)', offset: .66 },
+        { opacity: 0, transform: still ? 'none' : 'translate(' + drift * 18 + 'px, -58px)' }
+      ], { duration: still ? 1000 : 2400 + index * 120, delay: still ? 0 : index * 105, easing: 'ease-in-out' });
+    });
     for (const {spot} of flies) {
       const distance = Math.abs(spot.getBoundingClientRect().left - x);
       if (distance > rect.width * .45 && Math.abs(x - rect.left - rect.width / 2) > 45) continue;
       spot.glow?.cancel();
-      const still = reducedMotionQuery.matches;
       spot.glow = spot.animate(still ? [{opacity:1}, {opacity:1}] : [
         {opacity: .55, filter: 'brightness(1)', translate: '0 0'},
         {opacity: 1, filter: 'brightness(2) drop-shadow(0 0 6px #ffde53)', translate: '0 -8px', offset:.26},

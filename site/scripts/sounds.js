@@ -3,7 +3,7 @@
 window.playSiteSound = (() => {
   const clips = new Map();
   const voices = new Map();
-  const levels = { ball: .75, peel: .25, 'ticket-lift': .48, 'dauber-swap': .4, 'mail-air': .65, mail: .65 };
+  const levels = { ball: .75, peel: .25, 'ticket-lift': .48, 'dauber-swap': .4, 'mail-air': .65, mail: .65, 'notebook-page': .5 };
   let context;
 
   function unlock() {

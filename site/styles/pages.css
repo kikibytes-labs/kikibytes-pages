@@ -1517,17 +1517,17 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   position: absolute;
   top: -50%;
   height: 200%;
-  width: 38%;
+  width: 30%;
 }
 .story-curl > div {
   right: 0;
   transform-origin: 100% 25%;
-  background: linear-gradient(90deg,transparent,#a5692030 42%,#fff7ce33 70%,#fffceb77 89%,#ebb77959 98%,#b77b4299);
+  background: linear-gradient(90deg,transparent,#a5692021 42%,#fff7ce38 70%,#fffceb88 91%,#ebb77945 98%,#b77b4270);
 }
 .story-shadow > div {
   left: 0;
   transform-origin: 0 25%;
-  background: linear-gradient(90deg,#4c270951,#6c3a1633 23%,#ae722213 63%,transparent);
+  background: linear-gradient(90deg,#4c270941,#6c3a1629 23%,#ae722210 63%,transparent);
 }
 .story-shadow.on-left > div { left: 100%; }
 .story-copy .story-curl > div { right: 100%; }
@@ -1570,7 +1570,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 }
 .story-rings i { filter: drop-shadow(0 2px 0 #803f22) drop-shadow(0 2px 1px #3b13244f); }
 .story-turns {
-  z-index: 4;
+  z-index: 2;
   position: absolute;
   inset: auto 4% 4% 55%;
   display: flex;

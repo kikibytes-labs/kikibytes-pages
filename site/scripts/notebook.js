@@ -105,9 +105,9 @@
     pages.append(shadow);
     const frontFrames = [], backFrames = [], highlights = [], shadows = [];
     const timing = {
-      duration: single ? 550 : 665,
+      duration: single ? 545 : 640,
       delay: opening ? 145 : 0,
-      easing: 'cubic-bezier(.34,.12,.43,1)'
+      easing: 'cubic-bezier(.3,.08,.36,1)'
     };
     // Extend the free edges beyond the paper so they cast a soft shadow.
     const cut = (top, bottom, pad = 0) => {
@@ -117,12 +117,15 @@
       const end = left ? w-bottom+delta : bottom-delta;
       return `polygon(${edge}px ${-pad}px, ${start}px ${-pad}px, ${end}px ${h+pad}px, ${edge}px ${h+pad}px)`;
     };
-    for (let i = 0; i <= 32; i++) {
-      const t = single && !forward ? 1 - i/32 : i/32;
+    const steps = 48;
+    for (let i = 0; i <= steps; i++) {
+      const t = single && !forward ? 1 - i/steps : i/steps;
       // On a phone, sweep the fold past the outer edge of the rings.
       const overhang = single ? .12 * w * t ** 3 : 0;
-      const top = w * (1-t) * (1 + .34 * (1-t)) - overhang;
-      const bottom = w * (1-t) * (1 - .34 * t) - overhang;
+      // Keep the top corner near the book as the lower corner peels up.
+      const curlDepth = (single ? .21 : .16) * (1-t);
+      const top = w * (1-t) * (1 + curlDepth * (1-t)) - overhang;
+      const bottom = w * (1-t) * (1 - curlDepth * t) - overhang;
       const angle = dir * Math.atan((top-bottom) / h);
       const lift = Math.sin(t * Math.PI);
       const rotation = `rotate(${2 * angle}rad)`;
@@ -134,11 +137,11 @@
         clipPath: cut(w-top, w-bottom, 36 * lift),
         transform: `translate(${x}px, ${y}px) ${rotation}`,
         transformOrigin: left ? '0 0' : '100% 0',
-        boxShadow: `inset ${-dir*14}px 0 18px -7px #a8693452,
-          ${-dir*9*lift}px ${8*lift}px ${18*lift}px rgba(58,27,9,${.32*lift})`,
+        boxShadow: `inset ${-dir*12}px 0 16px -7px #a8693440,
+          ${-dir*6*lift}px ${5*lift}px ${15*lift}px rgba(58,27,9,${.26*lift})`,
         zIndex: 3
       });
-      const opacity = Math.min(1, lift * 3.6);
+      const opacity = Math.min(1, lift * 2.4);
       highlights.push({ transform: `translateX(${-dir*top}px) rotate(${-angle}rad) scaleX(${dir})`, opacity });
       shadows.push({ transform: `translateX(${dir*top}px) rotate(${angle}rad) scaleX(${dir})`, opacity });
     }
@@ -147,7 +150,7 @@
       const covered = left ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
       animate(binding, [
         { clipPath: covered, offset: 0 },
-        { clipPath: covered, offset: .88 },
+        { clipPath: covered, offset: .81 },
         { clipPath: 'inset(0 0% 0 0%)' }
       ], { ...timing, easing: 'linear' });
     }
@@ -182,7 +185,10 @@
       flyleaf.hidden = false;
     }
     turn(old, incoming, opening, single, forward || opening);
-    if (!opening || navigator.userActivation?.isActive) window.playSiteSound?.('page-flip', forward || opening ? 1 : .94, opening && !still.matches ? .18 : 0, 'story');
+    if (!opening || navigator.userActivation?.isActive) {
+      const delay = still.matches ? 0 : (opening ? .145 : 0) + (single ? .05 : .08);
+      window.playSiteSound?.('notebook-page', 1, delay, 'story');
+    }
     if (!page && document.activeElement === back) next.focus({preventScroll:true});
     update();
     const last = motions.at(-1);
