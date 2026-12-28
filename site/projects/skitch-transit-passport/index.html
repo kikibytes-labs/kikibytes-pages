@@ -30,11 +30,12 @@
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=30">
-    <link rel="stylesheet" href="/styles/pages.css?v=58">
+    <link rel="stylesheet" href="/styles/components.css?v=32">
+    <link rel="stylesheet" href="/styles/pages.css?v=142">
     <script src="/scripts/sounds.js?v=7" defer></script>
-    <script src="/scripts/site.js?v=32" defer></script>
-    <script src="/scripts/skitch.js?v=24" defer></script>
+    <script src="/scripts/site.js?v=47" defer></script>
+    <script src="/scripts/skitch.js?v=48" defer></script>
+    <script src="/scripts/clues.js?v=8" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="skitch-page" id="top">
@@ -150,52 +151,68 @@
               <button type="button" aria-pressed="false">Hilltop</button>
             </div>
             <p class="trip-summary" role="status" aria-atomic="true"><strong>4 stamps for your ride to Market</strong> You earn First Ride and New Area, plus a stamp each for Harbor and Market.</p>
-            <ul class="earned-stamps" aria-label="Stamps earned on this ride">
-              <li>
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <rect x="7" y="4" width="18" height="20" rx="5"/>
-                  <path d="M7 15h18M16 9v6m-3-8h6M11 24l-3 4m13-4 3 4M9 27h14M12 20h.2m7.6 0h.2"/>
-                </svg>
-                First Ride
-              </li>
-              <li>
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <path d="M3 9l9-4 8 4 9-4v18l-9 4-8-4-9 4Zm9-4v18m8-14v18"/>
-                </svg>
-                New Area
-              </li>
-              <li>
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <g><path d="M16 29C12 24 6 19 6 13a10 10 0 0 1 20 0c0 6-6 11-10 16Z"/><circle cx="16" cy="13" r="4"/></g>
-                </svg>
-                Harbor
-              </li>
-              <li>
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <path data-stop-icon="1" d="M5 13h22l-3-7H8zM7 13v13h18V13M12 26v-8h8v8M13 6l-1 7m7-7 1 7"/>
-                  <path data-stop-icon="2" d="M16 4 8 15h4L5 23h22l-7-8h4ZM16 23v5"/>
-                  <path data-stop-icon="3" d="m3 25 12-20 6 10 3-4 6 14zM10 14l4 2 3-3 4 2"/>
-                </svg>
-                <span data-exit-stamp>Market</span>
-              </li>
-              <li aria-hidden="true">
-                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 16 7 7L26 9" stroke-width="3.5"/></svg>
-                Line Complete
-              </li>
-            </ul>
+            <div class="stamp-row">
+              <ul class="earned-stamps" aria-label="Stamps earned on this ride">
+                <li>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="7" y="4" width="18" height="20" rx="5"/>
+                    <path d="M7 15h18M16 9v6m-3-8h6M11 24l-3 4m13-4 3 4M9 27h14M12 20h.2m7.6 0h.2"/>
+                  </svg>
+                  First Ride
+                </li>
+                <li>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M3 9l9-4 8 4 9-4v18l-9 4-8-4-9 4Zm9-4v18m8-14v18"/>
+                  </svg>
+                  New Area
+                </li>
+                <li>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <g><path d="M16 29C12 24 6 19 6 13a10 10 0 0 1 20 0c0 6-6 11-10 16Z"/><circle cx="16" cy="13" r="4"/></g>
+                  </svg>
+                  Harbor
+                </li>
+                <li>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path data-stop-icon="1" d="M5 13h22l-3-7H8zM7 13v13h18V13M12 26v-8h8v8M13 6l-1 7m7-7 1 7"/>
+                    <path data-stop-icon="2" d="M16 4 8 15h4L5 23h22l-7-8h4ZM16 23v5"/>
+                    <path data-stop-icon="3" d="m3 25 12-20 6 10 3-4 6 14zM10 14l4 2 3-3 4 2"/>
+                  </svg>
+                  <span data-exit-stamp>Market</span>
+                </li>
+                <li aria-hidden="true">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 16 7 7L26 9" stroke-width="3.5"/></svg>
+                  Line Complete
+                </li>
+              </ul>
+            </div>
           </div>
-          <div class="travel-keepsake" aria-hidden="true">
-            <div class="passport-cover">
-              <img src="/assets/projects/skitch/route-mark.webp" width="175" height="210" alt="" loading="lazy">
-              <b>Transit Passport</b>
+          <div class="travel-keepsake">
+            <div class="ride-photo" aria-hidden="true">
+              <svg viewBox="610 0 216 195" preserveAspectRatio="xMidYMin slice">
+                <image href="/assets/projects/skitch/twilight-metro.webp" width="1296" height="432"/>
+                <use href="#swing-pose" transform="rotate(12 768 21) translate(678 15) scale(.33)"/>
+              </svg>
+            </div>
+            <div class="passport-cover" aria-hidden="true">
+              <!-- Frame the painted cover in the Projects banner and align its spine for the hinge. -->
+              <svg viewBox="0 4 340 380" preserveAspectRatio="none" aria-hidden="true">
+                <image href="/assets/projects/skitch/preview.webp?v=2" width="1360" height="544" transform="matrix(1 .19 -.27 1 -8 -107)"/>
+              </svg>
             </div>
             <div class="sample-ticket">
               <div class="ticket-body">
                 <b>Sunset Line</b>
+                <span class="ticket-explore" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3Z M9 2v17M15 5v17"/>
+                  </svg>
+                  Explore
+                </span>
                 <div class="destinations">Harbor <span>→</span> <span data-station>Market</span></div>
                 <div class="ticket-numbers"><span data-stops>1 stop</span><span data-coverage>33% of line</span><span data-total>4 stamps</span></div>
               </div>
-              <div class="ink-stamp">
+              <div class="ink-stamp" aria-hidden="true">
                 <svg viewBox="0 0 120 120" fill="none" stroke="currentColor">
                   <circle cx="60" cy="60" r="56" stroke-width="3"/>
                   <circle cx="60" cy="60" r="50" stroke-width="2" stroke-dasharray="2 3"/>
@@ -215,6 +232,113 @@
                 </svg>
               </div>
             </div>
+            <button class="passport-map-toggle" type="button" aria-haspopup="dialog" aria-controls="sample-passport" aria-label="Explore the sample passport" hidden></button>
+            <dialog class="passport-view" id="sample-passport" aria-label="Sample Sunset Line passport">
+              <div class="passport-pages">
+                <svg class="route-definitions" width="0" height="0" fill="none" aria-hidden="true">
+                  <defs>
+                    <pattern id="blocks" width="54" height="39" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">
+                      <path d="M0 39V0H54M27 0v39" stroke="#e4cfa7" stroke-width="3"/>
+                    </pattern>
+                    <path id="sunset-route" pathLength="100" d="M60 144h43q10 0 17-7l31-30q7-7 17-7h144q10 0 17-7l31-30q7-7 17-7h43"/>
+                  </defs>
+                </svg>
+                <div class="passport-sheet" id="ride-map" role="group" aria-label="Route map">
+                  <div class="folio-header">
+                    <b>Sunset Line</b>
+                    <span>Route map</span>
+                  </div>
+                  <div class="coverage-map">
+                    <div class="map-chart" role="group" aria-label="Choose your exit on the Sunset Line map">
+                      <svg viewBox="0 0 480 200" aria-hidden="true" fill="none">
+                        <path fill="url(#blocks)" d="M0 0h480v200H0z"/>
+                        <path fill="#95cddd" stroke="#65afcb" stroke-width="3" d="M0 33q40 11 32 44L15 136l37 34 65 1 51 29H0Z"/>
+                        <path stroke="#d6f2ef" stroke-width="3" d="M6 92h12m-8 6h8m49 87h18m-8 6h15"/>
+                        <path fill="#b8d5a5" stroke="#9dc492" stroke-width="3" d="m231 0 26 71 68-23-17-48m-35 200 29-59 27 11-22 48"/>
+                        <path stroke="#d4bb94" stroke-width="5" d="m39 -8 55 161 72 54M13 125l164-56 37 12 272-93M126 186l232-81 75 11 56-20"/>
+                        <g stroke-linejoin="round" stroke-linecap="round">
+                          <g transform="translate(39 152)" stroke="#315677" stroke-width="2">
+                            <path d="M-12 14h26l-6 8H-6Z" fill="#e4663b"/>
+                            <path d="M1-6V12H-10Zm3 4 8 14H4Z" fill="#fffcdf"/>
+                            <path d="M-20 26q5-5 10 0t10 0 10 0 10 0" stroke="#effffe"/>
+                          </g>
+                          <g transform="translate(164 150)" stroke="#924038" stroke-width="2">
+                            <path d="M2 10h29v20H2Z" fill="#ffda8d"/>
+                            <path d="M6 17h8v13H6Zm13 0h8v7h-8Z" fill="#73415b"/>
+                            <path d="M0 10 4 0h25l4 10q-4 8-8 0-4 8-8 0-4 8-8 0-5 8-9 0Z" fill="#e86851"/>
+                            <path d="m11 2-2 7m13-7 2 7" stroke="#fff6d4" stroke-width="4"/>
+                          </g>
+                          <g stroke="#326751" stroke-width="2" fill="#65ac74">
+                            <path d="M267 45v9m32-14v7m-16-11v11"/>
+                            <path d="m267 21-10 23h20Zm32-9-10 27h20Z"/>
+                            <path d="m282 6-13 31h26Z" fill="#388b6e"/>
+                          </g>
+                          <g transform="translate(398 12)" stroke-width="2">
+                            <circle cx="36" cy="11" r="10" fill="#ffb850"/>
+                            <path d="M0 24 16 3l9 12 8-8 13 17Z" fill="#8284b6" stroke="#545987"/>
+                            <path d="m9 13 7-9 6 8-5-1-4 4Z" fill="#fffbea"/>
+                          </g>
+                          <g transform="translate(421 154)" stroke="#776287" stroke-width="2">
+                            <circle r="17"/>
+                            <path d="M0-25 5-4 23 0 5 4 0 25-5 4-23 0-5-4Z" fill="#fff7de"/>
+                            <path d="m0-23 4 23h-8Z" fill="#d6674f" stroke="none"/>
+                          </g>
+                        </g>
+                        <g stroke-linecap="round">
+                          <use href="#sunset-route" stroke="#fff8e1" stroke-width="12"/>
+                          <use href="#sunset-route" stroke="#795f85" stroke-width="3" stroke-dasharray="1.6 1.8"/>
+                          <use href="#sunset-route" class="ridden" stroke="#007575" stroke-width="7"/>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="map-key"><span>Ridden</span><span>Still to ride</span></div>
+                    <dl aria-live="polite" aria-atomic="true">
+                      <div><dt>Route left</dt><dd data-remaining></dd></div>
+                      <div><dt>Station stamps left</dt><dd data-unvisited></dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="passport-sheet" id="ride-stamps" role="group" aria-label="Stamp collection" hidden>
+                  <div class="folio-header">
+                    <b>Sunset Line</b>
+                    <span>My stamps</span>
+                  </div>
+                  <div class="stamp-book">
+                    <ul class="passport-stamps" aria-label="Ride milestones"></ul>
+                    <ul class="station-stamps" aria-label="Station visits"></ul>
+                    <p class="stamp-note" role="status"></p>
+                    <p class="stamp-note" role="status"></p>
+                  </div>
+                </div>
+                <div class="passport-sheet" id="ride-log" role="group" aria-label="Sample ride log" hidden>
+                  <div class="folio-header">
+                    <b>Sunset Line</b>
+                    <span>Ride log</span>
+                  </div>
+                  <div class="ride-log">
+                    <div>
+                      <b>Stops</b>
+                      <ol></ol>
+                    </div>
+                    <div>
+                      <b>Train #07</b>
+                      <strong data-duration></strong>
+                      <p data-ride-note></p>
+                    </div>
+                  </div>
+                </div>
+                <div class="page-picker" role="group" aria-label="Turn passport pages">
+                  <button type="button" aria-pressed="true" aria-controls="ride-map">Map</button>
+                  <button type="button" aria-pressed="false" aria-controls="ride-stamps">Stamps</button>
+                  <button type="button" aria-pressed="false" aria-controls="ride-log">Log</button>
+                </div>
+              </div>
+              <button class="close-passport" type="button" aria-label="Close passport" autofocus>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18"/>
+                </svg>
+              </button>
+            </dialog>
           </div>
         </div>
       </section>
@@ -222,7 +346,7 @@
       <section class="section transit-story" aria-labelledby="inspiration-title">
         <div class="container build-process-layout">
           <h2 id="inspiration-title">From <span>spreadsheets</span> to stamps</h2>
-          <p class="route-origin">Some transit fans spend months riding every branch of a line, one weekend at a time. Skitch began as a way to turn that last check mark in a spreadsheet into a souvenir.</p>
+          <p class="route-origin">What would a lifetime of rides look like on a map? With Skitch, you can trace everywhere you’ve been, from the bus you took to your first job to the train you rode just to see where it went.</p>
           <ol class="build-route" role="list">
             <li>
               <h3>Bring past rides along</h3>
@@ -277,13 +401,23 @@
           <details>
             <summary>
               <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/>
+                <path d="M15 6v2m0 3v2m0 3v2M6 12l2 2 4-5"/>
+              </svg>
+              Can I complete a whole transit system for free?
+            </summary>
+            <p>Yes. Import a spreadsheet, add rides by hand or tap Start a Journey when you board. Your coverage map, station stamps and system progress are all free, right down to the last stop.</p>
+          </details>
+          <details>
+            <summary>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="4" y="2" width="16" height="20" rx="2.5"/>
                 <circle cx="12" cy="10" r="4.5"/>
                 <path d="M7.5 10h9M12 5.5q-4 4.5 0 9 4-4.5 0-9ZM9 18h6"/>
               </svg>
               What’s included in Passport Plus?
             </summary>
-            <p>Set route goals, group rides into trip diaries, compare two years of travel and preview souvenir prints. Plus also removes ads and offers optional Auto Detect on supported routes.</p>
+            <p>Set a route goal, turn a weekend of rides into a trip diary or compare miles traveled across cities and years. Passport Plus also removes ads and lets you opt into Auto Detect on supported routes.</p>
           </details>
         </div>
       </section>
@@ -299,7 +433,181 @@
         </div>
         <div class="bus-window">
           <div class="bus-glass" aria-hidden="true">
-            <div class="city-lights"></div>
+            <div class="city-lights">
+              <!-- The rooftop silhouettes move with the panorama. -->
+              <svg class="valley" viewBox="0 0 320 192" focusable="false">
+                <defs>
+                  <linearGradient id="valley-haze" x1="0" y1="33" x2="0" y2="178" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#282157"/>
+                    <stop offset="1" stop-color="#493984" stop-opacity=".94"/>
+                  </linearGradient>
+                  <radialGradient id="fire-light">
+                    <stop stop-color="#ffe382" stop-opacity=".82"/>
+                    <stop offset="1" stop-color="#ff7246" stop-opacity="0"/>
+                  </radialGradient>
+                  <clipPath id="distant-roofs">
+                    <path d="M-124 -70H492V114H410V145H392V169L365 179L346 177L321 190V184H303V175H283V132H261V171H237V149H214V168H182V174H157V166H142V156H125V183H101V164H84V196H65V175H45V191H14V182H-3V217H-29V197H-57V225H-85V215H-124Z"/>
+                  </clipPath>
+                  <!-- Shared skyline pieces, centered on the roof. -->
+                  <path id="sunset-block" fill="#433981" d="M-14 66V5H-9V0H8V6H13V66Z"/>
+                  <path id="sunset-windows" stroke="#ffb394" stroke-width="4" stroke-dasharray="4 3" d="M-9 11h19m-19 8h19m-19 8h19m-19 8h19"/>
+                  <g id="sunset-dust" fill="#bb89b3">
+                    <circle cx="-26" cy="5" r="11"/>
+                    <circle cx="-10" cy="-5" r="14"/>
+                    <circle cx="9" r="19"/>
+                    <circle cx="29" cy="7" r="12"/>
+                  </g>
+                  <path id="sunset-bricks" fill="#473982" d="M-23 0l-5-5 5-3 3 4ZM3-10l-3-5 5-2 2 5ZM26-1l5-7 4 4-5 5Z"/>
+                </defs>
+                <g clip-path="url(#distant-roofs)" fill="url(#valley-haze)">
+                  <!-- A pair of crescent horns and a fan of long, webbed fins. -->
+                  <g transform="translate(-96 -48) scale(1.25)">
+                    <g class="hornback">
+                      <path d="M-17 252Q27 156 62 143L42 130Q56 126 64 129L50 111L73 117Q73 95 88 83Q67 79 59 48Q79 67 101 63L110 54L127 59L143 48L139 67L155 74L151 86L134 85L119 91L146 94Q139 105 117 102L123 117Q147 137 139 168L151 258Z"/>
+                      <path d="M100 80Q77 82 71 58Q84 70 101 69" fill="#64518f"/>
+                      <path d="M126 69L136 71L130 75Z" fill="#ffcd74"/>
+                      <path class="valley-claw" fill="#382e72" d="M90 126Q101 108 121 117L145 129L168 110L180 95L194 93L184 104L200 101L189 112L200 115L181 120L160 147Q148 155 136 151L104 143Z"/>
+                    </g>
+                  </g>
+                  <g transform="translate(8 -42) scale(1.25)">
+                    <g class="river-drake">
+                      <g class="drake-fire">
+                        <ellipse cx="103" cy="79" rx="84" ry="40" fill="url(#fire-light)"/>
+                        <path fill="#ff7139" d="M179 76Q151 73 137 68L140 74Q120 60 100 61L107 67Q88 63 68 68L78 73Q62 75 46 86L73 84L63 95Q80 87 96 93L87 99Q112 98 130 85L127 90Q151 81 179 78Z"/>
+                        <path class="flame-core" fill="#ffcb60" d="M178 77L125 74L116 70L120 77L88 71L97 78L70 82L98 83L94 89L128 82Z"/>
+                        <path fill="#fff1ae" d="M177 77L100 77L127 82Z"/>
+                      </g>
+                      <path d="M182 237Q200 197 211 168Q231 134 218 110L201 94L174 90L166 79L187 81L206 77L180 70L165 72L164 62L192 52L206 42L224 44Q241 41 262 21L250 47L278 39L257 61L277 66L249 77L263 89L242 88Q247 103 263 115Q307 131 320 233Z"/>
+                      <path d="M232 54L250 39L240 57L256 54L244 65L257 68L238 72Z" fill="#796099"/>
+                      <path d="M198 57L211 54L205 61Z" fill="#ffbd79"/>
+                      <path class="drake-talons" fill="#392f73" d="M245 118Q226 114 211 136L173 116L164 106L149 107L160 114L142 115L157 123L145 128L166 130L204 153Q224 162 248 133Z"/>
+                    </g>
+                  </g>
+                  <g class="valley-tower">
+                    <use href="#sunset-block" x="159" y="127"/>
+                    <use class="valley-windows" href="#sunset-windows" x="159" y="127"/>
+                  </g>
+                  <use class="valley-dust" href="#sunset-dust" x="159" y="159"/>
+                  <use class="valley-debris" href="#sunset-bricks" x="159" y="141"/>
+                </g>
+              </svg>
+              <svg class="tower-creature" viewBox="0 0 270 320" focusable="false">
+                <clipPath id="tower-roofs">
+                  <path d="M-25 0H306V237H269V290H222V270H160V287H147V319H93V269H55V241H11V263H-25Z"/>
+                </clipPath>
+                <g clip-path="url(#tower-roofs)">
+                  <g fill="#352965">
+                    <path class="tentacle-left" d="M184 257Q26 292 25 189C19 122 86 104 85 149C85 166 62 171 64 151Q68 158 73 152C87 123 18 138 48 207Q70 248 176 226Z"/>
+                    <path class="tentacle-right" d="M196 258C278 257 293 119 225 115C184 113 185 167 217 153Q202 150 206 136C214 109 260 142 237 191Q219 223 193 221Z"/>
+                    <path class="tower-grip" d="M185 217C188 183 92 191 96 170Q99 159 119 155Q80 152 80 174C82 209 176 190 179 225Z"/>
+                  </g>
+                  <g class="tower-peek">
+                    <path fill="#392b69" d="M163 321L159 221Q150 168 186 167Q219 163 225 217L265 313Z"/>
+                    <path fill="#ffad67" d="M167 193L183 200Q170 212 167 193ZM213 191L194 199Q209 213 213 191Z"/>
+                  </g>
+                  <path class="tower-grip" fill="#453678" d="M225 260C199 196 104 270 94 218Q92 208 109 203C78 194 67 225 86 242C112 270 176 229 189 275Z"/>
+                </g>
+                <g class="tower-fires">
+                  <g id="roof-flame">
+                    <ellipse cx="0" cy="-9" rx="34" ry="31" fill="url(#fire-light)"/>
+                    <path fill="#ff683a" d="M-12 0Q-20-9-10-23L-8-12Q-2-22-4-36Q10-24 6-13L12-20Q17-7 11 0Z"/>
+                    <path fill="#ffda74" d="M-7 0Q-10-6-5-12L-3-6L1-20Q8-11 6 0Z"/>
+                  </g>
+                  <use href="#roof-flame" transform="translate(19 0) scale(.65)"/>
+                </g>
+                <g class="tower-fires right-fire">
+                  <use href="#roof-flame" transform="scale(.8)"/>
+                </g>
+              </svg>
+              <svg class="roof-serpent" viewBox="0 0 320 192" focusable="false">
+                <g clip-path="url(#distant-roofs)" fill="url(#valley-haze)">
+                  <g transform="translate(400 0) scale(-1 1)">
+                    <g class="serpent-neck">
+                      <path d="M36 214C31 155 110 124 70 65L108 54C152 133 75 168 98 215Z"/>
+                      <path fill="#8375b3" d="M97 91l6-5 6 7-6 6ZM96 112l6-4 4 6-6 6ZM87 132l5-3 4 5-5 5Z"/>
+                      <g class="serpent-head">
+                        <path class="serpent-jaw" fill="#352961" d="M19 65Q50 68 75 57L82 82Q70 78 49 82Q23 83 19 65Z"/>
+                        <path d="M16 67Q9 53 34 50L54 38Q68 31 84 38L104 20L100 48Q113 54 128 49Q123 62 110 66L132 82L105 80Q85 85 69 66Q33 74 16 67Z"/>
+                        <path fill="#ffd27e" d="M50 52Q56 42 68 49Q63 59 50 52Z"/>
+                        <path fill="#7665a8" d="M22 57l10-3-3 6ZM87 65l6-4 5 6-6 5Z"/>
+                        <path class="serpent-roar" fill="#ffc586" d="M3 64L-25 49L-30 59ZM1 72L-35 73L-32 82ZM4 80L-22 92L-17 99Z"/>
+                      </g>
+                    </g>
+                    <g class="serpent-arch">
+                      <path d="M89 217C99 144 121 94 166 94C215 94 222 158 242 218H195C185 109 146 104 130 218Z"/>
+                      <path fill="#7665a8" d="M131 122l6-7 6 4-6 7ZM150 109l7-5 6 6-7 5ZM173 108l6-3 5 6-7 3Z"/>
+                    </g>
+                    <g class="entry-hit tail-hit" transform="translate(331 93) scale(1.65)">
+                      <g class="crushed-block">
+                        <use href="#sunset-block"/>
+                        <use href="#sunset-windows"/>
+                      </g>
+                    </g>
+                    <g class="entry-hit" transform="translate(166 105) scale(1.42)">
+                      <g class="crushed-block">
+                        <use href="#sunset-block"/>
+                        <use href="#sunset-windows"/>
+                      </g>
+                    </g>
+                    <g class="exit-hit" transform="translate(207 121) scale(1.18)">
+                      <g class="crushed-block">
+                        <use href="#sunset-block"/>
+                        <use href="#sunset-windows"/>
+                      </g>
+                    </g>
+                    <g class="exit-hit tail-hit" transform="translate(370 122) scale(1.23)">
+                      <g class="crushed-block">
+                        <use href="#sunset-block"/>
+                        <use href="#sunset-windows"/>
+                      </g>
+                    </g>
+                    <path class="serpent-tail" d="M207 212C220 136 251 140 279 111Q299 91 284 64C326 91 303 129 279 146Q249 166 251 216Z"/>
+                    <g class="entry-hit tail-hit" transform="translate(331 115)">
+                      <use class="crush-dust" href="#sunset-dust"/>
+                      <use class="crush-bits" href="#sunset-bricks"/>
+                    </g>
+                    <g class="entry-hit" transform="translate(166 127)">
+                      <use class="crush-dust" href="#sunset-dust"/>
+                      <use class="crush-bits" href="#sunset-bricks"/>
+                    </g>
+                    <g class="exit-hit" transform="translate(207 143)">
+                      <use class="crush-dust" href="#sunset-dust"/>
+                      <use class="crush-bits" href="#sunset-bricks"/>
+                    </g>
+                    <g class="exit-hit tail-hit" transform="translate(370 144)">
+                      <use class="crush-dust" href="#sunset-dust"/>
+                      <use class="crush-bits" href="#sunset-bricks"/>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+              <svg class="roof-hit" viewBox="0 0 200 180" focusable="false">
+                <g class="impact-site">
+                  <g class="fireball">
+                    <path fill="#ff7143" d="M2-12L28-23L23-14L62-46L45-16L56-21L18-1L4 8Z"/>
+                    <circle r="12" fill="#ffb841"/>
+                    <circle r="7" fill="#fff5b7"/>
+                  </g>
+                  <g class="impact-flames">
+                    <use href="#roof-flame" transform="translate(-15 0) scale(.75)"/>
+                    <use href="#roof-flame" transform="scale(1.1)"/>
+                    <use href="#roof-flame" transform="translate(16 0) scale(.65)"/>
+                  </g>
+                  <path class="impact-bits" fill="#ffc75d" d="M-39-24l-6-10 8 3 3 8ZM-19-46l1-10 5 10ZM20-45l8-8-3 10ZM35-24l13-6-7 9Z"/>
+                  <path class="impact-smoke" fill="#695490" d="M-22-2Q-41-19-22-24Q-22-46-3-38Q13-54 21-26Q43-20 24-2Z"/>
+                </g>
+              </svg>
+            </div>
+            <svg class="sky-wyrm" viewBox="0 0 400 300" focusable="false">
+              <g class="swooping">
+                <path class="far-wing" fill="#58427f" d="M169 149Q198 85 234 72L242 52L251 61L296 42Q260 65 274 84Q230 92 227 122L192 148Z"/>
+                <path fill="#352961" d="M57 148L95 130L88 121Q118 133 144 137Q177 127 201 141C259 172 286 102 332 143C292 128 260 191 195 164L172 167L194 190L174 185L150 167L119 155L93 153L68 161L81 151Z"/>
+                <path fill="#ffc375" d="M87 141L99 138L95 144Z"/>
+                <path class="near-wing" fill="#31245a" d="M137 144Q156 95 141 31L170 60Q223 55 281 78Q228 82 231 103Q196 100 201 128Q182 126 174 153Z"/>
+                <circle class="fire-source" cx="74" cy="153" r="9" fill="#ffbf58"/>
+                <path class="sky-sparks" stroke="#ffbf75" stroke-width="5" d="M105 168l-10 12m31-9-7 12m-37-21-11 8"/>
+              </g>
+            </svg>
           </div>
           <div class="bus-interior" aria-hidden="true"></div>
           <div class="bus-display">
@@ -359,6 +667,8 @@
       Trimmed, filtered and faded under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
     </audio>
     <audio data-effect="next-stop" src="/assets/projects/skitch/sounds/next-stop.mp3?v=7" preload="none"></audio>
+    <audio data-effect="page-flip" src="/assets/projects/skitch/sounds/page-flip.mp3" preload="none"></audio>
+    <audio data-effect="passport-cover" src="/assets/projects/skitch/sounds/passport-cover.mp3" preload="none"></audio>
     <audio data-effect="bus-ding" src="/assets/projects/skitch/sounds/bus-ding.mp3" preload="none"></audio>
   </body>
 </html>

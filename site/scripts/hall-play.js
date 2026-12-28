@@ -28,8 +28,8 @@
     ctx.restore();
   }
 
-  // Draw only the rainbow glint. All clouds stay in the original painting.
-  function glimmerRainbow() {
+  // One visibility-aware clock for both the window and the idle 7.
+  function glimmerRainbow(drawSeven) {
     const sky = document.createElement('canvas');
     sky.width = 320;
     sky.height = 180;
@@ -66,9 +66,12 @@
     let visible = true;
     let frame;
     let last = 0;
+    let elapsed = 0;
     function tick(now) {
       if (now - last >= 40) {
         draw(now / 1000);
+        elapsed += Math.min(100, now - last) / 1000;
+        drawSeven?.(elapsed);
         last = now;
       }
       frame = requestAnimationFrame(tick);
@@ -88,10 +91,12 @@
     document.addEventListener('visibilitychange', sync);
     sync();
   }
-  if (painting?.querySelector('.lucky-bottle')) glimmerRainbow();
+  if (!holder && painting?.querySelector('.lucky-bottle')) glimmerRainbow();
 
   function enableRainbow(ctx) {
     const { canvas } = ctx;
+    canvas.width = 1360;
+    canvas.height = 544;
     canvas.className = 'rainbow-trail';
     canvas.setAttribute('aria-hidden', 'true');
     painting.insertBefore(canvas, holder);
@@ -143,10 +148,41 @@
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
 
-    function charge(power, angle) {
-      if (power <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = power;
+    // Stagger a few gold flecks around the exposed rim, above Lucky’s fingers.
+    // The rainbow takes over this same canvas the instant the ball is pressed.
+    const flecks = [
+      [460, 266, 19, 0], [437, 286, 10, .38], [560, 269, 16, .9],
+      [581, 291, 9, 1.22], [426, 318, 16, 1.82], [438, 302, 8, 2.08],
+      [506, 244, 13, 2.6], [585, 363, 18, 3.17], [591, 339, 9, 3.5]
+    ];
+    let nextSwirl = 2.5;
+    function sparkleSeven(time) {
+      if (painting.classList.contains('rainbow-active') || pouring) {
+        nextSwirl = time + 9;
+        return;
+      }
+      ctx.clearRect(355, 170, 310, 250);
+      if (time >= nextSwirl) {
+        const progress = (time - nextSwirl) / 3.6;
+        if (progress < 1) swirl(progress);
+        else nextSwirl = time + 10 + Math.random() * 5;
+      }
+      for (const [x, y, size, delay] of flecks) {
+        const progress = ((time + 4.85 - delay) % 4.4) / 1.5;
+        if (progress >= 1) continue;
+        const pulse = Math.sin(progress * Math.PI);
+        ctx.save();
+        ctx.translate(x + (x - 510) * .17 * progress, y + 6 - 24 * progress);
+        ctx.globalAlpha = pulse * .84;
+        glow(0, 0, size * 1.85, '#ffba31');
+        ctx.rotate((progress - .5) * .8);
+        ctx.globalAlpha = pulse;
+        glint(ctx, 0, 0, size * pulse);
+        ctx.restore();
+      }
+    }
+
+    function clipBall() {
       // Follow the rim and the three curled fingers. Leave the printed 7 clear.
       ctx.beginPath();
       ctx.arc(510, 331, 90, 2.73, turn + 1.09);
@@ -157,6 +193,63 @@
       ctx.moveTo(578, 325);
       ctx.ellipse(520, 325, 58, 57, 0, 0, turn);
       ctx.clip('evenodd');
+    }
+
+    // Bend the spectrum more sharply near the edge of the sphere. Build this
+    // small translucent wash once, then turn it under the painted reflections.
+    let marble;
+    function makeMarble() {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 180;
+      const paint = tile.getContext('2d');
+      const pixels = paint.createImageData(180, 180);
+      const spectrum = colors.map(color => color.slice(1).match(/../g).map(pair => parseInt(pair, 16)));
+      for (let y = 0; y < 180; y++) {
+        for (let x = 0; x < 180; x++) {
+          const dx = x - 89.5, dy = y - 89.5;
+          const radius = Math.hypot(dx, dy) / 90;
+          if (radius >= 1 || radius < .48) continue;
+          const depth = Math.sqrt(1 - radius * radius);
+          const phase = Math.atan2(dy, dx) / turn + .32 * depth;
+          const hue = ((1 + phase) % 1) * spectrum.length;
+          const band = Math.floor(hue);
+          const low = spectrum[band], high = spectrum[(band + 1) % spectrum.length];
+          const offset = (y * 180 + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            pixels.data[offset + c] = low[c] + (high[c] - low[c]) * (hue - band);
+          }
+          const curl = Math.cos(turn * (2 * phase + .6 * depth));
+          const edge = ease((1 - radius) * 12) * ease((radius - .48) * 7);
+          pixels.data[offset + 3] = 255 * edge * (.81 + .19 * curl);
+        }
+      }
+      paint.putImageData(pixels, 0, 0);
+      return tile;
+    }
+
+    function swirl(progress) {
+      if (!picture.naturalWidth) return;
+      marble ??= makeMarble();
+      const power = ease(progress / .33) * ease((1 - progress) / .38);
+      ctx.save();
+      clipBall();
+      ctx.drawImage(picture, 420, 241, 180, 180, 420, 241, 180, 180);
+      ctx.translate(510, 331);
+      ctx.rotate(turn * (.65 * progress + .35 * ease(progress)));
+      ctx.globalCompositeOperation = 'color';
+      ctx.globalAlpha = power;
+      ctx.drawImage(marble, -90, -90);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = .30 * power;
+      ctx.drawImage(marble, -90, -90);
+      ctx.restore();
+    }
+
+    function charge(power, angle) {
+      if (power <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = power;
+      clipBall();
       const spectrum = ctx.createConicGradient
         ? ctx.createConicGradient(angle, 518, 325)
         : ctx.createLinearGradient(421, 300, 594, 360);
@@ -296,6 +389,7 @@
       clearHint();
       filled = value;
       marker.classList.toggle('is-filled', filled);
+      if (filled) document.dispatchEvent(new Event('lucky-filled'));
       marker.setAttribute('aria-label', filled ? 'Paint Lucky with the rainbow dauber' : 'Empty dauber. Use Lucky’s 7 to fill it');
       hint.textContent = filled ? 'Paint Lucky' : 'Fill with the 7';
       status.textContent = filled ? 'The star is glowing. Tap the dauber to paint Lucky.' : '';
@@ -335,11 +429,14 @@
         if (!pixels[i + 3]) continue;
         const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
         const x = i / 4 % 520, y = Math.floor(i / 4 / 520);
-        // Hair has warm yellow highlights. Keep that light, but exclude
-        // the gold fasteners around the collar and the edge of the coat.
-        const hair = y < 192 || (x > 350 && y < 282);
+        // Include the sunlit tips, bow and shoulders in the wash. Keep the
+        // narrower green range around the brass clovers and pendant.
+        const hair = y < 192 || (x > 350 && y < 291) ||
+          (x < 140 && y > 307 && y < 366) || (x > 300 && y > 390 && y < 422);
+        const fabric = (y > 366 && y < 439 && x > 66 && x < 301) ||
+          (y > 423 && y < 470 && x > 335 && x < 403) || (x < 90 && y > 497);
         const warmth = (g - r) / Math.max(1, g - b);
-        const coverage = hair ? ease((warmth + .36) * 3.3) : ease((warmth + .08) * 5);
+        const coverage = hair || fabric ? ease((warmth + .41) * 5) : ease((warmth + .12) * 7);
         pixels[i + 3] *= coverage * clamp((g - b) / 12);
         if (!pixels[i + 3]) continue;
         const value = (g + .55 * r + .4 * b) / (1.8 * 255) * 3.5;
@@ -399,8 +496,9 @@
         const radius = 550 * ease(landed / .88);
         reveal(radius);
         ctx.save();
+        ctx.globalAlpha = 1 - ease(landed / .36);
+        glow(849, 136, 82, '#ffffff');
         ctx.globalAlpha = 1 - ease(landed / .8);
-        glow(849, 136, 105, '#fff5a1');
         for (let i = 0; i < 21; i++) {
           const p = clamp((landed - i % 3 * .065) / .59);
           const x = 849 + Math.sin(2.4 * i) * (85 + i * 6) * p;
@@ -452,6 +550,7 @@
       reset();
       setFilled(false);
       paintLucky();
+      document.dispatchEvent(new Event('lucky-painted'));
     });
 
     let source = null;
@@ -478,10 +577,6 @@
       clearHint();
       window.playSiteSound?.stop('rainbow');
       reset();
-      if (canvas.width !== 1360) {
-        canvas.width = 1360;
-        canvas.height = 544;
-      }
       painting.classList.add('rainbow-active');
     }
     function draw(now) {
@@ -566,6 +661,7 @@
     window.addEventListener('pagehide', configure);
     reduced.addEventListener('change', configure);
     configure();
+    if (painting.querySelector('.lucky-bottle')) glimmerRainbow(sparkleSeven);
   }
 
   const picker = guide.querySelector('.hall-picker');
@@ -574,7 +670,6 @@
     const tracks = new Map(Array.from(document.querySelectorAll('audio[data-hall-music]'),
       track => [track.dataset.hallMusic, track]));
     let currentTrack;
-    let visible = true;
     const controls = document.createElement('div');
     controls.className = 'hall-controls';
     function control(label, className) {
@@ -582,45 +677,56 @@
       button.type = 'button';
       button.className = className;
       button.setAttribute('aria-label', label);
-      controls.append(button);
       return button;
     }
-    const preview = control('View bingo set', 'hall-preview-toggle');
+    function addIcon(button) {
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const path = document.createElementNS(icon.namespaceURI, 'path');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.append(path);
+      const hint = document.createElement('span');
+      hint.className = 'play-hint';
+      hint.setAttribute('aria-hidden', 'true');
+      button.append(icon, hint);
+      return (shape, label) => {
+        path.setAttribute('d', shape);
+        hint.textContent = label;
+      };
+    }
     const music = control('Hall music', 'hall-music');
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const notes = document.createElementNS(icon.namespaceURI, 'path');
-    icon.setAttribute('viewBox', '0 0 24 24');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.append(notes);
-    music.append(icon);
+    const setMusicIcon = addIcon(music);
     const previous = control('Previous hall', 'hall-prev');
     const next = control('Next hall', 'hall-next');
     const announcement = document.createElement('span');
     announcement.className = 'hall-reader';
     announcement.setAttribute('role', 'status');
-    controls.append(announcement);
+    const tour = picker.closest('.room-tour');
+    tour.querySelector('.room-copy h2').after(music);
+    controls.append(previous, next, announcement);
     picker.prepend(controls);
 
-    function showPieces(show) {
-      picker.classList.toggle('show-pieces', show);
-      preview.setAttribute('aria-expanded', String(show));
-      preview.textContent = show ? 'Back' : 'View bingo set';
-      preview.setAttribute('aria-label', show ? 'Back to hall' : preview.textContent);
-    }
-    showPieces(false);
     const selectedHall = () => halls.find(hall => hall.open) || halls[0];
+
     function updateMusicButton() {
       music.setAttribute('aria-pressed', String(Boolean(currentTrack)));
-      music.title = currentTrack ? 'Mute hall music' : 'Play hall music';
-      notes.setAttribute('d', 'M9 18V5l11-2v12M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0' +
-        (currentTrack ? '' : 'M3 3l18 18'));
+      const label = currentTrack ? 'Mute hall music' : 'Play hall music';
+      setMusicIcon('M9 18V5l11-2v12M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0' +
+        (currentTrack ? '' : 'M3 3l18 18'), label);
     }
-    function setMusic(track) {
-      if (track === currentTrack) return;
-      currentTrack?.pause();
-      currentTrack = track;
-      updateMusicButton();
-      if (!track) return;
+    // Keep the selected room and playback position while the tour is offscreen.
+    let hallVolume = 1;
+    const gains = new Map();
+    function playTrack(track) {
+      if (!hallVolume || document.hidden) return;
+      const context = window.playSiteSound?.unlock?.();
+      if (context && !gains.has(track)) {
+        const gain = context.createGain();
+        context.createMediaElementSource(track).connect(gain).connect(context.destination);
+        gains.set(track, gain.gain);
+      }
+      if (gains.has(track)) gains.get(track).value = hallVolume;
+      else track.volume = hallVolume;
       // A quick switch can interrupt the previous room before playback starts.
       track.play().catch(error => {
         if (error.name === 'AbortError' || currentTrack !== track) return;
@@ -628,13 +734,34 @@
         announcement.textContent = 'Hall music is unavailable right now.';
       });
     }
+    function setMusic(track) {
+      if (track === currentTrack) return;
+      currentTrack?.pause();
+      currentTrack = track;
+      updateMusicButton();
+      if (track) playTrack(track);
+    }
     updateMusicButton();
     music.addEventListener('click', () => {
       setMusic(currentTrack ? null : tracks.get(selectedHall().dataset.hall));
     });
 
+    // Change only the art. The called numbers, stamps and replay state stay intact.
+    const sample = guide.querySelector('.game-sample');
+    function applyBingoSet(hall) {
+      const frame = sample?.querySelector('.card-frame');
+      const { cardSrc, ballSrc } = hall.dataset;
+      if (!frame || !cardSrc || !ballSrc) return;
+      sample.dataset.set = hall.dataset.hall;
+      frame.alt = hall.querySelector('.hall-caption b').textContent + ' bingo card';
+      frame.src = cardSrc;
+      for (const image of sample.querySelectorAll('.call img')) image.src = ballSrc;
+    }
+    applyBingoSet(selectedHall());
+
     function select(hall) {
       for (const item of halls) item.open = item === hall;
+      applyBingoSet(hall);
       if (currentTrack) setMusic(tracks.get(hall.dataset.hall));
       announcement.textContent = hall.querySelector('.hall-caption b').textContent;
       window.playSiteSound?.('hall-select');
@@ -653,11 +780,7 @@
     }
     previous.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
-    preview.addEventListener('click', () => showPieces(!picker.classList.contains('show-pieces')));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && visible && picker.classList.contains('show-pieces')) showPieces(false);
-    });
-    picker.addEventListener('keydown', event => {
+    tour.addEventListener('keydown', event => {
       if (!['ArrowRight', 'ArrowLeft'].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       const selected = step(event.key === 'ArrowRight' ? 1 : -1);
@@ -667,7 +790,7 @@
     // Leave vertical scrolling and pinch zoom to the browser.
     let swipe;
     picker.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0 || !event.target.closest('.hall-view')) return;
+      if (!event.isPrimary || event.button !== 0 || event.target.closest('button') || !event.target.closest('.hall-view')) return;
       swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
       picker.setPointerCapture(event.pointerId);
     });
@@ -682,12 +805,14 @@
       if (event.pointerId !== swipe?.id) return;
       swipe = null;
     });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (!visible) setMusic(null);
-      }).observe(picker.querySelector('.hall-controls'));
-    }
+    window.playSiteSound?.followMusic(tour, level => {
+      hallVolume = level;
+      if (!currentTrack) return;
+      if (!level) currentTrack.pause();
+      else if (currentTrack.paused) playTrack(currentTrack);
+      else if (gains.has(currentTrack)) gains.get(currentTrack).value = level;
+      else currentTrack.volume = level;
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) setMusic(null);
     });

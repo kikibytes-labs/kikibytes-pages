@@ -43,16 +43,17 @@
     <meta name="msapplication-TileImage" content="/assets/icons/cat-head-favicon-192.png">
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/encode-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/projects/lucky-hall-bingo/about.css?v=63" as="style">
-    <link rel="preload" href="/projects/lucky-hall-bingo/project.css?v=2" as="style">
+    <link rel="preload" href="/projects/lucky-hall-bingo/about.css?v=92" as="style">
+    <link rel="preload" href="/projects/lucky-hall-bingo/project.css?v=6" as="style">
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/components.css?v=30">
-    <link rel="stylesheet" href="/styles/pages.css?v=48">
-    <script src="/scripts/sounds.js?v=7" defer></script>
-    <script src="/scripts/site.js?v=32" defer></script>
-    <script src="/scripts/hall-play.js?v=rainbow24" defer></script>
-    <script src="/scripts/collectibles.js?v=rainbow18" defer></script>
+    <link rel="stylesheet" href="/styles/pages.css?v=135">
+    <script src="/scripts/sounds.js?v=17" defer></script>
+    <script src="/scripts/site.js?v=47" defer></script>
+    <script src="/scripts/hall-play.js?v=rainbow37" defer></script>
+    <script src="/scripts/collectibles.js?v=rainbow23" defer></script>
+    <script src="/scripts/clues.js?v=8" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="lhb-page" id="top">
@@ -85,8 +86,8 @@
     <main id="main-content">
       <div class="game-site">
         <template shadowrootmode="open">
-          <link rel="stylesheet" href="/projects/lucky-hall-bingo/about.css?v=63">
-          <link rel="stylesheet" href="/projects/lucky-hall-bingo/project.css?v=2">
+          <link rel="stylesheet" href="/projects/lucky-hall-bingo/about.css?v=92">
+          <link rel="stylesheet" href="/projects/lucky-hall-bingo/project.css?v=6">
           <div class="about-page">
             <div class="game-content hall-guide">
               <section class="welcome" aria-labelledby="page-title">
@@ -103,12 +104,12 @@
                     <h1 id="page-title" aria-label="Lucky Hall Bingo">Lucky Hall
                       <span class="title-balls" aria-hidden="true"><b>B</b><b>i</b><b>n</b><b>g</b><b>o</b></span>
                     </h1>
-                    <p>Settle into a cozy hall, line up a few lucky charms and listen for that last number.</p>
+                    <p>Discover magical halls, collect charming companions and feel the thrill of every call.</p>
                     <div class="play-links">
-                      <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
                       <a class="android-play" href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
                         <img src="/assets/projects/lucky-hall/google-play-badge.webp" width="498" height="176" alt="Get it on Google Play">
                       </a>
+                      <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
                     </div>
                     <small>Free on web and Android · iOS coming soon</small>
                   </div>
@@ -124,103 +125,85 @@
                   <div class="hall-view default-hall" aria-hidden="true">
                     <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
                     <div class="hall-caption">
-                      <b>Classic Lucky Hall</b>
+                      <div class="hall-name"><b>Classic Lucky Hall</b></div>
                       <p>The Bingo Hall that started it all! The luck of the Irish runs through every game here.</p>
                     </div>
                   </div>
-                  <details name="hall" data-hall="classic-lucky-hall" open="">
+                  <details name="hall" data-hall="classic-lucky-hall"
+                      data-card-src="/assets/projects/lucky-hall/classic-card.webp" data-ball-src="/assets/projects/lucky-hall/classic-hall-ball.webp" open="">
                     <summary aria-label="Preview Classic Lucky Hall">
                       <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
                       <img src="/assets/projects/lucky-hall/classic-hall.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/classic-card.webp" width="450" height="563" loading="lazy" alt="">
-                        <span class="classic-hall-ball"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
                       <div class="hall-caption">
-                        <b>Classic Lucky Hall</b>
+                        <div class="hall-name"><b>Classic Lucky Hall</b></div>
                         <p>The Bingo Hall that started it all! The luck of the Irish runs through every game here.</p>
                       </div>
                     </div>
                   </details>
-                  <details name="hall" data-hall="circus-carnival">
+                  <details name="hall" data-hall="circus-carnival"
+                      data-card-src="/assets/projects/lucky-hall/circus-carnival-card.webp" data-ball-src="/assets/projects/lucky-hall/circus-carnival-ball.webp">
                     <summary aria-label="Preview Circus Carnival">
                       <img src="/assets/projects/lucky-hall/circus-carnival.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
                       <img src="/assets/projects/lucky-hall/circus-carnival.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/circus-carnival-card.webp" width="450" height="567" loading="lazy" alt="">
-                        <span class="circus-carnival-ball"><img src="/assets/projects/lucky-hall/circus-carnival-ball.webp" width="438" height="455" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
                       <div class="hall-caption">
-                        <b>Circus Carnival</b>
+                        <div class="hall-name"><b>Circus Carnival</b></div>
                         <p>Step right up! A dazzling big top of bright lights, sweet treats, and nonstop fun.</p>
                       </div>
                     </div>
                   </details>
-                  <details name="hall" data-hall="pirate-ship">
+                  <details name="hall" data-hall="pirate-ship"
+                      data-card-src="/assets/projects/lucky-hall/pirate-ship-card.webp" data-ball-src="/assets/projects/lucky-hall/pirate-ship-ball.webp">
                     <summary aria-label="Preview Pirate Ship">
                       <img src="/assets/projects/lucky-hall/pirate-ship.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
                       <img src="/assets/projects/lucky-hall/pirate-ship.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/pirate-ship-card.webp" width="450" height="565" loading="lazy" alt="">
-                        <span class="pirate-ship-ball"><img src="/assets/projects/lucky-hall/pirate-ship-ball.webp" width="175" height="187" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
                       <div class="hall-caption">
-                        <b>Pirate Ship</b>
+                        <div class="hall-name"><b>Pirate Ship</b></div>
                         <p>Salt spray and creaking timbers set the scene for a high-seas treasure hunt.</p>
                       </div>
                     </div>
                   </details>
-                  <details name="hall" data-hall="icy-tundra">
+                  <details name="hall" data-hall="icy-tundra"
+                      data-card-src="/assets/projects/lucky-hall/icy-tundra-card.webp" data-ball-src="/assets/projects/lucky-hall/icy-tundra-ball.webp">
                     <summary aria-label="Preview Icy Tundra">
                       <img src="/assets/projects/lucky-hall/icy-tundra.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
                       <img src="/assets/projects/lucky-hall/icy-tundra.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/icy-tundra-card.webp" width="450" height="555" loading="lazy" alt="">
-                        <span class="icy-tundra-ball"><img src="/assets/projects/lucky-hall/icy-tundra-ball.webp" width="175" height="178" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
                       <div class="hall-caption">
-                        <b>Icy Tundra</b>
+                        <div class="hall-name"><b>Icy Tundra</b></div>
                         <p>Daub your card from a cozy igloo as the northern lights shimmer over the frozen tundra.</p>
                       </div>
                     </div>
                   </details>
-                  <details name="hall" data-hall="retro-vegas">
+                  <details name="hall" data-hall="retro-vegas"
+                      data-card-src="/assets/projects/lucky-hall/retro-vegas-card.webp" data-ball-src="/assets/projects/lucky-hall/retro-vegas-ball.webp">
                     <summary aria-label="Preview Retro Vegas">
                       <img src="/assets/projects/lucky-hall/retro-vegas.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
                       <img src="/assets/projects/lucky-hall/retro-vegas.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/retro-vegas-card.webp" width="450" height="569" loading="lazy" alt="">
-                        <span class="retro-vegas-ball"><img src="/assets/projects/lucky-hall/retro-vegas-ball.webp" width="175" height="180" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
                       <div class="hall-caption">
-                        <b>Retro Vegas</b>
+                        <div class="hall-name"><b>Retro Vegas</b></div>
                         <p>Vintage neon and lucky felt tables where the odds feel a little more in your favor.</p>
                       </div>
                     </div>
                   </details>
-                  <details name="hall" data-hall="celestial-angelic">
-                    <summary aria-label="Preview Celestial Angelic">
-                      <img src="/assets/projects/lucky-hall/celestial-angelic.webp" width="720" height="405" alt="" loading="lazy">
+                  <details name="hall" data-hall="royal-riches"
+                      data-card-src="/assets/projects/lucky-hall/royal-riches-card.webp" data-ball-src="/assets/projects/lucky-hall/royal-riches-ball.webp">
+                    <summary aria-label="Preview Royal Riches">
+                      <img src="/assets/projects/lucky-hall/royal-riches.webp" width="720" height="405" alt="" loading="lazy">
                     </summary>
                     <div class="hall-view">
-                      <img src="/assets/projects/lucky-hall/celestial-angelic.webp" width="720" height="405" alt="" loading="lazy">
-                      <div class="hall-pieces" aria-hidden="true">
-                        <img src="/assets/projects/lucky-hall/celestial-angelic-card.webp" width="450" height="573" loading="lazy" alt="">
-                        <span class="celestial-angelic-ball"><img src="/assets/projects/lucky-hall/celestial-angelic-ball.webp" width="438" height="492" loading="lazy" alt=""><b><small>B</small>7</b></span>
-                      </div>
+                      <img src="/assets/projects/lucky-hall/royal-riches.webp" width="720" height="405" alt="" loading="lazy">
                       <div class="hall-caption">
-                        <b>Celestial Angelic</b>
-                        <p>A divine heavenly sanctuary of golden halos, soft clouds, and blessings from above.</p>
+                        <div class="hall-name"><b>Royal Riches</b></div>
+                        <p>The fanciest of halls trimmed in gold, where only the most regal players take a seat.</p>
                       </div>
                     </div>
                   </details>
@@ -233,9 +216,9 @@
                     <h2 id="card-title">Three calls to <span>bingo!</span></h2>
                     <p>Pick a dauber and stamp each number as it rolls in. Three calls complete the top row.</p>
                     <div class="calls">
-                      <span class="call"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" alt="" loading="lazy"><b><small>B</small>7</b></span>
-                      <span class="call"><img src="/assets/projects/lucky-hall/circus-carnival-ball.webp" width="438" height="455" alt="" loading="lazy"><b><small>N</small>42</b></span>
-                      <span class="call"><img src="/assets/projects/lucky-hall/celestial-angelic-ball.webp" width="438" height="492" alt="" loading="lazy"><b><small>O</small>68</b></span>
+                      <span class="call-slot"><span class="call"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" alt="" loading="lazy"><b><small>B</small>7</b></span></span>
+                      <span class="call-slot"><span class="call"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" alt="" loading="lazy"><b><small>N</small>42</b></span></span>
+                      <span class="call-slot"><span class="call"><img src="/assets/projects/lucky-hall/classic-hall-ball.webp" width="438" height="452" alt="" loading="lazy"><b><small>O</small>68</b></span></span>
                     </div>
                     <div class="dauber-rack">
                       <details name="dauber" class="pink">
@@ -259,7 +242,7 @@
                     </div>
                   </div>
                   <div class="bingo-table">
-                    <img class="classic-frame" src="/assets/projects/lucky-hall/classic-card.webp" width="450" height="563" loading="lazy" alt="Classic Lucky Hall bingo card">
+                    <img class="card-frame" src="/assets/projects/lucky-hall/classic-card.webp" width="450" height="563" loading="lazy" alt="Classic Lucky Hall bingo card">
                     <div class="sample-card">
                       <details><summary aria-label="Mark B 7">7</summary><span>B 7 marked</span></details>
                       <i class="marked">24</i>
@@ -304,7 +287,7 @@
                       <img src="/assets/projects/lucky-hall/ladybug.webp" width="312" height="350" loading="lazy" alt="">
                     </div>
                     <h3>Lucky charms</h3>
-                    <p>Each charm gets a new glow and animation as it levels up with Lucky Dust.</p>
+                    <p>Equip a charm to earn extra coins with every bingo. Level it up with Lucky Dust for a bigger coin bonus, a new glow and a new animation.</p>
                   </article>
                   <article>
                     <div class="collection tickets" aria-hidden="true">
@@ -313,7 +296,7 @@
                       <img src="/assets/projects/lucky-hall/ticket-closed.webp" width="271" height="520" loading="lazy" alt="">
                     </div>
                     <h3>Pull tabs</h3>
-                    <p>Peel back a tab mid-game or save a few for a surprise between rounds.</p>
+                    <p>Peel back a tab mid-game or save a few for a surprise between rounds. Match 3 symbols in a line for an instant win or 4 for the jackpot!</p>
                   </article>
                 </div>
               </section>
@@ -335,16 +318,6 @@
                     <summary>Where can I play?</summary>
                     <ul class="platforms">
                       <li>
-                        <a href="https://luckyhallbingo.com/" rel="noreferrer">
-                          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#82e0cd" stroke-width="2" aria-hidden="true">
-                            <circle cx="16" cy="16" r="13"></circle>
-                            <ellipse cx="16" cy="16" rx="6" ry="13"></ellipse>
-                            <path d="M4 11h24M4 21h24"></path>
-                          </svg>
-                          <span><b>Web</b> Play in your browser</span>
-                        </a>
-                      </li>
-                      <li>
                         <a href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
                           <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
                             <path fill="#46bcff" d="M5 2.6Q4 3 4 5v22q0 1.8 1 2.4L19 16Z"></path>
@@ -353,6 +326,16 @@
                             <path fill="#ffca43" d="M18 15.9l5-4.4 5.3 3q2.3 1.5 0 3L23 20.6Z"></path>
                           </svg>
                           <span><b>Google Play</b> Download for Android</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a href="https://luckyhallbingo.com/" rel="noreferrer">
+                          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#82e0cd" stroke-width="2" aria-hidden="true">
+                            <circle cx="16" cy="16" r="13"></circle>
+                            <ellipse cx="16" cy="16" rx="6" ry="13"></ellipse>
+                            <path d="M4 11h24M4 21h24"></path>
+                          </svg>
+                          <span><b>Web</b> Play in your browser</span>
                         </a>
                       </li>
                       <li>
@@ -441,10 +424,10 @@
                   <h2 id="ready-title">Ready to <span>play?</span></h2>
                   <p>Grab a seat in the hall. It's free to start.</p>
                   <div class="play-links">
-                    <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
                     <a class="android-play" href="https://play.google.com/store/apps/details?id=com.luckyhallbingo.lucky_hall_bingo&amp;hl=en_US" rel="noreferrer">
                       <img src="/assets/projects/lucky-hall/google-play-badge.webp" width="498" height="176" alt="Get it on Google Play" loading="lazy">
                     </a>
+                    <a class="web-play" href="https://luckyhallbingo.com/" rel="noreferrer">Play on web <span aria-hidden="true">→</span></a>
                   </div>
                   <div class="game-links">
                     <a href="https://luckyhallbingo.com/support/" rel="noreferrer">Support</a>
@@ -515,6 +498,8 @@
       </div>
     </footer>
     <audio data-effect="cage" src="/assets/projects/lucky-hall/sounds/cage.mp3" preload="none"></audio>
+    <audio data-effect="dust-twinkle" src="/assets/projects/lucky-hall/sounds/dust-twinkle.mp3?v=8" preload="none"></audio>
+    <audio data-effect="ticket-lift" src="/assets/projects/lucky-hall/sounds/ticket-lift.mp3" preload="none"></audio>
     <audio data-effect="rainbow" src="/assets/projects/lucky-hall/sounds/whoosh.mp3" preload="none"></audio>
     <audio data-effect="hall-select" src="/assets/projects/lucky-hall/sounds/hall-tick.mp3" preload="none"></audio>
     <audio data-hall-music="classic-lucky-hall" src="/assets/projects/lucky-hall/sounds/classic-lucky-hall.mp3" preload="none" loop></audio>
@@ -522,10 +507,12 @@
     <audio data-hall-music="pirate-ship" src="/assets/projects/lucky-hall/sounds/pirate-ship.mp3" preload="none" loop></audio>
     <audio data-hall-music="icy-tundra" src="/assets/projects/lucky-hall/sounds/icy-tundra.mp3" preload="none" loop></audio>
     <audio data-hall-music="retro-vegas" src="/assets/projects/lucky-hall/sounds/retro-vegas.mp3" preload="none" loop></audio>
-    <audio data-hall-music="celestial-angelic" src="/assets/projects/lucky-hall/sounds/celestial-angelic.mp3" preload="none" loop></audio>
+    <audio data-hall-music="royal-riches" src="/assets/projects/lucky-hall/sounds/royal-riches.mp3" preload="none" loop></audio>
     <audio data-effect="ball" src="/assets/projects/lucky-hall/sounds/bingo-ball.mp3?v=2" preload="none"></audio>
     <audio data-effect="stamp" src="/assets/projects/lucky-hall/sounds/stamp.mp3?v=3" preload="none"></audio>
+    <audio data-effect="dauber-swap" src="/assets/projects/lucky-hall/sounds/hall-tick.mp3" preload="none"></audio>
     <audio data-effect="win" src="/assets/projects/lucky-hall/sounds/win.mp3" preload="none"></audio>
+    <audio data-effect="ticket-match" src="/assets/projects/lucky-hall/sounds/ticket-match.mp3" preload="none"></audio>
     <audio data-effect="jackpot" src="/assets/projects/lucky-hall/sounds/jackpot.mp3" preload="none"></audio>
     <audio data-effect="level-up" src="/assets/projects/lucky-hall/sounds/level-up.mp3" preload="none"></audio>
     <audio data-effect="mastery" src="/assets/projects/lucky-hall/sounds/mastery.mp3" preload="none"></audio>

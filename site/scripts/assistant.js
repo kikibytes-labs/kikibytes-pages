@@ -13,8 +13,8 @@
   if (!ctx) return;
 
   const colors = {
-    y: '#ffd366', b: '#4baeff', w: '#fff7d7', p: '#ff87a1',
-    c: '#69fff3', v: '#b4a2ff', r: '#ff4165'
+    g: '#62ffaa', e: '#1cc281', l: '#c6ff61', o: '#ff933e', y: '#ffd366', b: '#4baeff',
+    w: '#fff7d7', p: '#ff87a1', c: '#69fff3', v: '#b4a2ff', r: '#ff4165'
   };
   const eyes = {
     love: [' pp  pp ', 'pwwppppp', 'pwpprrrp', 'prrrrrrp', ' rrrrrr ', '  rrrr  ', '   rr   '],
@@ -25,16 +25,6 @@
     shades: ['ccccccccccc', 'cb  ww  w c', 'cb ww  w  c', 'cbww  w   c', ' b   w   b ', '  bbbbbbb  ']
   };
   const bashfulEye = ['  cccc  ', ' cwwccc ', 'cwwwwccc', 'ccwwcccc', 'cccccccc', 'ccccccwc', ' bccwwb ', '  bbbb  '];
-  const roundEye = [
-    '   ccc   ',
-    ' ccwwwcc ',
-    ' cwwww c ',
-    'cc ww  cc',
-    'cc    wcc',
-    ' b    wb ',
-    ' bbcccbb ',
-    '   bbb   '
-  ];
   const lens = ['  ccccc  ', ' cc   cc ', 'cw      c', 'c       c', 'c       c', 'b       b', ' bb   bb ', '  bbbbb  '];
   function sprite(target, rows, x, y, scale = 1) {
     rows.forEach((row, dy) => {
@@ -66,46 +56,51 @@
   actions.prepend(next);
 
   const welcome = 'A face full of pixels and a handful of lab secrets. Tap the screen for a clue.';
-  const secrets = [
-    ['goggles', 'Tap the flask on About to start a reaction. Keep tapping to keep the burner hot.', 'Try the flask', '/about/'],
-    ['surprised', 'Tap the brass tube in the mailroom. Watch out for flying letters!', 'Find the tube', '/contact/'],
-    ['love', 'The heart shuffles through 14 colors. Press the red button to find the rainbow.', 'Find the heart', '#top'],
-    ['wink', 'The robot on Projects can wink. Tap the glowing earpiece twice!', 'Go to Projects', '/projects/'],
-    ['bliss', 'A gentle stroke between Kiki’s ears earns a little heart. A tap works, too.', 'Pet Kiki', '#top'],
-    ['excited', 'On About, tap the blue wave on the TV under the lamp five times. A tiny tabby appears!', 'Find the tabby', '/about/'],
-    ['shock', 'Tap the coiled wire beside the little blue screen at the bottom of the page for a jolt.', 'Find the wire', '#contact-title'],
-    ['dizzy', 'Mix the colors in the glassware at the bottom of the page. Stand back for the boom!', 'Mix the colors', '#contact-title'],
-    ['nap', 'Dim the desk lamp up top. The fireflies love the dark.', 'Try the lamp', '#top'],
-    ['shades', 'A game hides inside the robot on Projects. Tap the red antenna to start, then tap the visor to jump.', 'Find the game', '/projects/'],
-    ['bashful', 'Tap the glowing envelope on Contact. Look for a little paw print in the message box.', 'Find the envelope', '/contact/'],
-    ['stars', 'Tap an empty spot on the lab wall to wake up the nearby fireflies.', 'Find the fireflies', '#top']
-  ];
   let tips = [];
   let tip = -1;
   let gaze = 0;
   let frame = 0;
 
-  function surprisedFace(blink, lift) {
-    for (const x of [17, 47]) {
-      sprite(ctx, ['  yyyy  ', 'yy    yy'], x - 4, 1 + lift);
-      if (blink) {
-        sprite(ctx, ['ccccccc'], x - 7, 15, 2);
-      } else {
-        sprite(ctx, roundEye, x - 9 + gaze, 6, 2);
-      }
-      const left = x === 17;
-      sprite(ctx, [' pp pp pp', 'pp pp pp '], left ? 10 : 45, 24);
-      const whisker = left ? ['cc    ', '  cccc'] : ['    cc', 'cccc  '];
-      sprite(ctx, [...whisker, '', ' cccc '], left ? 2 : 56, 22);
+  // Star reflections in sea-green eyes, with a clover tucked into the bezel.
+  const luckyEye = [
+    '  ggg  ',
+    ' gw  g ',
+    'gwww  g',
+    'g w   g',
+    'c    wc',
+    'cc   cc',
+    ' bcccb ',
+    '  bbb  '
+  ];
+  const clover = [
+    ' ll   ll ',
+    'lwll lwll',
+    'lggg gggl',
+    ' egg gge ',
+    '   eye   ',
+    ' ggg ggg ',
+    'gggg gggg',
+    'egge egge',
+    ' ee e ee ',
+    '    e    ',
+    '   e     '
+  ];
+
+  function luckyFace() {
+    sprite(ctx, clover, 54, 1);
+    sprite(ctx, ['  y  ', '  w  ', 'ywwwy', '  w  ', '  y  '], 3, 6);
+    for (const x of [19, 45]) {
+      sprite(ctx, luckyEye, x - 7, 4, 2);
+      sprite(ctx, ['roygbv'], x === 19 ? 9 : 43, 23, 2);
     }
-    sprite(ctx, [' ccc ', 'c   c', 'c   c', 'cpppc', ' ccc '], 27, 20, 2);
+    sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 21, 2);
   }
 
   function face() {
-    const mood = tip < 0 ? 'happy' : tips[tip][0];
+    const mood = tip < 0 ? 'happy' : tips[tip].mood;
     const blink = frame % 31 === 25;
     const lift = frame % 18 < 10 ? 0 : 1;
-    if (mood === 'surprised') return surprisedFace(blink, lift);
+    if (mood === 'lucky') return luckyFace();
     ctx.save();
     ctx.translate(0, lift);
     const eye = eyes[mood];
@@ -115,7 +110,15 @@
     }
     for (const x of [16, 48]) {
       const center = x + gaze;
-      if (eye) {
+      if (mood === 'scanner') {
+        sprite(ctx, ['ccc   ccc','c       c','   www   ','   www   ','   www   ','c       c','ccc   ccc'], x - 9, 4, 2);
+        ctx.fillStyle = colors.y;
+        ctx.fillRect(x - 10, 5 + Math.abs(6 - frame % 12) * 2, 20, 2);
+      } else if (mood === 'skyline') {
+        const sun = ['    y    ', ' y     y ', '   yoy   ', '  yoooy  ', 'y yowoy y', '  yoooy  ', '   yoy   ', ' y     y ', '    y    '];
+        const moon = ['   ccc   ', '  cw     ', ' cww   y ', ' cw   yyy', ' cww   y ', '  cww   c', '  ccwwwc ', '   cccc  '];
+        sprite(ctx, x === 16 ? sun : moon, x - 9, 3, 2);
+      } else if (eye) {
         sprite(ctx, eye, x - eye[0].length, 12 - eye.length, 2);
       } else if (mood === 'goggles') {
         sprite(ctx, lens, x - 9, 4, 2);
@@ -172,7 +175,7 @@
   let timer;
   function animate() {
     clearInterval(timer);
-    const moving = visible && !document.hidden && !reducedMotionQuery.matches;
+    const moving = tips[tip]?.mood !== 'lucky' && visible && !document.hidden && !reducedMotionQuery.matches;
     if (!moving) frame = gaze = 0;
     draw();
     if (moving) {
@@ -196,17 +199,17 @@
 
   function tapScreen() {
     window.playSiteSound?.('servo');
-    if (tip < 0) tips = shuffledRound(secrets, tips[tips.length - 1]);
+    if (tip < 0) tips = labClues.homeRound(tips.at(-1));
     tip = tip === tips.length - 1 ? -1 : tip + 1;
-    const [, message, label, url] = tips[tip] || ['happy', welcome, 'Inside the lab', '/about/'];
+    const { message, label, url } = tips[tip] || { message: welcome, label: 'Inside the lab', url: '/about/' };
     link.href = url;
     link.firstChild.textContent = label + ' ';
     line.textContent = message;
     next.textContent = tip < 0 ? 'Lab secrets' : tip === tips.length - 1 ? 'Start over' : 'Next secret';
     frame = 0;
-    draw();
-    if (!reducedMotionQuery.matches && display.animate) {
-      display.getAnimations().forEach(motion => motion.cancel());
+    animate();
+    display.getAnimations?.().forEach(motion => motion.cancel());
+    if (tips[tip]?.mood !== 'lucky' && !reducedMotionQuery.matches && display.animate) {
       display.animate([
         { transform: 'scaleY(.52)', opacity: .55 },
         { transform: 'scaleY(1.04)', opacity: 1 },
@@ -283,6 +286,7 @@ if (face && Element.prototype.animate) {
       nextPurr = now + 1300;
     }
     clearTimeout(reset);
+    labClues.found('pet');
     face.classList.add('happy');
     pet.classList.add('is-playing');
     blink(1);

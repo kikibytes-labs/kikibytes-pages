@@ -78,7 +78,6 @@ p:last-child { margin-bottom: 0; }
 .section:first-child { padding-top: calc(var(--section-space) * 1.4); }
 .section:last-child { padding-bottom: calc(var(--section-space) * 1.6); }
 
-.lead { font-size: clamp(1.06rem, 1.6vw, 1.25rem); margin-block: 1.35rem 1.8rem; }
 .eyebrow {
   color: var(--color-accent);
   font-size: .82rem;

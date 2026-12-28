@@ -451,10 +451,13 @@ test('Lucky Hall keeps the game page and its styles within the shared navigation
   }
   assert.match(main, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.luckyhallbingo\.lucky_hall_bingo/);
   assert.equal(main.match(/<details name="hall"/g)?.length, 6);
-  assert.equal(main.match(/class="hall-pieces"/g)?.length, 6);
+  assert.equal(main.match(/data-card-src="/g)?.length, 6);
+  assert.equal(main.match(/data-ball-src="/g)?.length, 6);
+  assert.equal(main.match(/class="call-slot"/g)?.length, 3);
   const halls = [...main.matchAll(/data-hall="([^"]+)"/g)].map(match => match[1]);
   const music = [...html.matchAll(/<audio data-hall-music="([^"]+)" src="[^"]+" preload="none" loop>/g)];
   assert.equal(new Set(halls).size, 6);
+  assert.ok(halls.includes('royal-riches'));
   assert.deepEqual(music.map(match => match[1]).sort(), halls.sort());
   assert.equal(main.match(/<details name="dauber"/g)?.length, 3);
   for (const name of ['sample-card', 'collection charms', 'collection tickets', 'bingo-cage', 'lucky-seven', 'lucky-bottle']) {
@@ -493,7 +496,7 @@ test('Lucky Hall uses a fixed upstream and returns local content when unavailabl
 test('the interactive fallback stays styled while the older game page is live', async (t) => {
   const request = new Request('https://www.kikibytes.com/projects/lucky-hall-bingo/about.css');
   const env = { ASSETS: { fetch: async () => new Response('local styles') } };
-  t.mock.method(globalThis, 'fetch', async () => new Response('.hall-guide .lucky-dauber { left: 92.2%; }', {
+  t.mock.method(globalThis, 'fetch', async () => new Response('.hall-guide .window-sky, .hall-actions svg, .celestial-angelic-ball { position: absolute; }', {
     headers: { 'Content-Type': 'text/css' },
   }));
   t.mock.method(console, 'warn', () => {});
@@ -505,7 +508,7 @@ test('live game styles stay isolated and keep the studio security headers', asyn
   const headers = { 'Content-Type': 'text/css', 'Content-Security-Policy': "default-src 'self'" };
   const env = { ASSETS: { fetch: async () => new Response('fallback', { headers }) } };
   t.mock.method(globalThis, 'fetch', async url => new Response(url.endsWith('about.css')
-    ? '.hall-guide .window-sky, .hall-music { position: absolute; } main { color: green; }' : ':root { --ink: green; } body { margin: 0; }', { headers }));
+    ? '.hall-guide .window-sky, .hall-name b, .card-frame, .call-slot { position: absolute; } main { color: green; }' : ':root { --ink: green; } body { margin: 0; }', { headers }));
   const response = await worker.fetch(request, env);
   assert.equal(response.headers.get('Content-Security-Policy'), headers['Content-Security-Policy']);
   const css = await response.text();

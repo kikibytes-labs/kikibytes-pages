@@ -129,7 +129,7 @@ function illustrationTarget(scene, className, label) {
 
   if (className === 'zap') introduce(button, 3500);
   else if (className === 'tune') introduce(button, 4400);
-  else if (!['lamp', 'mail-tube', 'robot-ear', 'pet'].includes(className)) introduce(button);
+  else if (!['lamp', 'mail-tube', 'robot-ear', 'pet', 'trail-target', 'scan-target', 'wake-flies'].includes(className)) introduce(button);
   return button;
 }
 
@@ -159,6 +159,15 @@ function addIllustrationButton(scene, className, label, play) {
 
 const studioHero = document.querySelector('.lab-scene');
 if (studioHero && Element.prototype.animate) {
+  // Reuse the painting under the moving parts so the unlit bulb keeps
+  // its glass and shade detail, even at the smallest mobile crop.
+  const painting = studioHero.querySelector('.studio-scene');
+  if (painting) {
+    const unlit = painting.cloneNode();
+    unlit.className = 'unlit-lamp';
+    unlit.alt = '';
+    painting.after(unlit);
+  }
   const lamp = addIllustrationButton(studioHero, 'lamp', 'Lights out', (button) => {
     const night = studioHero.classList.toggle('night');
     button.setAttribute('aria-pressed', String(!night));
@@ -374,21 +383,48 @@ if (studioHero && Element.prototype.animate) {
 
   const visor = studioHero.querySelector('.robot-display');
   if (visor) {
-    const faces = ['love', 'wink', 'signal', ''];
-    const messages = ['Heart eyes!', 'Wink!', 'Beep boop!', 'Hello!'];
+    const faces = ['bashful', 'signal', 'glitch', ''];
+    const messages = ['Caught me!', 'Music on!', 'Scan time!', 'Hello!'];
+    const surprises = {
+      glitch: { sound: 'signal', description: 'Tap the hamster’s scanner to X-ray Kiki.' },
+      bashful: { sound: 'xray-scan', description: 'An X-ray reveals a hamster powering the robot.' },
+    };
     let face = 0;
-    addIllustrationButton(studioHero, 'robot-ear', 'Change expression', (button) => {
+    let hatchTimer;
+    const earpiece = addIllustrationButton(studioHero, 'robot-ear', 'Change expression', changeFace);
+    studioHero.addEventListener('prepare-scanner', () => {
+      if (studioHero.dataset.face === 'arcade') return;
+      face = faces.indexOf('glitch');
+      changeFace(earpiece);
+    });
+    function changeFace(button) {
+      if (button.classList.contains('guided')) face = faces.indexOf('bashful');
       window.playSiteSound?.('servo');
+      studioHero.classList.toggle('powering-down', faces[face] === 'signal' && !reducedMotionQuery.matches);
+      studioHero.classList.toggle('tuning-in', faces[face] === 'signal');
       if (faces[face]) studioHero.dataset.face = faces[face];
       else delete studioHero.dataset.face;
       const message = messages[face];
-      button.setAttribute('aria-label', message + ' Tap the earpiece again');
+      const surprise = surprises[faces[face]];
+      window.playSiteSound?.stop('robot-effect');
+      clearTimeout(hatchTimer);
+      if (surprise) window.playSiteSound?.(surprise.sound, 1, .18, 'robot-effect');
+      if (faces[face] === 'glitch') {
+        const openHatch = () => {
+          if (studioHero.dataset.face !== 'glitch') return;
+          studioHero.dataset.face = 'scanner';
+          window.playSiteSound?.('hamster-hatch', 1, 0, 'robot-effect');
+        };
+        if (reducedMotionQuery.matches) openHatch();
+        else hatchTimer = setTimeout(openHatch, 960);
+      }
+      button.setAttribute('aria-label', (surprise?.description || message) + ' Tap the earpiece again');
       face = (face + 1) % faces.length;
-      if (!reducedMotionQuery.matches && studioHero.dataset.face) {
+      if (!reducedMotionQuery.matches && studioHero.dataset.face && studioHero.dataset.face !== 'signal') {
         visor.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140 });
       }
       return message;
-    });
+    }
   }
 }
 
@@ -408,7 +444,7 @@ function oscilloscope(parent) {
   scope.append(strip);
   parent.append(scope);
   const sweep = strip.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-128px)' }], {
-    duration: 3700, iterations: Infinity
+    duration: parent.closest('.error-page') ? 2400 : 3700, iterations: Infinity
   });
 
   if (parent.matches('.about-page .lab-scene')) {
@@ -428,8 +464,9 @@ function oscilloscope(parent) {
       window.playSiteSound?.('signal', [1, 1.12, .9, 1.2, .82, 1.32][index]);
       const [name, color, path] = signals[index];
       trace.setAttribute('d', 'M0 50' + path.repeat(2));
-      trace.setAttribute('color', color);
+      scope.setAttribute('color', color);
       button.setAttribute('aria-label', 'Change the signal. Now showing ' + name);
+      button.classList.toggle('tabby-signal', index === signals.length - 1);
       if (!reducedMotionQuery.matches) {
         sweep.currentTime = 0;
         pulse?.cancel();
@@ -509,7 +546,7 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
   });
   const ambient = flies.map(({ flight }) => flight);
   const lab = scene.querySelector('.lab-scene');
-  if (lab && scene.closest('.about-page, .home-page')) ambient.push(oscilloscope(lab));
+  if (lab && scene.closest('.about-page, .home-page, .error-page')) ambient.push(oscilloscope(lab));
   if (lab && scene.closest('.home-page')) {
     ambient.push(...liquidBubbles(lab, '0 0 1610 977', [
       [1542, 176, 145, 25, 11, 8, 7, '#ffb127'],
@@ -559,7 +596,7 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
     }
   }
   scene.addEventListener('click',event=>{
-    if (event.target.closest('.lamp')) {
+    if (event.target.closest('.lamp, .wake-flies')) {
       const bounds = scene.getBoundingClientRect();
       wake(bounds.left + bounds.width / 2);
     } else if (!event.target.closest('button, a, form, input, textarea, label')) {

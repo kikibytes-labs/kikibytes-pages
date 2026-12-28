@@ -1,12 +1,264 @@
-// Kiki’s Lab Dash lives inside the Projects robot's visor.
+// The earpiece and Lab Dash both change the face on the Projects robot.
 (() => {
   const stage = document.querySelector('.robot-stage');
   if (!stage) return;
   const scene = stage.querySelector('.lab-scene');
+  const signal = document.getElementById('robot-signal');
+  const radio = document.getElementById('robot-static');
+  function channel(context, media, level = 0, output = context.destination) {
+    const gain = context.createGain();
+    gain.gain.value = level;
+    context.createMediaElementSource(media).connect(gain).connect(output);
+    return gain;
+  }
+
+  if (signal && radio) {
+    const volume = .18;
+    const staticVolume = .52;
+    const fadeIn = .58;
+    let tuned = false;
+    let context, song, noise, output;
+    let visibility = 1, mediaSong = 0, mediaNoise = 0;
+    let transition = 0;
+    let stopSong, stopNoise;
+
+    function showMusicFace() {
+      scene.classList.remove('tuning-in');
+    }
+
+    function cancelMix() {
+      transition++;
+      clearTimeout(stopSong);
+      clearTimeout(stopNoise);
+      if (!context) return;
+      for (const gain of [song, noise]) {
+        const level = gain.value;
+        gain.cancelScheduledValues(context.currentTime);
+        gain.setValueAtTime(level, context.currentTime);
+      }
+    }
+
+    function silence() {
+      cancelMix();
+      showMusicFace();
+      radio.pause();
+      signal.pause();
+      if (!tuned && signal.currentTime) signal.currentTime = 0;
+    }
+
+    function applyVolume() {
+      if (output) output.gain.value = visibility;
+      else {
+        signal.volume = visibility * mediaSong;
+        radio.volume = visibility * mediaNoise;
+      }
+    }
+
+    // Embedded browsers may only allow playback through the audio elements.
+    function tuneMedia(entering) {
+      const id = transition;
+      const from = signal.paused ? 0 : mediaSong;
+      mediaSong = from;
+      radio.currentTime = 0;
+      if (entering) {
+        mediaNoise = staticVolume;
+        applyVolume();
+        radio.play().catch(() => {});
+        signal.play().catch(() => {}).then(() => {
+          if (id === transition) showMusicFace();
+        });
+      } else {
+        radio.pause();
+      }
+      const start = performance.now();
+      function mix(now) {
+        if (id !== transition) return;
+        const elapsed = (now - start) / 1000;
+        const t = Math.min(1, Math.max(0, elapsed / (entering ? fadeIn : .16)));
+        mediaNoise = staticVolume * Math.cos(t * Math.PI / 2);
+        mediaSong = entering ? from + (volume - from) * Math.sin(t * Math.PI / 2)
+          : from * (1 - t);
+        applyVolume();
+        if (t < 1) requestAnimationFrame(mix);
+        else if (entering) radio.pause();
+        else silence();
+      }
+      requestAnimationFrame(mix);
+    }
+
+    async function tune(entering) {
+      cancelMix();
+      if (!context) {
+        context = window.playSiteSound?.unlock?.();
+        if (!context) return tuneMedia(entering);
+        // The scroll fade is independent of the static-to-song crossfade.
+        output = context.createGain();
+        output.connect(context.destination);
+        applyVolume();
+        song = channel(context, signal, 0, output).gain;
+        noise = channel(context, radio, 0, output).gain;
+      }
+
+      const id = transition;
+      const start = context.currentTime;
+      if (entering) {
+        radio.currentTime = 0;
+        noise.linearRampToValueAtTime(staticVolume, start + .035);
+        radio.play().catch(() => {});
+        await signal.play().catch(() => {});
+        if (transition !== id) return;
+        const from = song.value;
+        const at = context.currentTime;
+        showMusicFace();
+        song.setValueAtTime(from, at);
+        noise.setValueAtTime(staticVolume, at);
+        for (let i = 1; i <= 12; i++) {
+          const angle = i * Math.PI / 24;
+          const time = at + i * fadeIn / 12;
+          song.linearRampToValueAtTime(from + (volume - from) * Math.sin(angle), time);
+          noise.linearRampToValueAtTime(staticVolume * Math.cos(angle), time);
+        }
+        stopNoise = setTimeout(() => radio.pause(), fadeIn * 1000 + 40);
+      } else {
+        // The scanner supplies the static as the radio switches off.
+        radio.pause();
+        noise.setValueAtTime(0, start);
+        song.linearRampToValueAtTime(0, start + .16);
+        stopSong = setTimeout(() => {
+          signal.pause();
+          signal.currentTime = 0;
+        }, 180);
+      }
+    }
+
+    function syncSignal() {
+      if (scene.classList.contains('powering-down')) {
+        signal.preload = 'auto';
+        radio.preload = 'auto';
+        return;
+      }
+      const wasTuned = tuned;
+      tuned = scene.dataset.face === 'signal';
+      if (scene.dataset.face === 'arcade' || document.hidden || !visibility) {
+        silence();
+      } else if (wasTuned !== tuned) {
+        tune(tuned);
+      } else if (tuned && signal.paused) {
+        if (song) song.value = volume;
+        else {
+          mediaSong = volume;
+          applyVolume();
+        }
+        signal.play().catch(() => {});
+      }
+    }
+    function endFlicker(event) {
+      if (event.animationName !== 'motor-shutdown' || !event.target.matches('.motor-window')) return;
+      if (!scene.classList.contains('powering-down')) return;
+      scene.classList.remove('powering-down');
+      syncSignal();
+    }
+    scene.addEventListener('animationend', endFlicker);
+    scene.addEventListener('animationcancel', endFlicker);
+    const changes = new MutationObserver(syncSignal);
+    changes.observe(scene, { attributes: true, attributeFilter: ['data-face'] });
+    window.playSiteSound?.followMusic(stage, level => {
+      const wasVisible = visibility > 0;
+      visibility = level;
+      if (output || tuned) applyVolume();
+      if (wasVisible !== (level > 0)) syncSignal();
+    });
+    window.addEventListener('pagehide', silence);
+    window.addEventListener('pageshow', syncSignal);
+    document.addEventListener('visibilitychange', syncSignal);
+  }
+
+  // Speed up the existing stride and wheel together, keeping their positions.
+  const xray = scene.querySelector('.robot-xray');
+  let sprintFrame, sprintSpeed = 1;
+  addIllustrationButton(scene, 'hamster-boost', 'Poke the hamster', () => {
+    window.playSiteSound?.('turbo-wheel', 1 + (sprintSpeed - 1) * .06, 0, 'robot-effect');
+    if (reducedMotionQuery.matches) return 'Turbo power!';
+    cancelAnimationFrame(sprintFrame);
+    const moving = xray.getAnimations({ subtree: true })
+      .filter(animation => animation.effect.getTiming().iterations === Infinity);
+    const start = performance.now();
+    const from = sprintSpeed;
+    const peak = Math.min(4, from + 1.75);
+    function sprint(now) {
+      const t = Math.max(0, now - start);
+      const coast = Math.min(1, Math.max(0, (t - 1600) / 950));
+      const active = scene.dataset.face === 'bashful' && !reducedMotionQuery.matches && coast < 1;
+      const speed = t < 160 ? from + (peak - from) * t / 160 : 1 + (peak - 1) * (1 - coast) ** 2;
+      if (sprintSpeed !== speed || !active) {
+        sprintSpeed = active ? speed : 1;
+        for (const animation of moving) animation.updatePlaybackRate(sprintSpeed);
+      }
+      if (active) sprintFrame = requestAnimationFrame(sprint);
+    }
+    sprintFrame = requestAnimationFrame(sprint);
+    return 'Turbo power!';
+  });
+
+  // Keep the scanner and hamster within a single tap target on phones.
+  const scanner = illustrationTarget(scene, 'scan-target', 'Scan Kiki');
+  const hint = scanner.querySelector('.play-hint');
+  const film = scene.querySelector('.kiki-film');
+  const joints = scene.querySelectorAll('.mechanic-arm, .scanner-grip, .hamster-lean');
+  const beam = scene.querySelector('.scan-beam');
+  const sweep = beam.querySelector('.scan-sweep');
+  let settling = [];
+  function endScan() {
+    for (const motion of settling) motion.cancel();
+    settling = [];
+    scene.classList.remove('scan-ending');
+  }
+  function setScan(on) {
+    endScan();
+    const fading = !on && scene.classList.contains('scanning') && !reducedMotionQuery.matches && typeof beam.animate === 'function';
+    // Sample before dropping the sweep keyframes, even halfway through the first pass.
+    if (fading) {
+      const angles = Array.from(joints, joint => getComputedStyle(joint).rotate);
+      const opacity = getComputedStyle(beam).opacity;
+      const transform = getComputedStyle(sweep).transform;
+      const ease = 'cubic-bezier(.32, 0, .2, 1)';
+      joints.forEach((joint, index) => {
+        settling.push(joint.animate([{ rotate: angles[index] }, { rotate: '0deg' }],
+          { duration: 380, easing: ease }));
+      });
+      settling.push(
+        beam.animate([{ opacity }, { opacity: 0 }], { duration: 165, easing: 'ease-in' }),
+        sweep.animate([{ transform }, { transform: 'scale(.02)' }], { duration: 175, easing: ease })
+      );
+    }
+    scene.classList.toggle('scan-ending', fading);
+    scene.classList.toggle('scanning', on);
+    hint.textContent = on ? 'Switch it off' : 'Scan Kiki';
+    scanner.setAttribute('aria-label', on ? 'Three fish in Kiki’s belly. Switch off the X-ray' : 'Scan Kiki');
+  }
+  scanner.addEventListener('click', () => {
+    if (scene.dataset.face !== 'scanner') return;
+    hint.getAnimations().forEach(animation => animation.cancel());
+    const on = !scene.classList.contains('scanning');
+    window.playSiteSound?.(on ? 'xray-scan' : 'xray-off', 1, 0, 'robot-effect');
+    setScan(on);
+  });
+  film.addEventListener('animationend', event => {
+    if (event.animationName === 'motor-shutdown') endScan();
+  });
+  new MutationObserver(() => {
+    if (scene.dataset.face === 'arcade') endScan();
+    else if (scene.dataset.face !== 'scanner' && scene.classList.contains('scanning')) setScan(false);
+  }).observe(scene, { attributes: true, attributeFilter: ['data-face'] });
+  reducedMotionQuery.addEventListener('change', endScan);
+
+  // Kiki’s Lab Dash lives inside the visor.
   const arcade = scene.querySelector('.visor-arcade');
   const hop = arcade.querySelector('.hop');
   const close = arcade.querySelector('.leave-arcade');
   const status = arcade.querySelector('#hop-status');
+  const music = document.getElementById('dash-music');
+  const mute = arcade.querySelector('.dash-mute');
   const ctx = hop.querySelector('canvas').getContext('2d', { alpha: false });
   if (!ctx || !Element.prototype.animate) return;
 
@@ -15,17 +267,44 @@
   const switches = scene.querySelectorAll('.play-target');
   const ground = 107;
   const runner = 32;
-  const jumpTime = .78;
+  let jumpTime = .78;
+  const companionScore = 50;
+  const turboScore = 100;
+  const loloScore = 200, partyScore = 250;
+  const stops = [150, loloScore, partyScore, 500, 1000];
+  const milestones = [companionScore, 67, turboScore, ...stops];
+  const cruiseSpeed = 180;
+  const turboSpeed = 234;
+  // Distance covered during the one-second acceleration at 100.
+  const turboRampDistance = (cruiseSpeed + turboSpeed) / 2;
+  const followGap = 28;
+  const sixSevenDuration = .55;
   const trailColors = ['#ff5079', '#40ffc2', '#41aaff'];
+  const rainbow = ['#ff5079', '#ff9832', '#ffe46c', '#40ffc2', '#41caff', '#bd91ff'];
+  const trailLength = 28;
+  const trailPath = [];
   let phase = 'closed';
   let face;
-  let distance, jump, score, speed, hurdles;
+  let distance, jump, score, speed, hurdles, cleared, bonusTime;
+  let charge, nextBolt, sixSeven, celebrated, landingTime;
+  let hamsterStart, hamsterJump, followDelay, turboStart;
+  let rooms, lineup, deck, lastObstacle, opening, sections, moves;
+  const bestKey = 'kiki-lab-dash-best';
   let best = 0;
+  function readBest() {
+    try {
+      const saved = Number(localStorage.getItem(bestKey));
+      if (Number.isSafeInteger(saved) && saved > best) best = saved;
+    } catch { /* A blocked store leaves the best score in memory. */ }
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === bestKey) readBest();
+  });
   let frame, lastTime;
 
   // Five-bit rows keep the lettering crisp on this 240 by 132 display.
   const letters = {
-    '’': [4,4,8,0,0,0,0],
+    '’': [4,4,8,0,0,0,0], '-':[0,0,0,31,0,0,0], Z:[31,1,2,4,8,16,31],
     A: [14,17,17,31,17,17,17], B: [30,17,17,30,17,17,30], C: [15,16,16,16,16,16,15],
     D: [30,17,17,17,17,17,30], E: [31,16,16,30,16,16,31], G: [15,16,16,23,17,17,15],
     H: [17,17,17,31,17,17,17], I: [31,4,4,4,4,4,31], J: [7,2,2,2,2,18,12],
@@ -39,9 +318,14 @@
     6: [14,16,16,30,17,17,14], 7: [31,1,2,4,8,8,8], 8: [14,17,17,14,17,17,14],
     9: [14,17,17,15,1,1,14]
   };
+  let pixelScale = 1;
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x), Math.round(y), w, h);
+    if (pixelScale !== 1) {
+      // Snap enlarged rocket pixels to the visor grid.
+      const left = Math.round(x*pixelScale), top = Math.round(y*pixelScale);
+      ctx.fillRect(left, top, Math.round((x+w)*pixelScale)-left, Math.round((y+h)*pixelScale)-top);
+    } else ctx.fillRect(Math.round(x), Math.round(y), w, h);
   }
   function label(word, x, y, size, color, height = size) {
     for (const letter of word) {
@@ -61,23 +345,89 @@
     '   swccwwwwwo   ', '    wccwwww     ', '     s  o       '
   ];
   const fur = { o: '#ff9832', s: '#d55324', p: '#ffbdb4', b: '#181337', w: '#fffadb', c: '#49dffc' };
+  // Ease the view back to leave room for both trails without moving any hitboxes.
+  // Pan over during the clear stretch at 500. Make room for the monitor
+  // before she drops in behind the wheel. Keep hitboxes in course space.
+  function formation() {
+    if (!flipMode()) return 0;
+    if (reducedMotionQuery.matches || eventScore !== 500) return 1;
+    const t = Math.max(0, Math.min(1, (age() - .46) / .58));
+    return t*t*(3-2*t);
+  }
+  function turboOffset() {
+    if (score < turboScore) return 0;
+    const t = reducedMotionQuery.matches ? 1 : Math.min(1, (distance - turboStart) / 108);
+    return Math.round(18 * t * t * (3 - 2 * t) + 33 * formation());
+  }
+  // Sample by distance so the ribbons follow both jumps at any frame rate.
+  function rememberTrail(height) {
+    trailPath.push({ distance, cat: height, hamster: hamsterHeight() });
+    while (trailPath.length > 1 && trailPath[1].distance <= distance - trailLength) trailPath.shift();
+  }
+  function trailSpark(x, y, phase) {
+    const progress = phase % 1;
+    const glow = Math.sin(progress * Math.PI) ** 2;
+    x += 3 - 6 * progress;
+    ctx.globalAlpha = glow;
+    if (glow > .55) {
+      rect(x - 2, y, 5, 1, '#fff2a3');
+      rect(x, y - 3, 1, 7, '#fff2a3');
+    }
+    rect(x - 1, y - 1, 3, 3, '#fffdf2');
+  }
+  function turboTrail(x, y, runnerKey, length) {
+    const travel = distance - turboStart;
+    const width = reducedMotionQuery.matches ? length : Math.min(length, travel / 3);
+    const follower = trailPath.at(-1)?.hamster ?? 0;
+    const phase = travel / 176 + (runnerKey === 'cat' ? 0 : .25);
+    let index = trailPath.length - 1;
+    ctx.save();
+    for (let i = 0; i < width; i += 2) {
+      const at = distance - i;
+      while (index > 0 && trailPath[index].distance > at) index--;
+      const start = trailPath[index];
+      const end = trailPath[index + 1];
+      let height = end ? start[runnerKey] + (end[runnerKey] - start[runnerKey]) *
+        (at - start.distance) / (end.distance - start.distance) : start?.[runnerKey] ?? 0;
+      // Keep the end of Kiki's ribbon behind the hamster, even mid-jump.
+      if (runnerKey === 'cat') height += (follower - 2 - height) * (i / length) ** 2;
+      const top = y - height + Math.sin((travel - i) / 13) * i / 18;
+      ctx.globalAlpha = Math.min(.9, (width - i) / 12);
+      for (let band = 0; band < rainbow.length; band++) {
+        if (i + (band % 3) * 2 < width) {
+          rect(x - i - 2, top + band * 2, 2, 2, rainbow[band]);
+        }
+      }
+      if (!reducedMotionQuery.matches && width === length) {
+        if (i === 10) trailSpark(x - i, top - 2, phase);
+        if (i === length - 10) trailSpark(x - i, top + 12, phase + .5);
+      }
+    }
+    ctx.restore();
+  }
   function tabby(height) {
-    const stride = !height && Math.floor(distance / 12) % 2;
+    const stride = (!height || lift===1) && Math.floor(distance / 12) % 2;
     const baseline = ground - height;
     const top = baseline - 32 - stride;
-    if (height) {
+    if (score >= turboScore) {
+      turboTrail(runner + 10, ground - 18 - stride, 'cat', trailLength);
+    } else if (height) {
       trailColors.forEach((color, i) => {
-        const trail = 3 + i * 3;
+        const trail = (score >= companionScore ? 2 : 3) * (i + 1);
         rect(runner - 1 - trail, top + 18 + i * 4, trail, 2, color);
       });
     }
-    kitten.forEach((row, y) => {
-      for (let x = 0; x < row.length; x++) {
-        if (fur[row[x]]) rect(runner + x * 2, top + y * 2, 2, 2, fur[row[x]]);
-      }
-    });
+    if(lift > 0 && !jump) {
+      ctx.save();
+      ctx.translate(runner+16,top+16);
+      ctx.scale(1, lift > .5 ? -1 : 1);
+      ctx.translate(-runner-16,-top-16);
+    }
+    sprite(kitten, runner, top, fur);
+    if (score>=1000) crown(runner+14,top-6);
     rect(runner + (stride ? 11 : 7), baseline - 3, 6, 3, fur.w);
     rect(runner + (height || stride ? 18 : 21), baseline - 4, 6, 4, fur.w);
+    if(lift > 0 && !jump)ctx.restore();
   }
 
   const equipmentColors = {
@@ -109,13 +459,99 @@
     ' gddddddg ',
     '  bbbbbb  '
   ];
-  function sprite(rows, x, y) {
+  function sprite(rows, x, y, palette = equipmentColors) {
     rows.forEach((row, i) => {
       for (let j = 0; j < row.length; j++) {
-        const color = equipmentColors[row[j]];
+        const color = palette[row[j]];
         if (color) rect(x + j * 2, y + i * 2, 2, 2, color);
       }
     });
+  }
+
+  const hamster = [
+    '  oo    oo ',
+    ' oppo  oppo',
+    ' opoooooopo',
+    '  oooowooo ',
+    ' ooobowwobo',
+    ' ooobwwwobo',
+    ' oopwwbwwpw',
+    'wowwwwwwwww',
+    ' soowwwwww ',
+    '  sowwwww  '
+  ];
+  function hamsterHeight() {
+    if (hamsterLift) return 42 * hamsterLift;
+    return jumpHeight(hamsterJump) * (score >= loloScore ? .13 : .9);
+  }
+  function drawHamster(offset) {
+    const travel = distance - hamsterStart;
+    const cycle = travel % 1550;
+    const slip = !rocket && !flipMode() && score >= 150 && !reducedMotionQuery.matches && cycle > 1040 && cycle < 1210 ?
+      Math.sin(Math.PI*(cycle-1040)/170) ** 2 : 0;
+    const enter = reducedMotionQuery.matches ? 1 : Math.min(1, travel / 82);
+    const x = runner + 17 - Math.round(slip*4) - followGap - Math.round(Math.min(offset,18) / 2) - 11 - 34 * (1 - enter) ** 2;
+    const height = Math.round(hamsterHeight());
+    const stride = (!height || hamsterLift === 1) && Math.floor(travel / 9) % 2;
+    const feet = ground - height - (score>=150?5:0);
+    if (rocket > 0) {
+      const u = rocket * rocket * (3 - 2 * rocket);
+      ctx.save();
+      ctx.translate(Math.round(x + 11 + 107 * u), Math.round(ground - 16 - 8*u - 33*Math.sin(Math.PI*u)));
+      pixelScale = 1 + .5*u;
+      for (let i=0;i<7;i++) {
+        const length = Math.round((14+8*Math.sin(travel/14+i))*u);
+        rect(-14-length,i*2-6,length,2,i===3?'#fffac5':sparks[i%3]);
+      }
+      wheel(0,16,stride);
+      sprite(hamster,-11,-11,fur);
+      rect(-6+stride*3,8,5,3,fur.p);
+      rect(3-stride*3,8,5,3,fur.p);
+      pixelScale = 1;
+      ctx.restore();
+      return;
+    }
+    if(score>=150 && score<1000) {
+      const forming=eventScore===150&&!reducedMotionQuery.matches?Math.min(1,age()*2.6):1;
+      ctx.save();
+      ctx.translate(Math.round((1-forming)*-28),0);
+      if (hamsterLift > .5) {
+        ctx.translate(0, 2*(feet-11));
+        ctx.scale(1,-1);
+      }
+      wheel(x+11,feet+5,Math.floor(travel/9)%2);
+      ctx.restore();
+    }
+    if(slip>.3 && score < loloScore) {
+      rect(x+9,feet-34,3,5,'#ffcb4e');rect(x+9,feet-27,3,2,'#ffcb4e');
+    }
+    if(score>=1000) {
+      rect(x-3,feet-14,28,9,'#203968');
+      rect(x-3,feet-8,28,9,'#214782');
+      rect(x-2,feet,26,4,'#8ceaff');
+      rect(x-6,feet-2,5,5,'#fc9551');
+      rect(x-10,feet,5,2,'#fff795');
+      ring(x+11,feet-12,14,'#95efff',2);
+      rect(x,feet-21,6,2,'#fff');rect(x-1,feet-18,2,4,'#fff');
+    }
+    if (score >= turboScore) turboTrail(x + 5, ground - 16 - stride, 'hamster', 20);
+    if (hamsterLift > .5) {
+      ctx.save();
+      ctx.translate(0, 2*(feet-11));
+      ctx.scale(1,-1);
+    }
+    sprite(hamster, x, feet - hamster.length * 2 - 2 - stride, fur);
+    rect(x + (stride ? 7 : 4), feet - 3, 4, 3, fur.p);
+    rect(x + (stride ? 13 : 16), feet - 3, 4, 3, fur.p);
+    if (hamsterLift > .5) ctx.restore();
+    if (!reducedMotionQuery.matches && travel >= 60 && travel < 215) {
+      const y = feet - 36 - (travel - 60) / 17;
+      rect(x + 5, y, 4, 4, '#ff7898');
+      rect(x + 11, y, 4, 4, '#ff7898');
+      rect(x + 5, y + 2, 10, 4, '#ff547e');
+      rect(x + 7, y + 6, 6, 2, '#ff547e');
+      rect(x + 9, y + 8, 2, 2, '#ff547e');
+    }
   }
 
   function drawFlask(x, y, beat) {
@@ -220,6 +656,36 @@
     }
   }
 
+  function drawCell(x, y, beat) {
+    rect(x + 3, y + 4, 14, 20, '#6840bf');
+    rect(x + 5, y + 4, 2, 20, '#efbaff');
+    rect(x + 13, y + 4, 2, 20, '#b577ff');
+    for (let i = 0; i < 3; i++) {
+      const level = y + 19 - i * 6;
+      rect(x + 7, level, 6, 3, beat % 4 >= i ? '#fff29c' : '#472095');
+    }
+    for (const top of [y, y + 24]) {
+      rect(x, top, 20, 4, '#388aff');
+      rect(x + 2, top, 14, 2, '#94dfff');
+      rect(x + 3, top, 4, 2, '#edfcff');
+    }
+  }
+
+  // Three small escaped specimens squash and stretch in a wave.
+  function drawSlimes(x, y, beat) {
+    for (let i = 0; i < 3; i++) {
+      const left = x + 2 + i * 18;
+      const top = y + [0, 1, 3, 1][(beat + i) % 4];
+      rect(left + 3, top, 10, 3, '#ffbed9');
+      rect(left + 1, top + 2, 14, ground - top - 3, '#fc559f');
+      rect(left, ground - 3, 16, 3, '#bb3577');
+      rect(left + 1, ground - 4, 14, 2, '#fc559f');
+      rect(left + 3, top + 4, 2, 4, '#321441');
+      rect(left + 8, top + 4, 2, 4, '#321441');
+      rect(left + 10, top + 2, 3, 2, '#ffe5f1');
+    }
+  }
+
   // Decorative fizz and arcs don't count as collisions.
   const obstacles = [
     { draw: drawFlask, height: 22 },
@@ -227,16 +693,502 @@
     { draw: drawSpring, height: 20 },
     { draw: drawCrystals, height: 20 },
     { draw: drawBot, height: 22 },
-    { draw: drawMagnet, height: 18 }
+    { draw: drawMagnet, height: 18 },
+    { draw: drawCell, height: 28 }
   ];
+
+  const bolt = [
+    '   llw', '  lly ', ' lly  ', ' lyyyy',
+    'yylyy ', '  yo  ', ' yo   ', ' o    '
+  ];
+  const halo = ctx.createRadialGradient(0, 0, 3, 0, 0, 18);
+  halo.addColorStop(0, '#ffcf3299');
+  halo.addColorStop(.58, '#ffb21a55');
+  halo.addColorStop(1, '#ff9f1500');
+  function drawBolt(x) {
+    const pulse = Math.sin(distance / 17);
+    const y = 37 + Math.round(pulse * 2);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1 + pulse * .09, 1 + pulse * .09);
+    rect(-18, -18, 36, 36, halo);
+    ctx.restore();
+    sprite(bolt, x - 6, y - 8);
+    for (const side of [-1, 1]) {
+      const size = 1 + Math.round(1 + side * pulse);
+      rect(x + side * 10 - size, y + side * 4, 2 * size + 1, 1, '#fff29c');
+      rect(x + side * 10, y + side * 4 - size, 1, 2 * size + 1, '#fffde8');
+    }
+  }
+
+  function drawClaw(x, y, beat) {
+    const reach = [0, 1, 2, 1][beat % 4];
+    rect(x + 7, 29, 6, y - 29, '#6275ab');
+    rect(x + 9, 29, 2, y - 29, '#c5eaff');
+    rect(x + 2, 27, 16, 4, '#5362aa');
+    rect(x, y, 20, 9, '#ec7730');
+    rect(x, y, 20, 3, '#ffe393');
+    for (let i = 0; i < 3; i++) rect(x + 2 + i * 6, y + 4, 4, 3, '#55265e');
+    for (const side of [-1, 1]) {
+      const arm = x + 8 + side * (10 + reach);
+      rect(x + 8 + side * 8, y + 9, 4, 4, '#94dfff');
+      rect(arm, y + 11, 4, 7, '#388aff');
+      rect(arm + side * 2, y + 11, 2, 6, '#edfcff');
+      rect(arm + side * -3, y + 17, 5, 3, '#94dfff');
+    }
+  }
+
+  function drawDrone(x, base, beat) {
+    const y = base + beat % 3;
+    const blade = beat % 2 ? 13 : 8;
+    rect(x + 8, y - 5, 3, 6, '#b4c7ff');
+    rect(x + 9 - blade, y - 6, blade * 2, 2, '#ffb3d0');
+    sprite(bot, x, y);
+    rect(x + 5, y + 6, 10, 3, '#ff346a');
+    rect(x + 7, y + 6, 4, 2, '#fff5db');
+    for (const offset of [2, 14]) {
+      rect(x + offset, y + 12, 4, 4, '#ff5376');
+      rect(x + offset + 1, y + 16, 2, beat % 2 ? 4 : 2, '#ffb444');
+    }
+  }
+
+  // Rotate through banks of computers, bubbling tanks and power coils.
+  function scenery() {
+    const scroll = distance * .38;
+    for (let i = 0; i < 8; i++) {
+      const n = Math.floor(scroll / 40) + i;
+      const x = i * 40 - scroll % 40 - 36;
+      const room = rooms[Math.floor(n / 10) % rooms.length];
+      const y = ground - 10 - (n * 13 % 22);
+      if (room === 0) {
+        for (const offset of [0, 19]) {
+          const top = y - offset / 2;
+          rect(x + offset, top, 17, ground - top, '#191c52');
+          rect(x + offset + 3, top + 3, 11, 3, '#393880');
+          rect(x + offset + 3, top + 9, 4, 2, '#545294');
+        }
+      } else if (room === 1) {
+        rect(x + 5, 54, 26, 53, '#12305a');
+        rect(x + 8, y - 5, 20, ground - y + 5, '#125367');
+        rect(x + 2, 49, 32, 6, '#385482');
+        rect(x + 2, 101, 32, 6, '#385482');
+        for (let j = 0; j < 3; j++) {
+          rect(x + 11 + j * 5, 98 - (j * 12 + scroll * .4) % 38, 3, 3, '#369695');
+        }
+      } else {
+        rect(x + 13, y - 8, 10, ground - y + 8, '#362456');
+        for (let j = 0; j < 4; j++) rect(x + 6, y - 12 + j * 6, 24, 3, '#763c79');
+        rect(x + 10, y - 18, 16, 6, '#ac609c');
+      }
+    }
+  }
 
   const sky = ctx.createLinearGradient(0, 0, 0, 132);
   sky.addColorStop(0, '#11112a');
   sky.addColorStop(.5, '#161748');
   sky.addColorStop(.82, '#32307b');
   sky.addColorStop(1, '#0f112c');
-  function drawTrack() {
-    rect(0, 0, 240, 132, sky);
+  const extras = [
+    ['Rocket Rush', 'Hamster races ahead and smashes through three obstacles. The wheel recharges as you run.', [523,659,784,1047]],
+    ['Lolo Incoming', 'Lolo beams in and zaps an obstacle every few jumps. Watch for her pink beam.', [659,988,1319,1175,1319]],
+    ['Party Mode', 'The disco ball drops! Each obstacle you clear sets off a burst of confetti.', [523,659,784,988,1047]],
+    ['Gravity Flip', 'Tap to run on the ceiling. Tap again to drop to the floor. Hamster and Lolo follow Kiki!', [392,587,784,988,1175]],
+    ['Lab Legend', 'Through the roof and into orbit! Kiki earns a crown, the hamster gets a helmet and Lolo fires up her rockets.', [523,659,784,1047,988,1319,1568]]
+  ];
+  let eventAt = -10000, eventScore = 0, nextZap = 0, zap = null;
+  let rushLeft = 0, nextRush = Infinity, rocket = 0, impact = null;
+  let inverted = false, lift = 0, hamsterLift = 0, loloLift = 0, pulseAt = -200;
+  const flipMode = () => score >= 500 && score < 1000;
+  const age = () => (distance - eventAt) / turboSpeed;
+  function melody(notes) {
+    if (document.hidden || !inView) return;
+    const audio = window.playSiteSound?.unlock();
+    if (!audio) return;
+    notes.forEach((hz,i)=>{
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = audio.currentTime + .085*i;
+      osc.type = i%2 ? 'triangle' : 'sine';
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(.074, at+.009);
+      gain.gain.exponentialRampToValueAtTime(.0001, at+.24);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at); osc.stop(at+.25);
+    });
+  }
+  function unlockLevel(n) {
+    eventAt = distance;
+    eventScore = n;
+    const info = extras[stops.indexOf(n)];
+    melody(info[2]);
+    if (n === 150 && !reducedMotionQuery.matches) rushLeft = 3;
+    if (n === loloScore) nextZap = cleared + 1;
+    if (n === 500) {
+      // Give the player a clear stretch before the first switch.
+      rushLeft = 0;
+      nextZap = cleared + 4;
+      hop.setAttribute('aria-label', 'Flip gravity');
+    }
+    if (n === 1000) {
+      inverted = false;
+      hop.setAttribute('aria-label', 'Jump');
+    }
+  }
+  function crown(x,y) {
+    sprite(['y  y  y','lylylyl','yylrlyy',' oyyyy '],x,y);
+  }
+  function line(x,y,u,v,color,size=1) {
+    const n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)));
+    for(let i=0;i<=n;i++)rect(x+(u-x)*i/(n||1),y+(v-y)*i/(n||1),size,size,color);
+  }
+  function ring(x,y,r,color,thickness=1) {
+    for(let i=0;i<80;i++) rect(x+r*Math.cos(i*Math.PI/40),y+r*Math.sin(i*Math.PI/40),thickness,thickness,color);
+  }
+  const sparks = ['#ff6d32','#ffbf35','#fff9a9'];
+  function wheel(x,bottom,beat) {
+    const y=bottom-16;
+    const t=distance/19;
+    for(let i=0;i<9;i++) {
+      const d=(i*7+distance*.42)%24;
+      rect(x-13-d,y+Math.sin(i*7)*d*.33+3, i%3+1,2,sparks[i%3]);
+    }
+    for(let i=0;i<4;i++){
+      const a=t+i*Math.PI/2;
+      line(x,y,x+14*Math.cos(a),y+14*Math.sin(a),'#8b5328',2);
+    }
+    ring(x,y,15,'#ff801d',2);
+    ring(x,y,14,'#ffd95a');
+    for(let i=0;i<6;i++) {
+      const a=t+i*Math.PI/3;
+      rect(x+14*Math.cos(a)-1,y+14*Math.sin(a)-1,3,3,'#fff8c7');
+    }
+    rect(x-20,y+2,10,6,'#da4835');
+    rect(x-19,y+2,8,2,'#ffe29f');
+    rect(x-22-beat*3,y+3,5+beat*3,3,'#ffda59');
+  }
+  // Lolo is the whole monitor. The whiskers and vents use single pixels.
+  const monitorShell = [
+    '  cc          cc  ',
+    ' cbgb        bgbc ',
+    ' cbygb  gy  bgybc ',
+    'cboyygbbggbbgyyobc',
+    ' cggggggggggggggc ',
+    'cgbybbbbbbbbbbybgc',
+    'cbbddddddddddddbbc',
+    'cbbddddddddddddbbc',
+    'cbbddddddddddddbbc',
+    'cbbddddddddddddbbc',
+    'cbbddddddddddddbbc',
+    'cbbddddddddddddbbc',
+    'cbggggggggggggggbc',
+    ' baaaaaaaaaayryab ',
+    ' caaaaaaaaaayryac ',
+    '  aaaaaaaaaaaaaa  ',
+    '  abb        bba  '
+  ];
+  const enamel = {
+    c:'#32eaff', b:'#1056df', g:'#35a0ff', a:'#152f75', d:'#040d29',
+    y:'#ffb22a', o:'#ff712b', r:'#ff493a'
+  };
+  function monitorSprite(x,y,firing,flip) {
+    ctx.save();
+    ctx.translate(x,y);
+    if (flipMode()) {
+      pixelScale = .8;
+      if (flip) {
+        ctx.translate(0,27);
+        ctx.scale(1,-1);
+      }
+    }
+    // A bent cable with a gold collar curls up beside her switch.
+    const tip = reducedMotionQuery.matches ? 0 : Math.round(1.5 * Math.sin(distance/43));
+    rect(34,25,8,3,enamel.b);
+    rect(39,22,5,4,enamel.a);
+    rect(41,18+tip,3,6-tip,enamel.g);
+    rect(38,17+tip,5,3,enamel.b);
+    rect(37,18+tip,3,3,enamel.g);
+    rect(41,21,3,2,enamel.y);
+    rect(35,25,2,3,enamel.y);
+    sprite(monitorShell,0,0,enamel);
+    rect(16,5,4,3,'#fc8426');
+    rect(17,5,2,2,'#fff784');
+    rect(5,8,26,1,'#82f6ff');
+    rect(5,11,26,12,enamel.d);
+    for (const px of [11,14,17,20]) rect(px,27,1,3,'#ffae3e');
+    rect(25,25,5,7,enamel.y);
+    rect(24,26,7,5,enamel.y);
+    rect(25,26,5,5,firing?'#ffc9ea':'#fd3525');
+    rect(26,26,2,1,'#fffbdc');
+    const blink = !reducedMotionQuery.matches && Math.floor(distance/22)%31===0;
+    for (const eye of [9,23]) {
+      rect(eye,blink?17:13,4,blink?1:5,'#68fff6');
+      if (!blink) rect(eye,13,2,1,'#dfffff');
+      rect(eye,19,4,2,'#ff849e');
+    }
+    for (const side of [6,28]) {
+      rect(side,19,2,1,'#95eaff');
+      rect(side,21,2,1,'#95eaff');
+    }
+    for(const px of [14,17,20])rect(px,19,2,2,'#68fff6');
+    rect(15,21,2,1,'#68fff6');
+    rect(19,21,2,1,'#68fff6');
+    pixelScale = 1;
+    ctx.restore();
+  }
+  function lolo(y) {
+    const t=age();
+    const following=flipMode();
+    const beaming=eventScore===loloScore && t<1 && !reducedMotionQuery.matches;
+    if(beaming){
+      ctx.save();ctx.globalAlpha=Math.sin(t*Math.PI);
+      rect(9,27,36,72,'#5bfcff45');
+      for(let i=0;i<6;i++)rect(10+i*6,28+(t*115+i*49)%65,2,6,'#b3ffff');
+      ctx.restore();
+      y-=Math.max(0,1-t*1.6)*67;
+      if(y<27)return;
+    }
+    const left = following ? 7 : 8;
+    const flipped = following && loloLift > .5;
+    if (following) {
+      const join = formation();
+      // Echo the wheel one beat later and keep the hover jets facing the rail.
+      const settle = Math.max(0,(join-.65)/.35);
+      const bob = reducedMotionQuery.matches ? 0 : Math.round(Math.sin(distance/49));
+      y = Math.round(36 + settle*(40 - 40*loloLift)) + bob;
+      const jet = flipped ? y-2 : y+28;
+      for (const x of [left+4,left+21]) {
+        rect(x,jet,4,1,'#4cceff');
+        rect(x+1,jet,2,1,'#e4fcff');
+      }
+    } else if(score>=1000) {
+      for(const a of [13,34]) {
+        rect(a,y+34,4,6+Math.floor(distance/24)%3,'#ff6340');
+        rect(a+1,y+34,2,4,'#ffe696');
+      }
+    } else {
+      rect(18,y+36,16,1,'#55e6ff');
+      rect(22,y+38,8,1,'#248bb8');
+    }
+    const emitterX = left + (following ? 22 : 27);
+    const emitterY = y + (following ? (flipped ? 5 : 22) : 28);
+    monitorSprite(left,y,zap && distance-zap.at<38,flipped);
+    if(zap){
+      const time=(distance-zap.at)/speed;
+      if(time<.41){
+        const x=zap.x-(distance-zap.at);
+        const z=zap.y;
+        if(time<.16) {
+          const bend=Math.round(Math.sin(distance*.54)*5);
+          const cornerX = following ? 49 : (x+emitterX)/2;
+          const cornerY = following ? (flipped ? 98 : 40) + bend : (z+emitterY)/2 + bend;
+          for (const [ink,r] of [['#fc4cac',4],['#ffecfb',1]]) {
+            line(emitterX,emitterY,cornerX,cornerY,ink,r);
+            line(cornerX,cornerY,x,z,ink,r);
+          }
+        }
+        for(let i=0;i<13;i++){
+          const r=time*(44+(i%4)*10);
+          rect(x+r*Math.cos(i*7.8),z+r*Math.sin(i*7.8)+time*time*68,3,3,rainbow[i%6]);
+        }
+      }
+    }
+  }
+  // Mirror rows narrow toward the poles. Longitude moves under two fixed
+  // highlights, so the reflections travel from facet to facet as it spins.
+  const silver = ['#293655','#435377','#62769b','#879bbc','#a2b6cd',
+    '#c6d3e0','#dce7f4','#f2f7ff','#ffffff'];
+  function mirrorBall(x,y,t) {
+    rect(x-1,26,2,Math.max(0,y-26),silver[4]);
+    rect(x-3,y-17,7,3,silver[2]);
+    rect(x-2,y-17,3,2,silver[7]);
+    for (let j=-15; j<=15; j++) {
+      const r=Math.round(Math.sqrt(235-j*j));
+      rect(x-r,y+j,2*r+1,1,j<-6?silver[7]:silver[1]);
+    }
+    for (let row=-4;row<=4;row++) {
+      const lat=row*Math.PI/10;
+      const width=14*Math.cos(lat);
+      const top=y+Math.round(14*Math.sin(lat-Math.PI/20));
+      const bottom=y+Math.round(14*Math.sin(lat+Math.PI/20));
+      const tiles=Math.max(8,Math.round(width*1.45));
+      const step=2*Math.PI/tiles;
+      for(let i=0;i<tiles;i++) {
+        const lon=(i*step+t*1.8)%(Math.PI*2)-Math.PI;
+        if(Math.abs(lon)>Math.PI/2+step*.5)continue;
+        const x1=Math.round(width*Math.sin(Math.max(-Math.PI/2,lon-step*.5)));
+        const x2=Math.round(width*Math.sin(Math.min(Math.PI/2,lon+step*.5)));
+        if(x2<=x1)continue;
+        const light=3.8+1.35*Math.cos(lon)-1.45*Math.sin(lat)
+          +1.75*Math.cos(lon*5+lat*1.7)+1.4*Math.sin(i*29+row*11);
+        const shine=Math.exp(-8*(lon+.48)**2-9*(lat+.42)**2)
+          +Math.exp(-9*(lon-.76)**2-8*(lat-.34)**2);
+        const level=Math.min(8,Math.max(1,Math.round(light+shine*6)));
+        rect(x+x1,top,x2-x1,bottom-top,silver[Math.max(0,level-3)]);
+        rect(x+x1,top,Math.max(1,x2-x1-1),Math.max(1,bottom-top-1),silver[level]);
+      }
+    }
+    for (const [dx,dy,phase] of [[-9,-9,0],[10,4,2.1],[-5,11,4.2]]) {
+      const size=Math.round(5*Math.max(0,Math.cos(t*3.7+phase))**3);
+      if (!size) continue;
+      rect(x+dx-size,y+dy,size*2+1,1,'#fff');
+      rect(x+dx,y+dy-size-1,1,size*2+3,'#fff');
+      if(size>2)rect(x+dx-1,y+dy-1,3,3,'#fff');
+    }
+  }
+  function partyLab() {
+    const t = reducedMotionQuery.matches ? 0 : distance / turboSpeed;
+    const hue = t * 92;
+    const beat = .5 + .5*Math.sin(t*7.1);
+    const burst = (distance-pulseAt)/turboSpeed;
+    const ballX = 126+Math.round(16*Math.sin(t*2.2));
+    const dropping = eventScore===partyScore && !reducedMotionQuery.matches;
+    const ballY = dropping ? 48 - Math.round(39*Math.max(0,1-(age()-1.34)*1.8)) : 48;
+    rect(0,27,240,80,'hsla('+hue+',94%,40%,'+(.12+.14*beat)+')');
+    // Soft, offset light sweeps keep the course visible between beats.
+    for (let i=0; i<5; i++) {
+      const lamp = i*56+10;
+      const end = lamp + 72*Math.sin(t*3.1+i);
+      const ink = (hue+i*72)%360;
+      ctx.fillStyle = 'hsla('+ink+',95%,64%,'+(.15+.14*beat)+')';
+      ctx.beginPath();
+      ctx.moveTo(lamp-5,30);ctx.lineTo(lamp+5,30);
+      ctx.lineTo(end+28,106);ctx.lineTo(end-28,106);ctx.fill();
+      rect(lamp-7,28,14,3,'hsl('+ink+',100%,75%)');
+    }
+    for(let i=0; i<24; i++) {
+      const n = 2 + Math.floor(5*(1+Math.sin(t*4+i*.81)*Math.cos(i*.34+t)));
+      for (let j=0; j<n; j++) {
+        rect(10*i,101-5*j,8,3,'hsla('+(hue+11*i+3*j)+',91%,64%,'+(j===n-1?.54:.23)+')');
+      }
+    }
+    // Rotating mirrored tiles, glints and a pair of confetti fans.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,27,240,80);
+    ctx.clip();
+    if (!reducedMotionQuery.matches && burst<1.15) {
+      for(let i=0;i<32;i++) {
+        const x=(43+(i%16)*8)*burst;
+        const y=102-(132+i*13%95)*burst+164*burst*burst;
+        if(y>=29 && y<106)rect(i%2?x:240-x,y,2+i%3,3,rainbow[(cleared+i)%6]);
+      }
+    }
+    for(let i=0;i<34;i++) {
+      const x = (i*47+244-t*25%244)%244;
+      const y = 31+(i*29+t*(9+i%4))%70;
+      rect(x,y,2+i%2,3,rainbow[i%6]);
+    }
+    mirrorBall(ballX,ballY,t);
+    ctx.restore();
+  }
+  function danceFloor() {
+    const wave = distance - pulseAt;
+    for (let i=0;i<16;i++) {
+      const x = i*16-distance%16;
+      const crest = Math.max(0,1-Math.abs(x-54-wave*1.1)/42);
+      const hue = (i*24 + 75*cleared + distance*.28)%360;
+      rect(x,ground,15,3,'hsl('+hue+',100%,78%)');
+      rect(x,ground+4,15,5,'hsl('+hue+',88%,'+(44+crest*37)+'%)');
+      rect(x-3,ground+10,15,6,'hsl('+hue+',85%,'+(27+crest*31)+'%)');
+    }
+  }
+  function flipRails() {
+    rect(0,27,240,4,'#8763e2');
+    rect(0,31,240,2,'#dfbbff');
+    for(let i=0;i<11;i++) {
+      const x=i*24-distance%24;
+      rect(x,28,9,2,'#f2dcff');
+      rect(x,108,9,2,'#9ffaff');
+    }
+    const up=lift<.5;
+    const y=up?55:78;
+    for(let i=0;i<3;i++) {
+      const v=y+(up?1:-1)*i*6;
+      line(122,v,127,v+(up?-5:5),'#b6a2fc',2);
+      line(127,v+(up?-5:5),132,v,'#b6a2fc',2);
+    }
+  }
+  function shatter() {
+    const t = (distance-impact.at)/turboSpeed;
+    if (t>.46) return;
+    for(let i=0;i<18;i++) {
+      const a=i*2.4, r=(36+i%4*13)*t;
+      const x=impact.x-t*74+r*Math.cos(a);
+      const y=impact.y+r*Math.sin(a)+t*t*62;
+      const size=t<.19?4:2;
+      rect(x,y,size,size,sparks[i%3]);
+    }
+    if(t<.13)ring(impact.x,impact.y,8+135*t,'#ffec81',2);
+  }
+  const orbitSky = ctx.createLinearGradient(0,30,0,108);
+  orbitSky.addColorStop(0,'#0b1040');orbitSky.addColorStop(.6,'#3d2072');orbitSky.addColorStop(1,'#ad437c');
+  function cosmos(legend) {
+    const d=distance*.034;
+    for(let i=0;i<64;i++){
+      const x=(727+i*197-d*(1+i%3)%250)%250;
+      const y=26+(i*43)%78;
+      rect(x,y,1+(i%2),1+(i%2),i%4?'#7976cf':'#e1e8ff');
+      if(!(i%9)) {rect(x-2,y,5,1,'#9dd6ff');rect(x,y-2,1,5,'#9dd6ff');}
+    }
+    if(!legend){
+      // Lab windows and weightless samples.
+      for(let i=0;i<4;i++){
+        const x=i*85-distance*.12%85;
+        rect(x,28,5,79,'#364786');rect(x+1,30,1,74,'#5c79be');
+        rect(x-4,97,13,10,'#363265');
+        for(let j=0;j<4;j++)rect(x+12+j*14,98,9,2,'#5864ae');
+      }
+      for(let i=0;i<4;i++){
+        const x=270-((distance*.21+i*73)%292);
+        const y=49+Math.sin(distance/90+i*4)*12;
+        ctx.save();ctx.globalAlpha=.57;ctx.translate(Math.round(x),Math.round(y));
+        ctx.rotate(Math.round((distance/120+i)*8)*Math.PI/16);
+        rect(-3,-10,6,16,'#7c9de9');rect(-2,-3,4,8,i%2?'#f488ff':'#71ffff');
+        rect(-5,-11,10,3,'#afa6fd');
+        ctx.restore();
+      }
+      return;
+    }
+    const x=161+Math.cos(d/55)*32;
+    const y=58;
+    for(let i=-22;i<=22;i++) {
+      const w=Math.round(Math.sqrt(484-i*i));
+      const ink=i<-14?'#ffe2ae':i<-6?'#ffb57a':i<2?'#fc7f72':i<9?'#e85784':'#ad3f82';
+      rect(x-w,y+i,2*w,1,ink);
+      if(i>6)rect(x-w,y+i,Math.floor(w*.52),1,'#90417b');
+    }
+    for(let i=-40;i<=40;i++){
+      const s=8*Math.sqrt(1-(i/40)**2);
+      if(Math.abs(i)>21)rect(x+i,y-i*.27-s,1,3,'#cca0ec');
+      rect(x+i,y-i*.27+s,1,4,'#ffdf9d');
+      rect(x+i,y-i*.27+s+3,1,2,'#c982d8');
+    }
+    // A different little experiment drifts past after each five points.
+    const floatX=270-distance*.12%320;
+    const specimen=[flask,bot,bolt][Math.floor(score/5)%3];
+    ctx.save();ctx.globalAlpha=.56;ctx.translate(floatX,46+8*Math.sin(distance/116));
+    ctx.scale(.72,.72);sprite(specimen,0,0);ctx.restore();
+  }
+  function launch() {
+    if(eventScore!==1000 || age()>1.55 || reducedMotionQuery.matches)return;
+    const t=age()/1.55;
+    for(let i=0;i<22;i++){
+      const x=i*12-8;
+      const delay=Math.abs(i-5)*.021;
+      const dy=Math.max(0,t-delay);
+      const y=28+dy*dy*168;
+      rect(x,y,11,7,'#4460ad');rect(x,y,11,2,'#8cddff');
+      if(dy>0) rect(x+Math.sin(i)*dy*38,y-21*dy,4,5,i%2?'#ffcc7d':'#9490ff');
+    }
+    for(let i=0;i<12;i++)rect(9+i*21,32+(i*41+t*122)%69,1,Math.round(18*(1-t)),'#efe7ff');
+  }
+
+  function drawTrack(offset) {
+    const party=score>=partyScore && score<500;
+    const space=score>=500;
+    const legend=score>=1000;
+    rect(0, 0, 240, 132,legend?orbitSky:party?'#231043':sky);
     for (let i = 0; i < 22; i++) {
       const x = (i * 47 + 240 - (distance * .08 % 240)) % 240;
       const y = 13 + i * 31 % 79;
@@ -247,42 +1199,151 @@
         rect(x, y - 2, 2, 6, '#afd4ff');
       }
     }
-    // A slower second layer gives the track depth.
-    for (let i = 0; i < 13; i++) {
-      const x = (i * 20 + 260 - (distance * .27 % 260)) % 260 - 20;
-      const y = ground - 8 - (i * 17 % 26);
-      rect(x, y, 18, ground - y, '#191c52');
-      rect(x + 3, y + 3, 12, 2, '#393880');
-      rect(x + 3, y + 7, 4, 2, '#393880');
-    }
-    rect(0, ground, 240, 3, '#86faff');
-    rect(0, ground + 3, 240, 4, '#257eda');
+    if(space)cosmos(legend);
+    else if(party)partyLab();
+    else scenery();
+    if(legend)launch();
+    rect(0,ground,240,3,legend?'#ffdfa0':party?'#fa6cc0':'#86faff');
+    rect(0,ground+3,240,4,legend?'#fe7d63':party?'#a52d96':'#257eda');
     rect(0, ground + 7, 240, 18, '#111333');
-    for (let x = -(distance % 24); x < 240; x += 24) {
+    for (let x = -((distance - offset) % 24); x < 240; x += 24) {
       rect(x, ground + 3, 4, 4, '#154986');
       rect(x + 4, ground + 11, 11, 3, '#263467');
     }
-    const items = phase === 'ready' ? obstacles.map((_, i) => hurdle(76 + i * 27, i)) : hurdles;
+    if(party) danceFloor();
+    if(flipMode()) flipRails();
+    if(impact) shatter();
+    const items = phase === 'ready' ? lineup.map((item, i) => ({ x: 74 + i * 23, ...item })) : hurdles;
     const beat = Math.floor(distance / 13);
-    for (const item of items) item.draw(Math.round(item.x) - 2, ground - item.height, beat);
+    for (const item of items) {
+      if (item.broken) continue;
+      const x = Math.round(item.x) + offset;
+      if (item.overhead) rect(x - 3, ground - 2, 22, 2, '#0909219e');
+      if(score>=loloScore){
+        const glow = item.overhead?'#ff447e55':'#b958ee65';
+        ctx.save();
+        ctx.translate(x+8+item.span/2,ground-item.height+12);
+        const aura=ctx.createRadialGradient(0,0,3,0,0,21);
+        aura.addColorStop(0,glow);aura.addColorStop(1,'#c35aff00');
+        rect(-22,-22,44,44,aura);ctx.restore();
+      }
+      item.draw(x - 2, ground - item.height, beat);
+      if (item.partner) item.partner.draw(x + item.span - 2, ground - item.partner.height, beat);
+      if (item.bolt) drawBolt(x + item.offset + 8);
+    }
+    if(score>=loloScore && !flipMode())lolo(31+Math.round(2*Math.sin(distance/67)));
+    if (bonusTime > 0) {
+      const y = 33 + bonusTime * 26;
+      rect(72 + offset, y + 5, 10, 2, '#ffe46c');
+      rect(76 + offset, y + 1, 2, 10, '#ffe46c');
+      label('2', 85 + offset, y, 2, '#ffe46c');
+    }
   }
-  function jumpHeight() {
-    const t = jump / jumpTime;
+  function jumpHeight(remaining) {
+    if (remaining === undefined) return jump ? jumpHeight(jump) : lift * 42;
+    const t = remaining / jumpTime;
     return 45 * 4 * t * (1 - t);
   }
+  // The celebration covers the track only after Kiki has landed.
+  function drawSixSeven() {
+    const elapsed = sixSevenDuration - sixSeven;
+    const beat = reducedMotionQuery.matches ? 1 : Math.sin(elapsed * 2 * Math.PI / sixSevenDuration);
+    const tilt = Math.round(beat * 3);
+    rect(0, 0, 240, 132, '#15143d');
+    for (let i = 0; i < 24; i++) {
+      const x = 12 + i * 79 % 215;
+      const y = (i * 47 + elapsed * 50) % 132;
+      rect(x, y, 3, 5, trailColors[i % 3]);
+    }
+    // Kiki leans into each paw, alternating which number is higher.
+    rect(98, 85, 44, 47, fur.o);
+    rect(106, 91, 28, 41, fur.w);
+    for (let side of [-1, 1]) {
+      const x = 120 + side * 62;
+      const y = 79 + side * tilt * 5;
+      for (let i = 0; i <= 10; i++) {
+        rect(x - 9 - side * i * 4, y + (101 - y) * i / 10, 18, 18, fur.o);
+      }
+      rect(x - 21, y, 42, 10, fur.w);
+      rect(x - 16, y + 10, 32, 4, fur.w);
+      for (const dx of [-17, -3, 11]) rect(x + dx, y - 3, 7, 4, fur.w);
+      const digit = side < 0 ? '6' : '7';
+      label(digit, x - 16, y - 49, 7, '#6a3e88');
+      label(digit, x - 18, y - 53, 7, side < 0 ? '#ffbe49' : '#68f7ef');
+    }
+    kitten.slice(0, 11).forEach((row, j) => {
+      for (let i = 4; i < row.length; i++) {
+        if (fur[row[i]]) rect(60 + tilt + i * 6, 29 + j * 6, 6, 6, fur[row[i]]);
+      }
+    });
+  }
+
   function draw() {
-    drawTrack();
-    tabby(Math.round(jumpHeight()));
+    const celebrating = sixSeven > 0 && phase === 'running';
+    const revealTime = .14;
+    if (celebrating && (sixSeven >= revealTime || reducedMotionQuery.matches)) return drawSixSeven();
+    const offset = turboOffset();
+    drawTrack(offset);
+    ctx.save();
+    ctx.translate(offset, 0);
+    const height = Math.round(jumpHeight());
+    tabby(height);
+    if (charge === 3) {
+      ctx.beginPath();
+      ctx.arc(runner + 17, ground - height - 16, 23, 0, 2 * Math.PI);
+      ctx.fillStyle = '#53ffd91f';
+      ctx.fill();
+      ctx.strokeStyle = '#6dffde';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    if (score >= companionScore) drawHamster(offset);
+    ctx.restore();
+    if (flipMode()) lolo();
     if (phase !== 'ready') {
-      rect(22, 11, 4, 14, '#ffbe49');
-      rect(17, 16, 14, 4, '#ffbe49');
-      rect(20, 14, 8, 8, '#fff88e');
-      label(String(score).padStart(2, '0'), 36, 11, 2, '#fff5ce');
-      label('BEST ' + best, 92, 11, 2, '#7cecff');
+      const wide=score>=1000;
+      if(wide)rect(28,5,184,21,'#110f36');
+      if(eventScore && age()<(eventScore===150?1.22:1.67) && !reducedMotionQuery.matches) {
+        const name=extras[stops.indexOf(eventScore)][0].toUpperCase();
+        const x=120-name.length*6;
+        rect(x-5,30,name.length*12+10,22,'#0c1136ec');
+        label(name,x,34,2,eventScore===1000?'#ffe688':'#8affef');
+        for(let i=0;i<12;i++){
+          const a=age()*2+i*5;
+          rect(120+Math.cos(a)*(83+age()*25),48+Math.sin(a)*(17+age()*24),3,3,rainbow[i%6]);
+        }
+      }
+      rect(40, 11, 4, 14, '#ffbe49');
+      rect(35, 16, 14, 4, '#ffbe49');
+      rect(38, 14, 8, 8, '#fff88e');
+      label(String(score).padStart(2, '0'), 53, 11, 2, '#fff5ce');
+      if (!reducedMotionQuery.matches) {
+        for (let i = 0; i < 3; i++) {
+          rect((wide?102:91) + 7 * i, 12, 5, 12, i < charge ? (charge === 3 ? '#6dffde' : '#ffe46c') : '#414677');
+        }
+      }
+      const turboIntro = reducedMotionQuery.matches ? score === turboScore : distance - turboStart < turboRampDistance;
+      if (score >= turboScore && turboIntro && phase === 'running') {
+        for (let i = 0; i < 5; i++) label('TURBO'[i], 127 + i * 12, 11, 2, rainbow[i]);
+      } else {
+        if(best>=1000 || wide){
+          crown(131,14);
+          label(String(best),150,11,2,'#7cecff');
+        } else label('BEST ' + best, 115, 11, 2, '#7cecff');
+      }
+    }
+    if (celebrating) {
+      const progress = 1 - sixSeven / revealTime;
+      ctx.save();
+      ctx.translate(0, -Math.round(132 * progress * progress));
+      drawSixSeven();
+      ctx.restore();
     }
     if (phase === 'running') return;
     if (phase === 'ready') {
       const touch = noHover.matches;
+      if (best>=1000) crown(76,10);
+      if (best) label('BEST ' + best, 106 - 3 * String(best).length, 11, 1, '#7cecff');
       label('KIKI’S LAB DASH', 35, 28, 2, '#4b2852', 3);
       label('KIKI’S', 35, 25, 2, '#ffbd49', 3);
       label('LAB DASH', 115, 25, 2, '#68f7ef', 3);
@@ -296,32 +1357,172 @@
     }
   }
 
-  function hurdle(x, index) {
-    return { x, ...obstacles[index % obstacles.length] };
+  function shuffle(items, previous) {
+    const order = items.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    if (order[0] === previous) [order[0], order[1]] = [order[1], order[0]];
+    return order;
+  }
+  function equipment() {
+    if (!deck.length) deck = shuffle(obstacles, lastObstacle);
+    lastObstacle = deck.shift();
+    return lastObstacle;
+  }
+  // Shuffle short runs so the rhythm changes along with the equipment.
+  const courses = [
+    ['single', 'quick', 'quick', 'drone'],
+    ['pair', 'claw', 'single'],
+    ['drone', 'slimes', 'quick', 'single'],
+    ['slimes', 'single', 'claw', 'pair'],
+    ['claw', 'single', 'quick', 'pair', 'drone']
+  ];
+  function challenge(index, previous) {
+    if (!moves.length) {
+      if (!sections.length) sections = shuffle(courses);
+      moves = sections.shift().slice();
+    }
+    let move = moves.shift();
+    // Reserve the gap before it comes into view. Avoid bonus bolts and
+    // pairs that could skip the milestone or trigger it ahead of the gap.
+    const milestone = milestones.find(target => target > score) ?? Infinity;
+    const remaining = milestone - score - (previous.partner ? 2 : 1);
+    if ((milestone===150 && remaining<=0) || rushLeft>0) move='single';
+    if (milestone===500 && remaining<=0) move='single';
+    if (flipMode() && index%3===0 && !previous.overhead) move='drone';
+    const overhead = move === 'drone' || move === 'claw';
+    // Measure gaps from the trailing edge so even wide groups allow a landing.
+    let gap = move === 'quick' ? .97 : 1.11 + Math.random() * .42;
+    if (overhead && previous.overhead) gap = .62;
+    // Space obstacles by time so turbo still leaves room to land between jumps.
+    const pace = score >= turboScore ? turboSpeed : Math.min(cruiseSpeed, speed + 4);
+    let spacing = pace * (gap+(score>=500?.25:0));
+    if (remaining <= 0) {
+      if (milestone === companionScore) spacing += cruiseSpeed;
+      if (stops.includes(milestone)) spacing = pace * 3.26;
+      if (milestone === 67) spacing = cruiseSpeed * 3;
+      if (milestone === turboScore) spacing = turboRampDistance + turboSpeed * gap;
+    }
+    if (milestone===150 && remaining<=0) spacing=pace*2.63;
+    if (rushLeft>0) spacing=pace*1.12;
+    const x = Math.max(ctx.canvas.width + 16, previous.x + previous.span + spacing);
+    if (remaining === 1) return { x, span: 0, ...equipment() };
+    if (overhead) {
+      const drone = previous.overhead ? previous.draw === drawClaw : move === 'drone';
+      return { x, span: 0, overhead, draw: drone ? drawDrone : drawClaw, height: 62 };
+    }
+    const item = move === 'slimes'
+      ? { x, span: 36, draw: drawSlimes, height: 14 }
+      : { x, span: 0, ...equipment() };
+    if (move === 'pair') {
+      item.partner = equipment();
+      item.span = 26;
+    }
+    if ((remaining > 5 || remaining <= 0) && index >= nextBolt && charge < 3 && !reducedMotionQuery.matches) {
+      item.bolt = true;
+      item.offset = item.span / 2;
+      nextBolt = index + 4 + Math.floor(Math.random() * 3);
+    }
+    return item;
   }
   function reset() {
-    score = distance = jump = 0;
+    jumpTime=.78;
+    eventScore=0;eventAt=-10000;zap=null;nextZap=0;
+    rushLeft=rocket=lift=hamsterLift=loloLift=0;
+    pulseAt=-200;impact=null;nextRush=Infinity;inverted=false;
+    score = distance = jump = cleared = bonusTime = charge = sixSeven = landingTime = 0;
+    hamsterStart = hamsterJump = followDelay = turboStart = 0;
+    trailPath.length = 0;
+    celebrated = false;
     speed = 128;
-    // The opening jump always clears the first hurdle.
-    hurdles = [hurdle(96, 0), hurdle(294, 1)];
+    rooms = shuffle([0, 1, 2], rooms?.[0]);
+    lineup = shuffle(obstacles, lineup?.[0]);
+    deck = lineup.slice();
+    sections = shuffle(courses, opening);
+    opening = sections[0];
+    moves = [];
+    nextBolt = 3 + Math.floor(Math.random() * 3);
+    const first = { x: 89 + Math.random() * 15, span: 0, ...equipment() };
+    hurdles = [first, challenge(1, first)];
   }
-  function point() {
-    score++;
-    window.playSiteSound?.('dash-point', score % 5 === 0 ? 1.25 : 1, reducedMotionQuery.matches ? .2 : 0);
-    best = Math.max(score, best);
-    speed = Math.min(180, 128 + score * 4);
-    if (!reducedMotionQuery.matches) status.textContent = 'Score ' + score + '.';
+  function addScore(points) {
+    const joined = score < companionScore && score + points >= companionScore;
+    const turbo = score < turboScore && score + points >= turboScore;
+    if (joined) hamsterStart = distance;
+    if (turbo) turboStart = distance;
+    const unlock = stops.find(n => score < n && score + points >= n);
+    score += points;
+    if (unlock) unlockLevel(unlock);
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem(bestKey, String(best)); } catch { /* Keep playing offline. */ }
+    }
+    if (unlock) {
+      const [title, description] = extras[stops.indexOf(unlock)];
+      if (reducedMotionQuery.matches) return 'Score ' + score + '. ' + title + ' unlocked.';
+      return 'Score ' + score + '. ' + title + '. ' + description;
+    }
+    const message = joined ? ' The hamster joined Kiki!' : turbo ? ' Turbo mode! Rainbow trails unlocked.' : '';
+    return 'Score ' + score + '.' + message;
+  }
+  function point(points = 1) {
+    const message = addScore(points);
+    cleared++;
+    pulseAt=distance;
+    if (cleared>=nextRush && score<500) {
+      rushLeft=3;
+      nextRush=Infinity;
+      melody([392,523,784]);
+    }
+    if (!intro && age()>.5) window.playSiteSound?.('dash-point', score % 5 === 0 ? 1.25 : 1, reducedMotionQuery.matches ? .2 : 0);
+    if (score < turboScore) speed = Math.min(cruiseSpeed, 128 + cleared * 4);
+    if (!reducedMotionQuery.matches) status.textContent = message;
+    return message;
+  }
+  function startSixSeven() {
+    celebrated = true;
+    sixSeven = sixSevenDuration;
+    status.textContent = 'Six seven! Kiki is balancing the numbers on her paws.';
+    window.playSiteSound?.('dash-67');
+  }
+  let inView = true;
+  let dashVolume = 1;
+  let intro, musicGain;
+  async function playIntro() {
+    const cue = window.playSiteSound?.('dash-tune');
+    intro = cue;
+    await cue;
+    // An exit or reopen can replace the cue while it plays.
+    if (intro !== cue) return;
+    intro = null;
+    syncMusic();
+  }
+  function syncMusic() {
+    if (!music) return;
+    if (intro || phase === 'closed' || document.hidden || !dashVolume ||
+        ((phase === 'paused' || !inView) && music.paused)) {
+      music.pause();
+      return;
+    }
+    const level = dashVolume * (phase === 'over' ? .22 : 1);
+    if (musicGain) musicGain.gain.setTargetAtTime(level, musicGain.context.currentTime, .08);
+    else music.volume = level;
+    if (music.paused) music.play().catch(() => {});
   }
   function setPhase(next, description) {
     cancelAnimationFrame(frame);
     phase = next;
+    syncMusic();
     status.textContent = description;
     hop.setAttribute('aria-label', {
-      ready: 'Start and jump', running: 'Jump',
+      ready: reducedMotionQuery.matches ? 'Start and clear the first hurdle' : 'Start and jump',
+      running: reducedMotionQuery.matches ? 'Clear next hurdle' : flipMode() ? 'Flip gravity' : 'Jump',
       paused: 'Resume game', over: 'Play again'
     }[phase]);
     draw();
-    if (phase === 'running' && !reducedMotionQuery.matches) {
+    if (phase === 'running' && (!reducedMotionQuery.matches || sixSeven > 0)) {
       lastTime = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -330,33 +1531,114 @@
     // Cap a late frame so a slow device cannot skip a collision or a landing.
     const dt = Math.min(.04, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
+    if (sixSeven > 0) {
+      // Run only the joke's clock. Redraw the exact landing frame before
+      // the next tick advances the runner, scenery or obstacles.
+      sixSeven = Math.max(0, sixSeven - dt);
+      if (!sixSeven) status.textContent = 'Score ' + score + '. Back to the lab!';
+      if (!reducedMotionQuery.matches || !sixSeven) draw();
+      if (!reducedMotionQuery.matches || sixSeven) frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (score >= turboScore) speed = Math.min(turboSpeed, speed + (turboSpeed - cruiseSpeed) * dt);
+    if(score>=1000 && !jump && !hamsterJump)jumpTime=1.01;
+    if (!jump && (flipMode() || lift)) {
+      lift = Math.max(0,Math.min(1,lift+(inverted?1:-1)*dt*4.3));
+    }
+    // Follow Kiki's path about a third of a stride later, even if the player
+    // reverses the flip before reaching the rail.
+    if (flipMode() && !jump && formation()===1) {
+      const previous = trailPath.find(sample => sample.distance >= distance - 16);
+      hamsterLift = Math.min(1, (previous?.cat || 0) / 42);
+      loloLift = Math.min(1, (previous?.hamster || 0) / 42);
+    } else {
+      hamsterLift = loloLift = 0;
+    }
+    if (rushLeft && (rocket > 0 || (age() > 1.19 && !jump && !hamsterJump))) rocket=Math.min(1,rocket+dt*2);
+    if (!rushLeft && rocket && (!impact || distance-impact.at>54)) rocket=Math.max(0,rocket-dt*1.8);
     const step = speed * dt;
     distance += step;
+    // Echo each takeoff one body length later, even on back-to-back jumps.
+    // Only Kiki's height is used for collisions and pickups.
+    hamsterJump = Math.max(0, hamsterJump - dt);
+    if (jump > jumpTime - followDelay && jump - dt <= jumpTime - followDelay) {
+      hamsterJump = jump + followDelay - dt;
+    }
     jump = Math.max(0, jump - dt);
+    bonusTime = Math.max(0, bonusTime - dt);
+    for (const item of hurdles) {
+      if (item.cleared || item.broken) continue;
+      if (rushLeft && item.x<=139 && item.x>60) {
+        item.broken=true;
+        impact={x:item.x+8+turboOffset(),y:ground-item.height+8,at:distance};
+        melody([659,988+110*(3-rushLeft)]);
+        rushLeft--;
+        if (!rushLeft) nextRush=cleared+12;
+        continue;
+      }
+      if(!rushLeft && score>=loloScore && cleared>=nextZap && item.x+turboOffset()<203 && item.x>100 && !item.bolt){
+        zap={x:item.x+8+turboOffset(),y:ground-item.height+8,at:distance};
+        item.broken=true;nextZap=cleared+4;
+        melody([1320,784,392]);
+      }
+    }
     const height = jumpHeight();
+    // Leave a little room around the tail, ears and feet.
+    function hits(x, obstacle, span = 0) {
+      if (x >= runner + 27 || x + span + 15 <= runner + 9) return false;
+      return obstacle.overhead ? height > 12 : height < obstacle.height - 3;
+    }
     for (const item of hurdles) {
       item.x -= step;
-      // Leave a little room around the tail, ears and feet.
-      if (item.x < runner + 27 && item.x + 15 > runner + 9 && height < item.height - 3) {
+      if (item.broken) {
+        if(!item.cleared && item.x+item.span+15<=runner+9){
+          item.cleared=true;point(item.partner?2:1);
+        }
+        continue;
+      }
+      if (hits(item.x, item, item.partner ? 0 : item.span) ||
+          (item.partner && hits(item.x + item.span, item.partner))) {
+        if (charge === 3) {
+          charge = 0;
+          item.broken = true;
+          status.textContent = 'Shield used!';
+          window.playSiteSound?.('dash-point', .65);
+          continue;
+        }
         window.playSiteSound?.('dash-over');
         setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
         return;
       }
-      if (!item.cleared && item.x + 15 <= runner + 9) {
+      if (item.bolt && Math.abs(item.x + item.offset + 8 - (runner + 19)) < 10 && height >= (flipMode()?40:43)) {
+        charge = Math.min(3, charge + 1);
+        item.bolt = false;
+        bonusTime = .48;
+        status.textContent = addScore(2);
+        window.playSiteSound?.('dash-point', 1.5);
+      }
+      const end = item.x + item.span;
+      if (!item.cleared && end + 15 <= runner + 9) {
         item.cleared = true;
-        point();
+        point(item.partner ? 2 : 1);
       }
     }
-    if (hurdles[0].x < -20) {
+    if (hurdles[0].x + hurdles[0].span + turboOffset() < -20) {
       hurdles.shift();
-      const gap = 184 + Math.floor(Math.random() * 52);
-      hurdles.push(hurdle(hurdles[0].x + gap, score + 1));
+      hurdles.push(challenge(cleared + 1, hurdles[0]));
     }
+    if (score >= turboScore && step > 0) rememberTrail(height);
     draw();
+    if (!celebrated && score >= 67 && !jump) {
+      landingTime += dt;
+      if (landingTime >= .12) startSixSeven();
+    }
     frame = requestAnimationFrame(tick);
   }
   function pause() {
-    if (phase === 'running') setPhase('paused', 'Paused. Tap to resume.');
+    if (phase !== 'running') return;
+    // Scrolling pauses the course first. Let its music follow the visible visor.
+    if (inView) music?.pause();
+    setPhase('paused', 'Paused. Tap to resume.');
   }
   function play() {
     if (phase === 'closed') return;
@@ -368,28 +1650,53 @@
       setPhase('running', 'Resumed.');
       return;
     }
-    if (jump > 0) return;
-    if (phase === 'ready' || phase === 'over') {
-      window.playSiteSound?.stop('dash-tune');
-      window.playSiteSound?.('dash-start', 1, .11);
+    if (sixSeven > 0) {
+      if (reducedMotionQuery.matches) {
+        sixSeven = 0;
+        setPhase('running', 'Score ' + score + '. Tap to clear the next hurdle.');
+      }
+      return;
     }
-    window.playSiteSound?.('dash-jump');
+    if (flipMode() && !reducedMotionQuery.matches && phase==='running' && !jump) {
+      inverted=!inverted;
+      melody(inverted?[440,659]:[659,440]);
+      status.textContent=inverted?'Running on the ceiling.':'Running on the floor.';
+      return;
+    }
+    if (rushLeft && !reducedMotionQuery.matches) return;
+    if (jump > 0 || (!celebrated && score >= 67)) return;
+    // An early tap still jumps immediately. Let the opening cue finish on its own.
+    if (!intro) {
+      if (phase === 'ready' || phase === 'over') window.playSiteSound?.('dash-start', 1, .11);
+      else window.playSiteSound?.('dash-jump');
+    }
     if (reducedMotionQuery.matches) {
       // Untimed mode advances one hurdle at a time with no scrolling.
       jump = 0;
-      hurdles = [hurdle(108, score + 1), hurdle(306, score + 2)];
-      point();
-      setPhase('running', 'Score ' + score + '. Tap to clear the next hurdle.');
+      const next = hurdles[1];
+      next.x = 108;
+      hurdles = [next, challenge(cleared + 2, next)];
+      const message = point();
+      if (!celebrated && score >= 67) startSixSeven();
+      setPhase('running', sixSeven ? 'Six seven!' : message + ' Tap to clear the next hurdle.');
       return;
     }
     jump = jumpTime;
-    if (phase !== 'running') setPhase('running', 'Tap or press Space to jump.');
+    followDelay = (followGap + Math.round(Math.min(turboOffset(),18) / 2)) / speed;
+    if (phase !== 'running') setPhase('running', 'Jump over equipment and slimes. Run under drones and claws. Collect three glowing bolts for a shield.');
   }
 
   function openGame() {
+    readBest();
     window.playSiteSound?.stop('servo');
-    window.playSiteSound?.('dash-tune');
-    face = scene.dataset.face;
+    window.playSiteSound?.stop('robot-effect');
+    playIntro();
+    scene.classList.remove('powering-down', 'tuning-in');
+    if (music && !musicGain) {
+      const context = window.playSiteSound?.unlock?.();
+      if (context) musicGain = channel(context, music, 1);
+    }
+    face = scene.dataset.face === 'glitch' ? 'scanner' : scene.dataset.face;
     for (const button of switches) button.disabled = true;
     for (const hint of scene.querySelectorAll('.play-hint')) {
       hint.getAnimations().forEach(animation => animation.cancel());
@@ -399,8 +1706,10 @@
     arcade.hidden = false;
     reset();
     stage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    inView = true;
     hop.focus({ preventScroll: true });
-    setPhase('ready', 'Tap or press Space to jump over the lab equipment. Escape closes the game.');
+    const action = reducedMotionQuery.matches ? 'clear one hurdle at a time' : 'jump over the lab equipment';
+    setPhase('ready', (best ? 'Best ' + best + '. ' : '') + 'Tap or press Space to ' + action + '. Escape closes the game.');
   }
   // Touch browsers can retarget a nearby tap to the antenna. Check the
   // original press before the browser adjusts the click coordinates.
@@ -414,13 +1723,25 @@
   });
 
   function finish() {
-    for (const cue of ['dash-tune', 'dash-start', 'dash-jump', 'dash-point', 'dash-over']) window.playSiteSound?.stop(cue);
+    intro = null;
+    if (music) {
+      music.pause();
+      music.currentTime = 0;
+    }
+    for (const cue of ['dash-tune', 'dash-start', 'dash-jump', 'dash-point', 'dash-67', 'dash-over']) window.playSiteSound?.stop(cue);
     cancelAnimationFrame(frame);
     phase = 'closed';
     arcade.hidden = true;
     stage.classList.remove('is-open');
+    if (face === 'signal') scene.classList.add('tuning-in');
     if (face) scene.dataset.face = face;
     else delete scene.dataset.face;
+    // Restore the last expression without replaying the reveal.
+    for (const panel of scene.querySelectorAll('.robot-hatch, .robot-bashful, .robot-xray, .kiki-xray')) {
+      for (const animation of panel.getAnimations({ subtree: true })) {
+        if (animation.effect.getTiming().iterations !== Infinity) animation.finish();
+      }
+    }
     for (const button of switches) button.disabled = false;
     antenna.focus({ preventScroll: true });
   }
@@ -432,20 +1753,46 @@
     }
   });
   close.addEventListener('click', finish);
+  if (mute && music) {
+    mute.addEventListener('mousedown', event => event.preventDefault());
+    mute.addEventListener('click', event => {
+      music.muted = !music.muted;
+      mute.setAttribute('aria-pressed', String(music.muted));
+      if (event.detail) hop.focus({ preventScroll: true });
+      syncMusic();
+    });
+  }
   arcade.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.stopPropagation();
       finish();
     }
   });
-  hop.addEventListener('blur', pause);
+  arcade.addEventListener('focusout', event => {
+    if (!arcade.contains(event.relatedTarget)) pause();
+  });
+  window.playSiteSound?.followMusic(hop, level => {
+    dashVolume = level;
+    syncMusic();
+  });
   if ('IntersectionObserver' in window) {
+    // The part of the track behind the sticky navigation isn't playable.
+    const header = document.querySelector('.site-header')?.offsetHeight || 0;
     new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < .7) pause();
-    }, { threshold: .7 }).observe(hop);
+      inView = entry.intersectionRatio >= .7;
+      if (!inView) pause();
+      syncMusic();
+    }, { threshold: .7, rootMargin: '-' + header + 'px 0px 0px' }).observe(hop);
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.addEventListener('pagehide', pause);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    syncMusic();
+  });
+  window.addEventListener('pagehide', () => {
+    pause();
+    music?.pause();
+  });
+  window.addEventListener('pageshow', syncMusic);
   reducedMotionQuery.addEventListener('change', () => {
     if (phase === 'running' || phase === 'paused') {
       reset();

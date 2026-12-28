@@ -159,6 +159,7 @@
     for (const choice of rack.querySelectorAll('details')) {
       choice.querySelector('summary').addEventListener('click', event => {
         if (choice.open || pressing) event.preventDefault();
+        else window.playSiteSound?.('dauber-swap', 1.15);
       });
     }
     for (const target of sample.querySelectorAll('.dauber-rack summary, .sample-card summary, .marked, .free-space')) {
@@ -301,6 +302,7 @@
 
     async function open() {
       if (trigger.disabled || guide.querySelector('.hall-preview')) return;
+      window.playSiteSound?.unlock?.();
       trigger.disabled = true;
       try {
         await Promise.all([...art.children].map(image => {
@@ -378,12 +380,14 @@
       function stopTicket() {
         cancelAnimationFrame(frame);
         frame = null;
+        window.playSiteSound?.stop('ticket-match');
         for (const button of stripsUI) window.playSiteSound?.stop(button);
       }
 
       function newTicket() {
         window.playSiteSound?.stopPreview();
         stopTicket();
+        window.playSiteSound?.('ticket-lift');
         live.textContent = '';
         pops = [];
         state = strips.map(() => ({ peel: 0 }));
@@ -623,7 +627,11 @@
             live.textContent = 'Strip ' + (i + 1) + '. ' + icons.join(', ') + '.';
           }
         });
-        if (finish === null && state.every(row => row.off != null)) finish = now;
+        if (finish === null && state.every(row => row.off != null)) {
+          finish = now;
+          // One recording keeps all four coin attacks aligned to the chest lights.
+          window.playSiteSound?.('ticket-match', 110 / stagger, instant ? 0 : beat / 1000);
+        }
         const elapsed = finish === null ? -1 : instant ? Infinity : now - finish;
         if (elapsed > beat) drawWinLine(elapsed);
         cells.forEach((symbol, i) => {
@@ -696,7 +704,8 @@
       }
 
       function reward() {
-        window.playSiteSound?.('jackpot');
+        // Reduced motion reveals the result immediately. Let the coin run finish first.
+        window.playSiteSound?.('jackpot', 1, reduced.matches ? .66 : 0);
         notice.textContent = 'JACKPOT';
         celebrate(board);
         again.hidden = false;
@@ -704,7 +713,10 @@
       }
 
       again.addEventListener('click', newTicket);
-      dialog.addEventListener('close', stopTicket, { once: true });
+      dialog.addEventListener('close', () => {
+        window.playSiteSound?.stop('ticket-lift');
+        stopTicket();
+      }, { once: true });
       dialog.showModal();
       newTicket();
     }
@@ -720,6 +732,7 @@
     hint(trigger, 'Level up');
     trigger.addEventListener('click', () => {
       let level = 1;
+      window.playSiteSound?.unlock?.();
       const { dialog, dismiss } = preview(trigger, 'Lucky Cat');
       const panel = element(dialog, 'div', 'charm-play');
       const stage = element(panel, 'div', 'charm-stage');
@@ -1171,6 +1184,7 @@
         if (dialog.open && !rest) frame = requestAnimationFrame(tick);
       }
       function stop() {
+        window.playSiteSound?.stop('dust-twinkle');
         clearTimeout(rest);
         rest = null;
         for (const animation of number.getAnimations()) animation.cancel();
@@ -1231,6 +1245,8 @@
       setLevel(level);
       action.autofocus = true;
       dialog.showModal();
+      // Start one continuous shimmer when the jar-hint animation begins.
+      window.playSiteSound?.('dust-twinkle', 1, reduced.matches ? 0 : .94);
     });
   }
   const group = guide.querySelector('.charms');

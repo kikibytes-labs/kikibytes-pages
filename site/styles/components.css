@@ -131,18 +131,6 @@
 /* Shared compositions */
 .section-heading { gap: 1rem; justify-content: space-between; margin-bottom: 1.75rem; }
 .section-heading h2 { margin-bottom: 0; }
-.split {
-  align-items: center;
-  display: grid;
-  gap: clamp(2rem, 6vw, 6rem);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.illustration {
-  background: radial-gradient(closest-side, #5ed58844, transparent);
-  display: grid;
-  justify-items: center;
-}
-.illustration img { width: min(90%, 375px); }
 
 /* A workbench framing the invitation */
 .lab-bench {
@@ -203,6 +191,12 @@
   width: 9.6%;
   height: 11.45%;
   transform: skewY(3.1deg);
+  z-index: 1;
+  transition: box-shadow .4s ease, color .18s ease, filter .4s ease;
+}
+.about-page .lab-scene.night .scope-screen {
+  filter: brightness(.88);
+  box-shadow: 0 0 .65rem color-mix(in srgb, currentColor 33%, transparent);
 }
 .liquid, .scope-screen { pointer-events: none; }
 .liquid {
@@ -232,7 +226,7 @@
 @media (prefers-reduced-motion: reduce) {
   .liquid, .glassware .scope-screen, .home-page .scope-screen { display: none; }
 }
-.scope-screen { color: #3cffff; }
+.scope-screen:not([color]) { color: #3cffff; }
 .scope-screen path {
   fill: none;
   stroke: currentColor;
@@ -583,27 +577,42 @@
 /* Each desk lamp is a light switch. Leave the glowing equipment visible at night. */
 .lab-scene {
   --lamp-x: 29.3%;
-  --lamp-y: 14%;
+  --lamp-y: 17%;
+  --bulb-size: 11% 8%;
   --glow-x: 37%;
   --glow-y: 52%;
 }
 .about-page .lab-scene {
   --lamp-x: 28%;
-  --lamp-y: 15%;
+  --lamp-y: 17.5%;
   --glow-x: 82%;
   --glow-y: 68%;
 }
 .projects-page .lab-scene {
   --lamp-x: 30.6%;
-  --lamp-y: 12.5%;
+  --lamp-y: 15.5%;
   --glow-x: 71%;
   --glow-y: 34%;
 }
 .contact-page .lab-scene {
   --lamp-x: 91.5%;
-  --lamp-y: 12%;
+  --lamp-y: 15.5%;
+  --bulb-size: 13% 9%;
   --glow-x: 42%;
   --glow-y: 47%;
+}
+.unlit-lamp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  filter: grayscale(1) brightness(.35) sepia(.45) hue-rotate(180deg) saturate(1.8);
+  --lamp-mask:
+    radial-gradient(ellipse var(--bulb-size) at var(--lamp-x) var(--lamp-y), #000 58%, transparent),
+    radial-gradient(ellipse 13% 18% at var(--lamp-x) calc(var(--lamp-y) + 5%), #000e 12%, transparent);
+  mask-image: var(--lamp-mask), radial-gradient(ellipse 19% 13% at var(--lamp-x) 89%, #0009, transparent);
+  transition: opacity .4s ease;
 }
 .lab-scene::after {
   background: radial-gradient(ellipse 64% 100% at var(--glow-x) var(--glow-y),
@@ -616,7 +625,7 @@
   position: absolute;
   transition: opacity .45s;
 }
-.lab-scene.night::after { opacity: 1; }
+.lab-scene.night::after, .night .unlit-lamp { opacity: 1; }
 /* A quiet pulse from the bulb, only while the lamp is on. */
 .lab-scene:not(.night)::before {
   content: "";
@@ -653,6 +662,7 @@
 }
 
 .lab-scene .lamp {
+  z-index: 2;
   top: var(--lamp-y);
   left: var(--lamp-x);
   width: 16%;
@@ -662,6 +672,11 @@
   transform: translate(-50%,-50%);
 }
 .lab-scene .lamp .play-hint { top: 100%; left: 65%; }
+.about-page .lamp .play-hint {
+  top: 50%;
+  left: calc(100% + .35rem);
+  transform: translateY(-50%);
+}
 .lab-scene .lamp::before {
   position: absolute;
   content: "";
@@ -973,12 +988,16 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
 }
 @media (max-width: 700px) {
   .studio-hero {
-    grid-template-rows: var(--hero-art-height) auto;
+    grid-template-rows: max-content auto;
     background: radial-gradient(ellipse at 50% 42%,#12326996,transparent 70%), var(--color-bg);
   }
   .studio-hero > .container { grid-row: 2; align-self: start; }
-  .lab-scene { width: 100%; }
-  .studio-scene, .lab-scene::after { mask-image: linear-gradient(#000 89%, transparent); }
+  /* Crop the painted space for desktop copy. Keep the controls and art on
+     the same canvas and let the full height of the scene set the first row. */
+  .lab-scene { width: 111%; }
+  .about-page .lab-scene { width: 107%; margin-right: -3%; }
+  .projects-page .lab-scene { width: 118%; }
+  .studio-scene, .lab-scene::after { mask-image: linear-gradient(#000 91%, transparent); }
   .studio-copy { padding: .75rem 0 1.35rem; width: 100%; text-align: center; }
   .studio-copy h1 { line-height: 1; }
   .studio-copy p { font-size: clamp(1rem, 4.4vw, 1.18rem); line-height: 1.45; margin: .85rem auto 1.1rem; max-width: 22em; }
@@ -1040,8 +1059,6 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
   .no-js .site-nav { flex-basis: 100%; font-size: .86rem; gap: .5rem; justify-content: space-between; }
   .no-js .site-nav a:last-child { border: 0; padding: 0; }
   .no-js .site-nav svg, .no-js .site-nav a::after { display: none; }
-  .split { gap: 1.25rem; grid-template-columns: minmax(0, 1fr); text-align: center; }
-  .illustration img { width: min(70%, 265px); }
   .studio-invite h2 { margin-bottom: .85rem; }
 }
 @media (max-width: 749px) {

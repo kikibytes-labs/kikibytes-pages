@@ -65,7 +65,10 @@ async function gameContent(response) {
         for (const [name, raw] of element.attributes) {
           let value = raw;
           if (tag === 'a' && name === 'href') value = gameUrl(raw, false);
-          else if (tag === 'img' && name === 'src') value = gameUrl(raw, true);
+          else if ((tag === 'img' && name === 'src') ||
+              (tag === 'details' && (name === 'data-card-src' || name === 'data-ball-src'))) {
+            value = gameUrl(raw, true);
+          }
           else if (!attributes.has(name)) {
             // Preserve the two exclusive pickers and the sample card announcement.
             const pickerGroup = tag === 'details' && name === 'name' && (raw === 'hall' || raw === 'dauber');
@@ -84,9 +87,11 @@ async function gameContent(response) {
     })
     .transform(response).text();
 
-  // Only use live markup compatible with the dauber and hall preview controls.
+  // Music is bundled with the studio shell. Wait for the matching hall lineup.
   if (headings !== 1 || inside || !mainClass.split(/\s+/).includes('hall-guide') ||
-      !result.includes('class="lucky-bottle"') || !result.includes('data-hall="classic-lucky-hall"')) {
+      !result.includes('class="lucky-bottle"') || !result.includes('class="hall-name"') ||
+      !result.includes('data-hall="royal-riches"') || !result.includes('data-card-src=') ||
+      !result.includes('class="call-slot"')) {
     throw new Error('Incompatible Lucky Hall content');
   }
   return '<div class="game-content' + (mainClass ? ' ' + mainClass : '') + '">' + result + '</div>';
@@ -150,7 +155,9 @@ async function serve(request, assets) {
         (await gameFile(path, 'text/css')).text()));
       // A studio release can precede the corresponding game release.
       // Keep the interactive fallback and its styles together in that window.
-      if (!styles[1].includes('.hall-guide') || !styles[1].includes('.window-sky') || !styles[1].includes('.hall-music')) {
+      if (!styles[1].includes('.hall-guide') || !styles[1].includes('.window-sky') ||
+          !styles[1].includes('.hall-name b') || !styles[1].includes('.card-frame') ||
+          !styles[1].includes('.call-slot')) {
         throw new Error('Incompatible Lucky Hall styles');
       }
       body = gameStyles(styles.join('\n'));

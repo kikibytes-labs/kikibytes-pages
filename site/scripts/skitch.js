@@ -17,8 +17,111 @@
   const seal = sample.querySelector('.ink-stamp');
   const collection = sample.querySelector('.earned-stamps');
   const stamps = [...collection.children];
+  const book = sample.querySelector('.passport-pages');
+  const map = book.querySelector('.coverage-map');
+  const toggle = sample.querySelector('.passport-map-toggle');
+  const cover = sample.querySelector('.passport-cover');
+  let glow, shake;
+  function stopHint() {
+    glow?.cancel();
+    shake?.cancel();
+  }
+  const mapStops = stops.map((stop, index) => {
+    const marker = stop.cloneNode(true);
+    marker.addEventListener('click', () => selectExit(index));
+    map.querySelector('.map-chart').append(marker);
+    return marker;
+  });
 
-  // Stack the summaries in one grid cell so the tallest one sets the height.
+  // Print the same milestones as the ride summary, with a slot for every station.
+  const milestones = [stamps[0], stamps[1], stamps.at(-1)].map(stamp => {
+    const print = stamp.cloneNode(true);
+    print.removeAttribute('aria-hidden');
+    book.querySelector('.passport-stamps').append(print);
+    return print;
+  });
+  const visits = route.map((name, index) => {
+    const slot = document.createElement('li');
+    const icon = stamps[index ? 3 : 2].querySelector('svg').cloneNode(true);
+    for (const path of icon.querySelectorAll('[data-stop-icon]')) {
+      if (Number(path.dataset.stopIcon) === index) path.removeAttribute('data-stop-icon');
+      else path.remove();
+    }
+    slot.append(icon, name);
+    book.querySelector('.station-stamps').append(slot);
+    return slot;
+  });
+
+  const stampNotes = book.querySelectorAll('.stamp-note');
+  const clues = [
+    ['Your first trip is in the log!', 'Finish your first ride.'],
+    ['Your first ride in this area.', 'Ride in a new area.'],
+    ['You rode the whole line!', 'Ride Harbor to Hilltop.'],
+    ['You boarded at Harbor.', 'Finish a ride from Harbor.'],
+    ...route.slice(1).map(name => ['You got off at ' + name + '.', 'Get off at ' + name + '.'])
+  ];
+  const prints = [...milestones, ...visits];
+  function stampCount(side) {
+    const group = side ? visits : milestones;
+    const count = group.filter(item => item.classList.contains('collected')).length;
+    return count + ' of ' + group.length + (side ? ' stations' : ' milestones');
+  }
+  prints.forEach((slot, index) => {
+    const side = index < milestones.length ? 0 : 1;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(...slot.childNodes);
+    slot.append(button);
+    button.addEventListener('click', () => {
+      const collected = slot.classList.contains('collected');
+      const active = button.getAttribute('aria-pressed') === 'true';
+      slot.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', String(!active));
+      stampNotes[side].textContent = active ? stampCount(side) : clues[index][collected ? 0 : 1];
+    });
+  });
+
+  // Illustrative timetable for this one sample journey, never saved to a real Log.
+  const minutes = [0, 4, 9, 16];
+  const notes = [
+    'Pick an exit on the map to finish this ride.',
+    'Caught the last few minutes of the flower market.',
+    'Best view of the lake is on the left, just before Park.',
+    'Made it to the overlook in time for sunset!'
+  ];
+  const entries = route.map((name, i) => {
+    const entry = document.createElement('li');
+    const time = document.createElement('span');
+    time.textContent = '6:' + (12 + minutes[i]);
+    entry.append(time, name);
+    book.querySelector('.ride-log ol').append(entry);
+    return entry;
+  });
+
+  function updateBook(index) {
+    milestones.forEach((print, i) => print.classList.toggle('collected', i === 2 ? index === lastStop : index > 0));
+    visits.forEach((print, i) => print.classList.toggle('collected', index > 0 && (i === 0 || i === index)));
+    for (const print of prints) {
+      const button = print.querySelector('button');
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', print.textContent.trim() + (print.classList.contains('collected') ? ', earned' : ', how to earn'));
+    }
+    stampNotes.forEach((note, side) => { note.textContent = stampCount(side); });
+    entries.forEach((entry, i) => {
+      entry.hidden = i > index;
+      entry.classList.toggle('passed', i > 0 && i < index);
+    });
+    book.querySelector('[data-duration]').textContent = index ? minutes[index] + ' min' : 'On board';
+    book.querySelector('[data-ride-note]').textContent = notes[index];
+    mapStops.forEach((marker, i) => marker.setAttribute('aria-pressed', String(i === index)));
+    map.querySelector('.ridden').setAttribute('stroke-dasharray', (100 * index / lastStop) + ' 101');
+    map.querySelector('[data-remaining]').textContent = index === lastStop
+      ? 'Line complete!' : route[index] + ' → ' + route[lastStop];
+    const missing = route.filter((_, i) => i !== 0 && i !== index);
+    map.querySelector('[data-unvisited]').textContent = index ? missing.join(' & ') : 'All four stations';
+  }
+
+  // Wider layouts reserve the tallest summary. On phones the ticket follows the copy.
   const trips = route.map((destination, index) => {
     const coverage = Math.round(100 * index / lastStop) + '%';
     const count = index === lastStop ? stamps.length : stamps.length - 1;
@@ -39,6 +142,7 @@
     if (Number(sample.dataset.exit) === index) return;
     if (!initial) window.playSiteSound?.('next-stop');
     const departing = sample.dataset.exit === '0';
+    const previousHeight = summary.offsetHeight;
     nextStop = index || 1;
     const destination = route[index];
     const { coverage, total } = trips[index];
@@ -50,19 +154,40 @@
     collection.setAttribute('aria-hidden', String(origin));
     stamps.at(-1).setAttribute('aria-hidden', String(index !== lastStop));
     trips.forEach((trip, i) => trip.message.setAttribute('aria-hidden', String(i !== index)));
+    if (!initial && !reducedMotionQuery.matches && summary.animate) {
+      summary.getAnimations().forEach(animation => animation.cancel());
+      const height = summary.offsetHeight;
+      if (height !== previousHeight) {
+        summary.animate({ height: [previousHeight + 'px', height + 'px'] },
+          { duration: 400, easing: 'cubic-bezier(.25,.65,.32,1)' });
+      }
+    }
     sample.querySelector('[data-total]').textContent = total;
     sample.querySelector('[data-exit-stamp]').textContent = origin ? '' : destination;
     sample.querySelector('[data-seal]').textContent = destination.toUpperCase();
+    updateBook(index);
+    stopHint();
+    if (!initial && !origin && !toggle.hidden && !sample.classList.contains('reading-passport') && cover.animate) {
+      const delay = 265;
+      glow = cover.animate({
+        filter: ['none', 'drop-shadow(0 0 14px #77eaffbf)', 'none']
+      }, { delay, duration: 885, easing: 'ease-in-out' });
+      if (!reducedMotionQuery.matches) {
+        shake = cover.animate({
+          transform: ['rotate(0)', 'rotate(3.6deg)', 'rotate(-2.7deg)', 'rotate(1.1deg)', 'rotate(0)']
+        }, { delay, duration: 560, easing: 'cubic-bezier(.28, .34, .52, 1)' });
+      }
+    }
     if (!seal.animate || reducedMotionQuery.matches) return;
     for (const item of [seal, ...stamps]) item.getAnimations().forEach(animation => animation.cancel());
     if (origin) return;
     stamps.forEach((stamp, i) => {
       if (stamp.getAttribute('aria-hidden') === 'true' || (!departing && i < 3)) return;
       stamp.animate([
-        { transform: 'scale(1.3) rotate(-9deg)', opacity: 0 },
-        { transform: 'scale(.94)', opacity: 1, offset: .72 },
+        { transform: 'translateY(-4px) scale(.84) rotate(-7deg)', opacity: 0 },
+        { transform: 'scale(1.05)', opacity: 1, offset: .7 },
         { transform: 'none' }
-      ], { delay: departing ? 100 + i * 95 : i === 3 ? 220 : 390, duration: 275, fill: 'backwards' });
+      ], { delay: departing ? 145 + i * 65 : i === 3 ? 165 : 290, duration: 310, fill: 'backwards' });
     });
     seal.animate([
       { transform: 'rotate(6deg) scale(1.6)', opacity: 0 },
@@ -76,9 +201,178 @@
   if (sampleLink) sampleLink.firstChild.textContent = 'Try a sample ride ';
   selectExit(0, true);
   picker.hidden = false;
-  sample.querySelector('.ride-prompt').textContent = 'Pick a stop on the Sunset Line to see which stamps you’d earn on your first ride.';
+  sample.querySelector('.ride-prompt').textContent = 'Travel from Harbor to any stop on the Sunset Line. Open your passport to see your stamps and track your progress.';
+
+  const pages = [...book.querySelectorAll('.passport-sheet')];
+  const tabs = [...book.querySelectorAll('.page-picker button')];
+  const viewer = sample.querySelector('.passport-view');
+  const front = cover.cloneNode(true);
+  viewer.append(front);
+  let page = 0;
+  let clearTurn;
+  // Copies are decorative only. Keep one set of SVG definitions and controls.
+  function pagePrint(sheet, parent = book) {
+    const print = sheet.cloneNode(true);
+    print.inert = true;
+    print.hidden = false;
+    print.removeAttribute('id');
+    print.setAttribute('aria-hidden', 'true');
+    print.classList.add('page-print');
+    parent.append(print);
+    return print;
+  }
+
+  function turnPage(index) {
+    if (index === page || !pages[index] || viewer.classList.contains('closing')) return;
+    clearTurn?.();
+    const forward = index > page;
+    const old = pages[page];
+    const next = pages[index];
+    old.hidden = true;
+    next.hidden = false;
+    tabs[page].setAttribute('aria-pressed', 'false');
+    tabs[index].setAttribute('aria-pressed', 'true');
+    page = index;
+    const animate = !reducedMotionQuery.matches && next.animate;
+    window.playSiteSound?.('page-flip', 1, animate ? .06 : 0, 'passport');
+    if (!animate) return;
+
+    // Keep the paper under the turning leaf flat. The two printed halves
+    // rotate about the binding, trading places when the leaf is edge-on.
+    const left = 'inset(0 50% 0 0)';
+    const right = 'inset(0 0 0 50%)';
+    const timing = { duration: 660, easing: 'cubic-bezier(.34,.05,.26,1)', fill: 'both' };
+    const angle = forward ? -1 : 1;
+    const flat = pagePrint(old);
+    const moving = pagePrint(old);
+    const restingSide = forward ? left : right;
+    flat.animate({
+      clipPath: [restingSide, restingSide],
+      filter: ['brightness(1)', 'brightness(.96)', 'brightness(.8)']
+    }, timing);
+    moving.animate([
+      { clipPath: forward ? right : left, transform: 'rotateY(0)', filter: 'brightness(1)' },
+      { clipPath: forward ? right : left, transform: 'rotateY(' + angle * 180 + 'deg)', filter: 'brightness(.6)' }
+    ], timing);
+    // The back of the turning page carries the incoming print.
+    const back = pagePrint(next);
+    const turning = back.animate([
+      { clipPath: forward ? left : right, transform: 'rotateY(' + -angle * 180 + 'deg)', filter: 'brightness(.59)' },
+      { clipPath: forward ? left : right, transform: 'rotateY(0)', filter: 'brightness(1)' }
+    ], timing);
+    clearTurn = () => {
+      turning.onfinish = null;
+      flat.remove();
+      moving.remove();
+      back.remove();
+      clearTurn = null;
+    };
+    turning.onfinish = clearTurn;
+  }
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => turnPage(i)));
+  let start;
+  book.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  book.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > 2 * Math.abs(end.clientY - start.clientY)) {
+      turnPage(page - Math.sign(dx));
+    }
+    start = null;
+  });
+  // Lift the closed book from its actual location, then open along the spine.
+  function animateCover(closing) {
+    const animate = !reducedMotionQuery.matches && viewer.animate;
+    const delay = closing ? .16 : .22;
+    window.playSiteSound?.('passport-cover', 1, animate ? delay : 0, 'passport');
+    if (!animate) return;
+    const origin = cover.getBoundingClientRect();
+    const angle = getComputedStyle(cover).rotate;
+    const dx = origin.left + origin.width / 2 - innerWidth / 2;
+    const dy = origin.top + origin.height / 2 - innerHeight / 2;
+    // The cover in the stack is shorter in proportion than the open book.
+    const scaleX = cover.offsetWidth / front.offsetWidth;
+    const scaleY = cover.offsetHeight / front.offsetHeight;
+    const timing = { duration: closing ? 620 : 960, easing: 'cubic-bezier(.33,.04,.27,1)', direction: closing ? 'reverse' : 'normal' };
+    // The first left-hand page is printed on the back of the rotating cover.
+    const lining = book.cloneNode(false);
+    lining.classList.add('passport-lining');
+    lining.inert = true;
+    pagePrint(pages[page], lining);
+    viewer.insertBefore(lining, front);
+    const hinge = .37;
+    front.animate([
+      { transform: 'rotateY(0)' },
+      { transform: 'rotateY(0)', offset: hinge },
+      { transform: 'rotateY(-180deg)' }
+    ], timing);
+    lining.animate([
+      { transform: 'rotateY(180deg)' },
+      { transform: 'rotateY(180deg)', offset: hinge },
+      { transform: 'rotateY(0)' }
+    ], timing);
+    const half = 'inset(-22% -22% -26% 50%)';
+    book.animate([
+      { clipPath: half, opacity: 0 },
+      { clipPath: half, opacity: 0, offset: .29 },
+      { clipPath: half, opacity: 1, offset: hinge },
+      { clipPath: half, opacity: 1 }
+    ], timing);
+    const flight = viewer.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + ') scale(' + scaleX + ',' + scaleY + ') translateX(-23.75%)', easing: 'ease-in-out' },
+      { transform: 'translateX(-19%) rotate(-2deg) scale(.98)', offset: hinge },
+      { transform: 'none' }
+    ], timing);
+    flight.addEventListener('finish', () => lining.remove());
+    flight.addEventListener('cancel', () => lining.remove());
+    return flight;
+  }
+
+  function finishClose() {
+    // The dialog's close event can arrive a frame after the flying cover disappears.
+    sample.classList.remove('reading-passport');
+    viewer.classList.remove('closing');
+    viewer.close();
+    toggle.focus({ preventScroll: true });
+  }
+  function closeBook() {
+    if (viewer.classList.contains('closing')) return;
+    clearTurn?.();
+    viewer.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    viewer.classList.add('closing');
+    const flight = animateCover(true);
+    if (flight) flight.onfinish = finishClose;
+    else finishClose();
+  }
+  toggle.hidden = !viewer.showModal;
+  toggle.addEventListener('click', () => {
+    stopHint();
+    viewer.showModal();
+    sample.classList.add('reading-passport');
+    animateCover(false);
+  });
+  viewer.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeBook();
+  });
+  viewer.querySelector('.close-passport').addEventListener('click', closeBook);
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) closeBook();
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      turnPage(page + (event.key === 'ArrowRight' ? 1 : -1));
+      tabs[page].focus({ preventScroll: true });
+    }
+  });
   reducedMotionQuery.addEventListener('change', () => {
     if (reducedMotionQuery.matches) {
+      stopHint();
+      clearTurn?.();
       for (const item of [seal, ...stamps]) item.getAnimations?.().forEach(animation => animation.cancel());
     }
   });
@@ -88,6 +382,65 @@
 
   function setupBus(windowFrame) {
     const city = windowFrame.querySelector('.city-lights');
+    // A direct copy keeps every moving part animated as it enters from the
+    // right. Share the gradient and rooftop mask with the opening scene.
+    const valley = city.querySelector('.valley');
+    if (valley) {
+      const returning = valley.cloneNode(true);
+      returning.querySelector('defs').remove();
+      returning.classList.add('return-pass');
+      city.append(returning);
+    }
+    // Aim once as the flyer opens its mouth. Both the shot and the damage
+    // travel in the panorama's coordinates, even if someone pulls the cord.
+    const source = windowFrame.querySelector('.fire-source');
+    const impact = city.querySelector('.impact-site');
+    function breatheFire() {
+      if (!impact?.animate || reducedMotionQuery.matches) return;
+      const matrix = impact.ownerSVGElement.getScreenCTM();
+      if (!matrix) return;
+      const mouth = source.getBoundingClientRect();
+      const start = new DOMPoint(mouth.x + mouth.width/2, mouth.y + mouth.height/2).matrixTransform(matrix.inverse());
+      const roofs = [[76,444], [182,550], [328,428], [533,497], [669,392], [752,503],
+        [881,454], [1052,604], [1206,536], [1293,497], [1394,541], [1572,441],
+        [1753,489], [1890,402], [1985,474], [2090,424]];
+      let best = Infinity, x, y;
+      for (const [roofX, roofY] of roofs) {
+        const left = roofX + Math.round((start.x - 172 - roofX) / 2172) * 2172;
+        const top = roofY - 362;
+        const distance = Math.hypot(start.x - 172 - left, start.y + 128 - top);
+        if (distance < best && top > start.y + 28 && left < start.x - 65) {
+          best = distance;
+          x = left;
+          y = top;
+        }
+      }
+      if (!Number.isFinite(best)) return;
+      impact.setAttribute('transform', `translate(${x} ${y})`);
+      const dx = start.x - x, dy = start.y - y;
+      const shot = impact.querySelector('.fireball');
+      shot.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: 1 },
+        { transform: `translate(${dx*.48}px,${dy*.63}px)`, opacity: 1, offset: .5 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 390 });
+      const burst = (selector, duration, frames) => impact.querySelector(selector).animate(frames, {duration, delay: 385});
+      burst('.impact-bits', 540, [
+        { transform: 'scale(.25)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 1 },
+        { transform: 'translateY(42px) scale(1.7)', opacity: 0 }
+      ]);
+      burst('.impact-flames', 1720, [
+        { transform: 'scale(.4)', opacity: .8 }, { transform: 'scale(1.35)', opacity: 1, offset: .12 },
+        { transform: 'scale(.9,.72)', opacity: 1 }, { transform: 'scale(1,.9)', opacity: .85 },
+        { transform: 'scale(.7,.1)', opacity: 0 }
+      ]);
+      burst('.impact-smoke', 2110, [
+        { transform: 'scale(.3)', opacity: 0 }, { transform: 'translateY(-24px)', opacity: .68 },
+        { transform: 'translate(35px,-96px) scale(1.6)', opacity: 0 }
+      ]);
+    }
+    source?.addEventListener('animationstart', breatheFire);
+    source?.addEventListener('animationiteration', breatheFire);
     const display = windowFrame.querySelector('.bus-sign');
     const strip = windowFrame.querySelector('.bus-route');
     const markers = route.map(station => {
@@ -100,7 +453,7 @@
     const cord = windowFrame.querySelector('.stop-cord');
     const grip = cord.querySelector('.cord-grip');
     const rope = cord.querySelector('path');
-    let drag, travel, releaseFrame, rideFrame;
+    let drag, travel, releaseFrame;
     let dragged = false;
     // Leave the invitation readable even with the cord fully extended.
     const hasOverlay = matchMedia('(min-width: 960px)');
@@ -142,6 +495,20 @@
         windowFrame.classList.toggle('at-rest', !entry.isIntersecting);
       }, { rootMargin: '80px 0px' });
       observer.observe(windowFrame);
+
+      // Trigger on either side of the heading. The zones overlap so the
+      // first buildings stay down until the whole scene leaves the window.
+      const serpent = city.querySelector('.roof-serpent');
+      if (serpent) {
+        function strikeAt(stage, inset) {
+          const crossing = new IntersectionObserver(([entry]) => {
+            serpent.classList.toggle(stage, entry.isIntersecting);
+          }, { root: windowFrame, rootMargin: `0px -${inset}% 0px 0px` });
+          crossing.observe(serpent);
+        }
+        strikeAt('sweeping', hasOverlay.matches ? 28 : 36);
+        strikeAt('crushing', hasOverlay.matches ? 78 : 68);
+      }
     }
 
     if (!grip.animate) return;
@@ -173,9 +540,11 @@
 
     function requestStop() {
       release();
-      cancelAnimationFrame(rideFrame);
-      const motion = city.getAnimations?.()[0];
-      const speed = motion?.playbackRate ?? 1;
+      // Extra pulls during the approach belong to the same stop.
+      if (cord.hasAttribute('aria-disabled')) return;
+      cord.setAttribute('aria-disabled', 'true');
+      const motion = city.getAnimations?.().find(animation => animation.animationName === 'city-ride');
+      const moving = motion?.updatePlaybackRate && !reducedMotionQuery.matches;
       const start = performance.now();
       const arrival = nextStop;
       nextStop = (nextStop + 1) % route.length;
@@ -183,23 +552,36 @@
       display.textContent = 'Stop requested';
       window.playSiteSound?.('bus-ding');
 
-      // Coast to a halt, show the next stop, then accelerate again.
+      // Coast for a second, brake gently and let the bus settle before
+      // changing the sign. Ease both ends of each speed change.
+      const coast = 1000;
+      const braking = 3200;
+      const announce = moving ? coast + braking + 250 : 1500;
+      const depart = announce + 2000;
+      const acceleration = moving ? 2600 : 0;
+      const ease = t => (1 - Math.cos(Math.PI * t)) / 2;
+
       function ride(now) {
-        const elapsed = Math.max(0, now - start);
-        if (elapsed >= 1500 && display.classList.contains('requested')) {
+        const elapsed = now - start;
+        if (moving && !reducedMotionQuery.matches && elapsed >= coast) {
+          const rate = elapsed < depart
+            ? 1 - ease(Math.min(1, (elapsed - coast) / braking))
+            : ease(Math.min(1, (elapsed - depart) / acceleration));
+          if (motion.playbackRate !== rate) motion.updatePlaybackRate(rate);
+        }
+        if (elapsed >= announce && display.classList.contains('requested')) {
           display.classList.remove('requested');
           display.textContent = route[arrival];
           markers.forEach((marker, i) => marker.classList.toggle('current-stop', i === arrival));
         }
-        if (motion?.updatePlaybackRate && !reducedMotionQuery.matches) {
-          const rate = elapsed < 1500 ? speed * (1 - elapsed / 1500) ** 2
-            : Math.min(1, Math.max(0, elapsed - 3500) / 1500) ** 2;
-          if (motion.playbackRate !== rate) motion.updatePlaybackRate(rate);
+        if (elapsed < depart + acceleration) {
+          requestAnimationFrame(ride);
+        } else {
+          display.textContent = 'Sunset Line';
+          cord.removeAttribute('aria-disabled');
         }
-        if (elapsed < 5000) rideFrame = requestAnimationFrame(ride);
-        else display.textContent = 'Sunset Line';
       }
-      rideFrame = requestAnimationFrame(ride);
+      requestAnimationFrame(ride);
     }
   }
 

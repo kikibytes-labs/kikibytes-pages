@@ -30,12 +30,13 @@
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=31">
-    <link rel="stylesheet" href="/styles/pages.css?v=48">
-    <script src="/scripts/sounds.js?v=7" defer></script>
-    <script src="/scripts/site.js?v=31" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=34">
+    <link rel="stylesheet" href="/styles/pages.css?v=147">
+    <script src="/scripts/sounds.js?v=17" defer></script>
+    <script src="/scripts/site.js?v=47" defer></script>
     <script src="/scripts/bench.js?v=10" defer></script>
-    <script src="/scripts/robot.js?v=10" defer></script>
+    <script src="/scripts/robot.js?v=50" defer></script>
+    <script src="/scripts/clues.js?v=8" defer></script>
     <script src="/scripts/catalog.js?v=4" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
@@ -85,34 +86,315 @@
               <path d="M1297 885l57 -1" stroke-width="12"/>
               <path d="M951 884l55 1" stroke-width="12"/>
             </svg>
-            <svg class="robot-display" viewBox="0 0 1609 977" aria-hidden="true">
+            <svg class="kiki-xray" viewBox="0 0 1609 977" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <path id="kiki-tabby" d="M609 211Q580 82 626 110L650 129Q647 10 729 120Q801 110 825 169L839 166 858 215Q886 204 903 168Q929 104 975 106Q999 123 970 143Q980 179 937 201C924 251 860 320 815 365L796 432Q851 471 812 480L730 477L692 552L670 546L648 619Q655 654 625 659H586Q567 641 590 594L604 552Q560 577 479 531Q461 510 424 503C355 484 412 368 489 396Q523 404 537 456Q545 482 570 481Q595 429 671 354L680 339L621 322L643 315Q614 314 601 297L625 275L598 273L608 238L596 248Z"/>
+                <clipPath id="kiki-fur"><use href="#kiki-tabby"/></clipPath>
+                <filter id="kiki-film" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .04  -.16 -.22 -.04 0 .60  -.08 -.19 -.08 0 .87  0 0 0 1 0"/></filter>
+                <pattern id="kiki-lines" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H7" stroke="#adffff" stroke-opacity=".24" stroke-width="2"/></pattern>
+                <linearGradient id="kiki-gold" x2=".25" y2="1">
+                  <stop stop-color="#fff5aa"/>
+                  <stop offset=".5" stop-color="#ffbe3c"/>
+                  <stop offset="1" stop-color="#ee6832"/>
+                </linearGradient>
+                <path id="kiki-minnow" d="M-38 0Q-4-33 25-7L42-19V19L25 7Q-4 33-38 0Z"/>
+                <g id="kiki-fish" stroke="#102548" stroke-width="4">
+                  <use href="#kiki-minnow" fill="url(#kiki-gold)"/>
+                  <circle cx="-19" cy="-2" r="3.8" stroke="none" fill="#251b41"/>
+                  <path d="M-8-13Q-2 0-8 13M4-12Q11-2 4 12" fill="none" stroke="#fff7b7" stroke-width="5"/>
+                </g>
+              </defs>
+              <g class="kiki-film">
+                <g clip-path="url(#kiki-fur)">
+                  <image href="/assets/banners/robot.webp" width="1609" height="977" filter="url(#kiki-film)"/>
+                  <use href="#kiki-tabby" fill="#101858" opacity=".45"/>
+                  <use href="#kiki-tabby" fill="url(#kiki-lines)"/>
+                  <g fill="none" stroke="#afffff">
+                    <path d="M626 333Q754 352 821 319M754 213L666 268M753 213Q780 277 823 247T831 176Z" stroke-width="8"/>
+                    <path d="M817 340L890 227 940 153M693 383 712 429 772 459M669 515 607 633" stroke-width="17"/>
+                    <path d="M632 483Q558 573 503 482T434 445" stroke-dasharray="10 10" stroke-width="19"/>
+                    <g stroke-width="6" fill="#77d6ff"><circle cx="890" cy="227" r="15"/><circle cx="712" cy="429" r="16"/><circle cx="615" cy="610" r="12"/></g>
+                    <path d="M947 149l26-28m-31 32 27 6m-198 297 34-4m-33 9 29 7M710 296l37-24m-24 37 37-27M612 635l-19 11m23-10 10 12" stroke-width="7"/>
+                  </g>
+                  <path d="M646 393C680 377 711 431 696 468C685 509 655 526 613 497Q566 465 646 393Z" fill="#072252" stroke="#58f6fa" stroke-width="4"/>
+                  <g transform="translate(659 421) rotate(9) scale(.79)"><use class="swimming-fish" href="#kiki-fish"/></g>
+                  <g transform="translate(647 452) rotate(-8) scale(-.92 .92)"><use class="swimming-fish" href="#kiki-fish"/></g>
+                  <g transform="translate(640 483) rotate(13) scale(.82)"><use class="swimming-fish" href="#kiki-fish"/></g>
+                </g>
+                <use class="xray-edge" href="#kiki-tabby" stroke="#6cffff" stroke-width="4" fill="none"/>
+              </g>
+            </svg>
+            <svg class="robot-display" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 1609 977" aria-hidden="true">
               <defs>
                 <radialGradient id="screen">
                   <stop offset="78%" stop-color="#10102b"/>
                   <stop offset="100%" stop-color="#10102b" stop-opacity="0"/>
                 </radialGradient>
-                <path id="heart-eye" d="M-35-19h9v-9h18v9H8v-9h18v9h9V8H26v9h-9v9H8v9H-8v-9h-9v-9h-9V8h-9z"/>
+                <linearGradient id="hamster-coat" x2=".35" y2="1">
+                  <stop stop-color="#ffe499"/>
+                  <stop offset=".5" stop-color="#ffab46"/>
+                  <stop offset="1" stop-color="#d9602a"/>
+                </linearGradient>
               </defs>
               <g transform="translate(1140 328) rotate(12) skewX(-7)">
                 <rect x="-131" y="-73" width="262" height="146" rx="45" fill="url(#screen)"/>
-                <g class="robot-love" fill="#ff688d">
-                  <use href="#heart-eye" x="-65" y="-8"/>
-                  <use href="#heart-eye" x="65" y="-8"/>
-                  <path d="M-22 28h10v8h24v-8h10v10h-8v7h-28v-7h-8z"/>
+                <g class="robot-night-vision">
+                  <rect x="-108" y="-41" width="216" height="67" rx="25" fill="#12354b" stroke="#64ffb5" stroke-width="9"/>
+                  <g class="scanner-eyes" fill="#8affa9">
+                    <rect x="-66" y="-27" width="21" height="38" rx="8"/>
+                    <rect x="38" y="-27" width="21" height="38" rx="8"/>
+                  </g>
+                  <path d="M-21 44h40" stroke="#8affa9" stroke-width="9"/>
+                  <path class="signal-skip" d="M-109-7h65v8h-65Zm120-9h85v9H11Zm55 38h35v7H66Z" fill="#ff8b9e"/>
                 </g>
-                <g class="robot-wink" fill="#66ffed">
-                  <rect x="-74" y="-32" width="21" height="58" rx="6"/>
-                  <path d="m45 0 12-12 10-10 25 25-8 9-17-17-15 15zm-67 28h10v8h24v-8h10v10h-8v7h-28v-7h-8z"/>
-                  <path fill="#ff84af" d="M-95 27h26v9h-26zm160 0h26v9H65z"/>
+                <g class="robot-count">
+                  <use href="#kiki-fish" transform="translate(-51 0) scale(1.2)"/>
+                  <path d="M19-10 44 15M19 15 44-10M68-25h35V0H78h25v25H68" fill="none" stroke="#8ffbff" stroke-width="10"/>
+                </g>
+                <g class="robot-bashful" fill="none" stroke="#8cfff4">
+                  <g class="robot-surprise">
+                    <g fill="#10102b" stroke-width="11">
+                      <circle cx="-66" cy="-13" r="25"/>
+                      <circle cx="66" cy="-13" r="25"/>
+                    </g>
+                    <ellipse cy="29" rx="11" ry="14" stroke-width="9"/>
+                  </g>
+                  <g class="robot-squint">
+                    <path d="M-90-35-51-12-90 7M90-35 51-12 90 7" stroke-width="15"/>
+                    <path d="M-28 32q7-14 14-3t14 0 14 0 14-3" stroke-width="9"/>
+                  </g>
+                  <path class="robot-blush" d="M-99 26h25m148 0h25" stroke="#ff709f" stroke-width="16"/>
                 </g>
                 <g class="robot-signal" fill="#ffcc54">
                   <path d="M-91-10h12v20h-12zM-69-26h12v52h-12zM-47-13h12v26h-12zM-25-40h12v80h-12zM-3-24H9v48H-3zM19-10h12v20H19zM41-30h12v60H41zM63-23h12v46H63zM85-10h12v20H85z"/>
                 </g>
               </g>
             </svg>
+            <svg class="robot-xray" viewBox="0 0 1609 977" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <path id="robot-shell" d="M969 144Q986 143 984 123C1011 113 1034 140 1014 167L1029 201Q1047 195 1053 212C1169 106 1391 171 1428 329 1478 396 1421 478 1358 483Q1409 492 1417 547C1464 573 1474 653 1435 693Q1413 748 1351 754Q1383 795 1387 840 1406 865 1400 899C1347 916 1223 912 1168 899L1168 858Q1166 817 1184 785L1186 746H1111L1118 785Q1137 815 1135 851L1138 891Q1079 919 905 901 900 869 918 835 917 776 965 734Q904 730 883 683C842 642 857 574 889 550L908 522Q898 502 947 474Q977 451 1024 461 971 438 961 403C914 361 947 272 1006 246Q987 233 1008 214L991 176Q973 176 967 163Z"/>
+                <clipPath id="scan-silhouette"><use href="#robot-shell"/></clipPath>
+                <filter id="blue-film" color-interpolation-filters="sRGB">
+                  <feColorMatrix values="0 0 0 0 .018   -.13 -.16 -.04 0 .46   -.1 -.14 -.04 0 .61   0 0 0 1 0"/>
+                </filter>
+                <pattern id="scan-lines" width="8" height="8" patternUnits="userSpaceOnUse">
+                  <path d="M0 1H8" stroke="#72eeff" stroke-opacity=".15" stroke-width="2"/>
+                </pattern>
+                <g id="rotor" stroke="#6aeeff" fill="#06254e">
+                  <circle r="36" stroke-width="5"/>
+                  <circle r="26" stroke-width="8" stroke-dasharray="9 11.42" stroke-linecap="butt" class="motor-spin"/>
+                  <circle r="11" stroke-width="4" fill="#c0ffff"/>
+                </g>
+                <g id="armature">
+                  <path d="M975 508Q867 594 943 661" stroke="#062950" stroke-width="39"/>
+                  <path d="M975 508Q867 594 943 661" stroke="#4acde9" stroke-width="28" stroke-dasharray="3 12" stroke-linecap="butt"/>
+                  <path d="M944 654l38-9 24-18 23 7m-84 24 31 13 31 8m-67-13 18 29 23 10" stroke="#94efff" stroke-width="10"/>
+                  <path d="M982 646h.1M976 671h.1M958 695h.1" stroke="#1499c6" stroke-width="17"/>
+                  <use href="#rotor" transform="translate(975 508) scale(.89)"/>
+                  <use href="#rotor" transform="translate(938 655) scale(.65)"/>
+                </g>
+                <g id="boot-motor">
+                  <path d="M1067 720l-33 106-58 36" stroke="#051b43" stroke-width="45"/>
+                  <path d="M1057 725l-23 75m42-70-23 75m-60 35-27 15m38 1-29 16" stroke="#69dff8" stroke-width="8"/>
+                  <path d="M1028 765l50-2-55 16 50-2-54 16 50-2" stroke="#96fdff" stroke-width="5"/>
+                  <path d="M939 847q52-44 117-11l37 42h26" stroke="#1eadd4" stroke-width="5"/>
+                  <use href="#rotor" transform="translate(1031 826) scale(.78)"/>
+                  <path d="M950 884h56" stroke="#9dffff" stroke-width="12"/>
+                </g>
+                <path id="power-bus" d="M1103 574 1027 500 975 508Q867 594 938 655M1146 580 1265 525 1341 523Q1449 609 1378 670M1097 640 1067 720 1031 826 964 875M1150 640 1238 719 1274 826 1341 875M1122 571V484L1053 436M1139 571V484L1238 465"/>
+                <radialGradient id="motor-depth">
+                  <stop stop-color="#147794"/>
+                  <stop offset=".73" stop-color="#093556"/>
+                  <stop offset="1" stop-color="#081434"/>
+                </radialGradient>
+              </defs>
+              <g class="motor-window">
+                <g clip-path="url(#scan-silhouette)">
+                  <image href="/assets/banners/robot.webp" width="1609" height="977" filter="url(#blue-film)"/>
+                  <use href="#robot-shell" fill="url(#scan-lines)"/>
+                  <g fill="none" stroke="#4edaf8" stroke-width="5">
+                    <path d="M994 148l46 104 48 18m-70-47 20-9m-25-6 19-8m-27-7 19-8M1070 226l46-25 22 4m130 32 68 15 43 51M1292 377l66 14M1285 398l38 8 19 31 40 8M1010 399l23 31 64 17 26 34m-118-97 15 45 54 25m101 10 79 11 52-37"/>
+                    <path d="M1072 269Q1006 327 1046 377L1098 400M1258 416l50 6 30 41" stroke="#91fbff" stroke-dasharray="6 13"/>
+                    <g transform="translate(1390 393) rotate(15) scale(.62 1)">
+                      <circle r="73" stroke="#238ab4" stroke-width="13"/>
+                      <circle r="66" stroke-width="6"/>
+                      <use href="#rotor" transform="scale(1.45)"/>
+                    </g>
+                    <use href="#rotor" transform="translate(993 148) scale(.6)"/>
+                    <path d="M1025 240C1108 136 1325 159 1401 290M998 427Q1112 491 1309 484M1063 486Q1146 514 1255 502M1070 704Q1140 741 1216 701M1083 718Q1140 749 1202 717" stroke-width="3"/>
+                    <path d="M987 356C992 319 1015 271 1044 244C1060 229 1077 227 1101 228C1145 229 1216 244 1254 260C1286 273 1300 287 1292 325C1287 350 1279 382 1266 405C1253 430 1233 437 1198 432C1158 426 1056 402 1023 394C992 386 984 377 987 356Z" fill="#061735" stroke="#7ff9ff" stroke-width="6"/>
+                    <path d="M1051 267q18-18 44-19m19 1 12 1m124 149q13-19 19-44" stroke="#c4faff" stroke-width="8"/>
+                    <use href="#armature"/>
+                    <use href="#armature" transform="translate(2316 15) scale(-1 1)"/>
+                    <use href="#boot-motor"/>
+                    <use href="#boot-motor" transform="translate(2305 0) scale(-1 1)"/>
+                    <use href="#power-bus" stroke="#1ab4d1" stroke-width="6"/>
+                    <use href="#power-bus" stroke="#caffff" stroke-dasharray="13 81" stroke-width="7" class="motor-current"/>
+                  </g>
+                </g>
+                <use href="#robot-shell" fill="none" stroke="#74edff" stroke-width="4"/>
+                <g transform="translate(1222 194) rotate(9)">
+                  <rect x="-55" y="-18" width="110" height="36" rx="9" fill="#081339" stroke="#65cbe5" stroke-width="4"/>
+                  <path d="M62-6V6" stroke="#b1faff" stroke-width="7"/>
+                  <path class="motor-charge" d="M-44 0H44" stroke="#68ffb9" stroke-width="18" stroke-dasharray="12 7" stroke-linecap="butt"/>
+                </g>
+                <g transform="translate(1129 593) scale(1.19)">
+                  <circle r="90" fill="url(#motor-depth)" stroke="#081637" stroke-width="10"/>
+                  <g class="hamster-wheel">
+                    <path d="M0-80V80M-80 0H80M-57-57 57 57M-57 57 57-57" stroke="#2486a0" stroke-width="6"/>
+                    <circle r="77" fill="none" stroke="#48bbd5" stroke-width="11" stroke-dasharray="4 15" stroke-linecap="butt"/>
+                    <circle r="13" fill="#84fff8" stroke="#084b76" stroke-width="6"/>
+                  </g>
+                  <circle r="86" fill="none" stroke="#75faff" stroke-width="7"/>
+                  <path d="M-76-41A86 86 0 0 1 32-80" fill="none" stroke="#efffff" stroke-width="5"/>
+                  <!-- Each pair of paws follows the curve of the running surface. -->
+                  <g stroke="#57253d" stroke-width="4" fill="#ffbf88">
+                    <path d="M-42 58Q0 85 44 57" fill="none" stroke="#072b56" stroke-width="6" opacity=".6"/>
+                    <g class="hamster-run">
+                      <circle cx="-55" cy="19" r="9" fill="#fff1cb"/>
+                      <circle cx="33" cy="-26" r="12" fill="#ef9050"/>
+                      <path d="M-56 27C-61-2-43-19-9-18C12-39 47-34 54-7Q56 0 63 5C73 23 49 43 22 47C-16 57-50 54-56 27Z" fill="url(#hamster-coat)"/>
+                      <path d="M-38 45C-10 45-8 28 10 19C27 10 42 19 60 5C75 22 48 41 19 45Q-18 54-38 45" fill="#fff0d5" stroke="none"/>
+                      <path d="M-45 6Q-40-6-27-6M-18-10L-14-2" stroke="#f7a039" stroke-width="6" fill="none"/>
+                      <circle cx="-2" cy="-22" r="15" fill="#ffb75e"/>
+                      <circle cx="-2" cy="-22" r="9" fill="#f98282" stroke="none"/>
+                      <ellipse cx="27" cy="-6" rx="8" ry="10" fill="#311932" stroke="none"/>
+                      <circle cx="29" cy="-9" r="3.4" fill="white" stroke="none"/>
+                      <ellipse cx="17" cy="10" rx="10" ry="5" fill="#ff947e" stroke="none"/>
+                      <path d="M55 4Q60-1 66 4L61 9Z" fill="#401939" stroke-width="2"/>
+                      <path d="M61 10Q55 22 45 14" stroke-width="3" fill="none"/>
+                      <path d="M9-24L16-26M-47 1L-44-3" stroke="#fff1b6" stroke-width="4"/>
+                    </g>
+                    <g class="hamster-stride">
+                      <path stroke="#bd592a" stroke-width="3" d="M-48 35Q-51 48-36 56L-26 62Q-17 63-17 51C-13 24-39 16-48 35" fill="#ffb356"/>
+                      <path d="M-43 51Q-36 50-23 56Q-12 64-24 68Q-41 67-43 51Z"/>
+                    </g>
+                    <g class="hamster-stride hamster-front">
+                      <path d="M16 39Q19 61 38 60Q50 56 44 46Q42 42 35 42L32 37" fill="#ffefc4"/>
+                      <path d="M32 53Q41 43 48 46Q58 52 45 60Q35 64 32 53Z"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g clip-path="url(#scan-silhouette)">
+                <use class="power-surge" href="#power-bus" fill="none" stroke="#d5ffff" stroke-width="11"/>
+              </g>
+            </svg>
+            <svg class="robot-hatch" viewBox="0 0 1609 977" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <path id="hatch-rim" d="M1072 523Q1044 525 1033 574L1027 605Q1020 646 1064 646L1179 648Q1215 647 1216 606L1219 562Q1220 529 1186 527Z"/>
+                <clipPath id="glove-tip">
+                  <path d="M985 583Q1014 592 1028 613C1045 618 1057 632 1055 650Q1054 670 1031 675H985Z"/>
+                </clipPath>
+                <radialGradient id="door-cream" cx=".54" cy=".37" r=".68">
+                  <stop stop-color="#fff3bb"/>
+                  <stop offset=".66" stop-color="#ffdeaa"/>
+                  <stop offset="1" stop-color="#f4be9f"/>
+                </radialGradient>
+                <clipPath id="hatch-opening"><use href="#hatch-rim"/></clipPath>
+                <linearGradient id="scan-ray" x1="1" x2="0">
+                  <stop stop-color="#acffff" stop-opacity=".92"/>
+                  <stop offset=".52" stop-color="#43faff" stop-opacity=".42"/>
+                  <stop offset="1" stop-color="#31cfff" stop-opacity=".12"/>
+                </linearGradient>
+                <radialGradient id="scan-flare">
+                  <stop stop-color="#fff"/>
+                  <stop offset=".28" stop-color="#89ffff" stop-opacity=".9"/>
+                  <stop offset="1" stop-color="#24ffff" stop-opacity="0"/>
+                </radialGradient>
+                <clipPath id="hatch-sill">
+                  <path d="M0 0H1250V592L1216 606Q1215 644 1179 645L1064 643Q1056 643 1054 639Q1047 615 1000 610H970V977H0Z"/>
+                </clipPath>
+                <linearGradient id="violet-case" x2=".1" y2="1"><stop stop-color="#a58dff"/><stop offset="1" stop-color="#6847bf"/></linearGradient>
+              </defs>
+              <use href="#hatch-rim" fill="#201439" stroke="#8c4f4a" stroke-width="7"/>
+              <g clip-path="url(#hatch-opening)">
+                <path d="M1031 629Q1041 527 1087 536L1188 539Q1212 542 1213 559" fill="none" stroke="#9e5258" stroke-width="8"/>
+                <g class="paw-door">
+                  <rect x="1018" y="518" width="210" height="130" fill="url(#door-cream)"/>
+                  <g fill="#ff7900" stroke="#fff2b5" stroke-width="1.5">
+                    <ellipse cx="1092" cy="569" rx="12" ry="14.5" transform="rotate(-8 1092 569)"/>
+                    <ellipse cx="1118" cy="551" rx="12" ry="15" transform="rotate(12 1118 551)"/>
+                    <ellipse cx="1147" cy="553" rx="12" ry="15" transform="rotate(17 1147 553)"/>
+                    <ellipse cx="1168" cy="575" rx="12" ry="15" transform="rotate(29 1168 575)"/>
+                    <path d="M1093 601C1094 588 1110 570 1127 570S1160 589 1160 602Q1159 623 1136 618C1118 613 1093 628 1093 601Z"/>
+                  </g>
+                  <path d="M1018 645H1228" stroke="#cd896a" stroke-width="5"/>
+                  <path d="M1018 641H1228" stroke="#fff3c9" stroke-width="3"/>
+                </g>
+              </g>
+              <use href="#hatch-rim" fill="none" stroke="#854840" stroke-width="5"/>
+              <g clip-path="url(#hatch-sill)">
+                <g class="hamster-peek" stroke="#60233a" stroke-width="6">
+                  <path d="M1068 663Q1056 559 1125 559T1194 663Z" fill="url(#hamster-coat)"/>
+                  <ellipse cx="1126" cy="641" rx="41" ry="55" fill="#fff1ce" stroke="none"/>
+                  <g class="hamster-lean" id="hamster-head">
+                    <circle cx="1073" cy="506" r="22" fill="#f59b45"/>
+                    <circle cx="1073" cy="506" r="13" fill="#ff9087" stroke="none"/>
+                    <path d="M1054 533C1062 481 1153 475 1181 520C1189 537 1204 540 1201 565C1198 596 1153 603 1119 601C1071 598 1024 578 1054 533Z" fill="url(#hamster-coat)"/>
+                    <path d="M1050 545C1074 558 1074 536 1095 542C1113 547 1107 577 1198 561C1199 604 1080 613 1050 573Q1042 560 1050 545Z" fill="#fff3d3" stroke="none"/>
+                    <circle cx="1169" cy="506" r="23" fill="#ffb458"/>
+                    <circle cx="1170" cy="506" r="13" fill="#ff8984" stroke="none"/>
+                    <path d="M1081 509Q1094 498 1111 498" stroke="#ffeeb5" fill="none"/>
+                    <g class="mechanic-eyes" stroke="none" fill="#281b39">
+                      <ellipse cx="1068" cy="535" rx="7" ry="10"/>
+                      <ellipse cx="1127" cy="537" rx="10" ry="12"/>
+                      <circle cx="1066" cy="531" r="3" fill="white"/>
+                      <circle cx="1124" cy="533" r="4" fill="white"/>
+                    </g>
+                    <path class="mechanic-grin" d="M1060 539q8-15 17 0M1116 540q10-17 22 0" fill="none" stroke="#281b39" stroke-width="6"/>
+                    <g stroke="none">
+                      <ellipse cx="1059" cy="551" rx="8" ry="5" fill="#ff8279"/>
+                      <ellipse cx="1146" cy="555" rx="14" ry="8" fill="#ff8279"/>
+                      <path d="M1081 546Q1088 541 1097 546Q1096 552 1088 555Q1082 552 1081 546Z" fill="#592139"/>
+                    </g>
+                    <path d="M1079 560Q1084 564 1089 555Q1095 568 1106 559" fill="none" stroke-width="4"/>
+                  </g>
+                  <path d="M1144 635C1145 606 1183 605 1187 631Q1188 648 1166 648T1144 635Z" fill="#ffe1ad"/>
+                  <path d="M1158 643v-7m12 8v-7" stroke="#ea9477" stroke-width="4"/>
+                  <g class="mechanic-arm">
+                    <path d="M1092 600Q1056 594 1021 574L1009 596Q1044 624 1085 623Q1099 619 1092 600" fill="#ffb964"/>
+                    <g class="scanner-grip">
+                      <g transform="translate(950 504) rotate(22)" stroke="#1c1e49">
+                        <g class="scan-beam" transform="translate(-72 0)" stroke="none">
+                          <g class="scan-sweep">
+                            <path d="M0-8L-350-56Q-369 0-350 56L0 8Z" fill="url(#scan-ray)"/>
+                            <path d="M0-8L-350-56M0 8L-350 56" stroke="#8cffff" stroke-width="3" opacity=".75"/>
+                            <path d="M0 0H-359" stroke="#ebffff" stroke-width="5"/>
+                            <path d="M-350-56Q-369 0-350 56" fill="none" stroke="#baffff" stroke-width="6"/>
+                            <circle cx="-359" r="38" fill="url(#scan-flare)"/>
+                          </g>
+                          <circle r="48" fill="url(#scan-flare)"/>
+                        </g>
+                        <path d="M42 13l48 30q6 17-11 28L20 39Z" fill="#604ac2"/>
+                        <rect x="-36" y="-43" width="101" height="86" rx="22" fill="url(#violet-case)"/>
+                        <rect x="-60" y="-34" width="36" height="68" rx="8" fill="#5b7edc"/>
+                        <rect class="scanner-lens" x="-72" y="-40" width="21" height="80" rx="10" fill="#75ffff"/>
+                        <path d="M-60-27v52" stroke="white" stroke-width="5"/>
+                        <circle r="23" cx="16" fill="#141c4f" stroke="#788bde"/>
+                        <path d="M2 0h28M16-14v28" stroke-width="5" stroke="#6bfdec"/>
+                        <path d="M-10-43v-13h27v13Z" fill="#fc566e"/>
+                      </g>
+                      <path d="M1031 588C1030 572 1008 562 996 571Q987 577 993 584C988 593 997 601 1006 601Q1026 608 1031 588Z" fill="#ffe1ad" stroke-width="5"/>
+                      <path d="M994 583q7 2 12-2m-9 12q7 2 12-2" stroke="#ea9477" stroke-width="4" fill="none"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <!-- The glove stays in front of the sliding panel and the hamster. -->
+              <path d="M1026 612Q1056 619 1057 645" stroke="#351533" stroke-opacity=".25" stroke-width="7" fill="none"/>
+              <image href="/assets/banners/robot.webp" width="1609" height="977" clip-path="url(#glove-tip)"/>
+            </svg>
             <div class="visor-arcade" hidden>
               <button class="hop" type="button" aria-label="Jump" aria-describedby="hop-status">
                 <canvas width="240" height="132" aria-hidden="true"></canvas>
+              </button>
+              <button class="dash-mute" type="button" aria-label="Mute game music" aria-pressed="false">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/>
+                  <path class="music-waves" d="M15 8q3 4 0 8m3-11q6 7 0 14"/>
+                  <path class="music-cross" d="m16 9 6 6m0-6-6 6"/>
+                </svg>
               </button>
               <button class="leave-arcade" type="button" aria-label="Close game">
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
@@ -131,8 +413,8 @@
             <h2 id="catalog-title">All projects</h2>
             <div class="catalog-tools" role="group" aria-label="Filter projects" hidden>
               <button type="button" data-filter="all" data-title="All projects" aria-pressed="true">All</button>
-              <button type="button" data-filter="game" data-title="All games" aria-pressed="false">Games</button>
-              <button type="button" data-filter="app" data-title="All apps" aria-pressed="false">Apps</button>
+              <button type="button" data-filter="game" data-title="Games" aria-pressed="false">Games</button>
+              <button type="button" data-filter="app" data-title="Applications" aria-pressed="false">Apps</button>
               <span class="sr-only" role="status"></span>
             </div>
           </div>
@@ -173,74 +455,134 @@
         <div class="container build-process-layout lab-notebook">
           <div class="lab-notes-title">
             <h2 id="build-process-title">Lab notes</h2>
-            <a class="monitor" href="/#studio-title" aria-label="Meet Lolo, the lab assistant, on the homepage">
+            <div class="monitor">
               <img src="/assets/illustrations/monitor.webp" width="650" height="520" alt="" loading="lazy" decoding="async">
               <svg class="screen-face" viewBox="0 0 64 34" aria-hidden="true" fill="currentColor">
                 <path class="eyes" d="M12 7h8v12h-8zM44 7h8v12h-8z"/>
                 <path d="M23 21h2v2h2v2h2v-2h2v-2h2v2h2v2h2v-2h2v-2h2v4h-2v2h-6v-2h-2v2h-6v-2h-2zM2 22h5v1H2zM4 25h4v1H4zM57 22h5v1h-5zM56 25h4v1h-4z"/>
                 <path d="M10 21h8v3h-8zM46 21h8v3h-8z" fill="#ff87a1"/>
+                <g class="looking-glass" fill="none" stroke="#ffca56" stroke-width="3">
+                  <path d="M10 20L3 29" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="16" cy="13" r="10" fill="#64dffd" fill-opacity=".2"/>
+                  <path d="M10 12Q11 7 16 7" stroke="#fff" stroke-width="2"/>
+                </g>
               </svg>
-            </a>
+              <button type="button" class="ask-lolo" aria-expanded="false" aria-controls="casebook" aria-label="Ask Detective Lolo for a clue" hidden></button>
+            </div>
           </div>
-          <ul class="notebook-entries" role="list">
-            <li>
-              <h3>
-                <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
-                  <path d="M19 63q17-4 48-3l-41 6 25-1" stroke="#cd874b" stroke-width="3.5" opacity=".35"/>
-                  <g transform="rotate(-14 42 35)">
-                    <path d="M44 9C8 8 7 58 40 60c34 3 37-50 4-51Z" fill="#fa785e"/>
-                    <path d="M22 45c13 16 38 12 44-13-1 30-34 34-44 13" fill="#d34b4f" stroke="none"/>
-                    <path d="M37 20c-17 4-14 31 6 31 24 0 20-37-6-31Z" fill="#fff9d9"/>
-                    <path d="M35 29l14-1q-7 7-9 15" stroke-width="4.6"/>
-                    <path d="M28 21l4-3m5-2h1" stroke="#fff" stroke-width="3.4"/>
-                  </g>
-                  <path d="M73 8 61 30l10-3-5 16 21-26-12 3 8-14Z" fill="#ffcf41"/>
-                  <path d="m9 18 7 5m2-15 5 7M6 31l5 1m60 16 4 3m0-9 10 2"/>
-                </svg>
-                <span>A lucky glow-up</span>
-              </h3>
-              <p>Every level-up gives a Lucky Hall Bingo charm a new glow and animation. At Level&nbsp;2, fireflies dance in emerald light. At Level&nbsp;3, the glow turns platinum and lightning strikes.</p>
-            </li>
-            <li>
-              <h3>
-                <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
-                  <path d="M17 62q22-5 63-4l-50 7 26-1" stroke="#7560cb" stroke-width="3.5" opacity=".3"/>
-                  <g transform="rotate(-18 40 32)">
-                    <path d="M12 12h60v12c-7 0-7 9 0 10v12H12V34c6-1 7-9 0-10Z" fill="#a993f9"/>
-                    <path d="m20 19 28 1m9-2v4m0 5v4" stroke-width="2"/>
-                  </g>
-                  <g transform="rotate(9 50 42)">
-                    <path d="M18 23h64v13c-7 0-7 10 0 11v13l-64 1V47c7-1 6-10 0-10Z" fill="#f8ce68"/>
-                    <path d="M63 24v36M70 31v20m5-21v14" stroke-width="2.2" stroke-dasharray="3 5"/>
-                    <path d="M30 50V33q0-4 6-4h14q5 0 5 4v17l-4 2H34Z" fill="#fff9e9"/>
-                    <path d="M35 35h15v6H35Z" fill="#69d6ec" stroke-width="2"/>
-                    <path d="M36 46h.1M49 46h.1" stroke-width="3.8"/>
-                    <path d="m36 52-3 4m16-4 3 4"/>
-                  </g>
-                  <path d="m75 15 5-7m1 12 8-4M7 40l5 3"/>
-                </svg>
-                <span>One stop, four stamps</span>
-              </h3>
-              <p>A first ride with Skitch can earn four passport stamps in just one stop. Count the ride, the new area and both stations.</p>
-            </li>
-            <li>
-              <h3>
-                <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
-                  <path d="m16 61 53-2-40 6 24-1" stroke="#39b5ad" stroke-width="3.5" opacity=".4"/>
-                  <g transform="rotate(-5 42 41)">
-                    <path d="m15 31 4-20 16 13m14-1 16-12 4 18" fill="#ffb95b"/>
-                    <path d="M12 48V32q0-8 9-8l40-1q11 0 11 9l-1 17q0 8-8 8H21q-9-1-9-9Z" fill="#5cdacc"/>
-                    <path d="M19 46V35q0-5 5-5l35-1q6 0 6 6v11q0 5-6 5H24q-5 0-5-5Z" fill="#27365b"/>
-                    <path d="M26 38h9m14 0h9m-20 4 2 2 2-2 2 2 2-2" stroke="#83fff3" stroke-width="2.4"/>
-                    <path d="m23 42 6 1m-5 4 5-1m32-4-6 1m5 4-5-1" stroke="#ffa797" stroke-width="1.8"/>
-                  </g>
-                  <path d="m69 19 8-1-6 10 9-1m-3-19 10-3-6 11 10-3" stroke="#00736e" stroke-width="3.4"/>
-                </svg>
-                <span>Whiskers in 64 pixels</span>
-              </h3>
-              <p>Lolo’s screen is just 64 pixels wide. That’s enough room for 13 expressions, four whiskers and a sleepy little Z five pixels tall.</p>
-            </li>
-          </ul>
+          <div class="notebook-content">
+            <div id="casebook" hidden>
+              <div class="case-heading">
+                <button class="case-close" type="button"><span aria-hidden="true">←</span> Lab notes</button>
+                <span class="case-progress"></span>
+              </div>
+              <div class="case-dialogue" role="status" aria-atomic="true">
+                <div class="case-sketch" aria-hidden="true">
+                  <svg class="case-hamster" viewBox="1024 467 202 165" aria-hidden="true" stroke="#60233a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                    <use href="#hamster-head" transform="translate(2250 0) scale(-1 1)"/>
+                    <path d="M1035 603H1214" stroke="#60467a" stroke-width="5"/>
+                    <g id="little-paw">
+                      <path d="M1066 601c4-23 38-22 40 1s-44 20-40-1Z" fill="#ffe1ad"/>
+                      <path d="M1079 613v-8m12 9v-8" stroke="#ea9477" stroke-width="4"/>
+                    </g>
+                    <use href="#little-paw" x="85"/>
+                  </svg>
+                  <svg class="case-doodle" viewBox="0 0 90 74" fill="none" stroke="#365981" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+                    <g data-drawing="fish">
+                      <path d="M27 40L9 29 12 41 9 53Z" fill="#77b9df"/>
+                      <path d="M26 40Q48 11 73 34Q55 58 26 40Z" fill="#a1dbeb"/>
+                      <path d="M54 26Q47 36 57 45M36 43L32 51 46 46" fill="#77b9df"/>
+                      <circle cx="61" cy="33" r="1.6"/>
+                      <circle cx="73" cy="19" r="4"/><circle cx="82" cy="7" r="2"/>
+                    </g>
+                    <g data-drawing="flask">
+                      <path d="M30 15H51V32L70 57Q73 65 65 65H17Q9 63 16 54L32 32Z" fill="#fdf8e3"/>
+                      <path d="M27 43Q35 37 44 42T60 44L70 58Q73 65 64 65H17Q10 64 16 54Z" fill="#62daae"/>
+                      <path d="M27 15H56M24 56L28 50" stroke-width="5"/>
+                      <circle cx="49" cy="5" r="4"/><circle cx="64" cy="25" r="5"/>
+                    </g>
+                    <g data-drawing="mail">
+                      <path d="M17 20L80 16 83 55 21 59Z" fill="#fffbdf"/>
+                      <path d="M19 22L51 43 78 18M22 56L42 39M81 54L60 37M4 32H12M7 45H14"/>
+                      <circle cx="51" cy="41" r="7" fill="#ff765e"/>
+                    </g>
+                    <path data-drawing="heart" d="M43 64L12 36C-4 13 29 1 43 24C60-3 93 16 73 38Z" fill="#ff9380"/>
+                    <path data-drawing="bolt" d="M52 4L17 41H37L30 70 73 28H51L66 5Z" fill="#ffc34f"/>
+                  </svg>
+                </div>
+                <p><strong>Hamster</strong> <span class="case-lead"></span></p>
+                <p><strong>Lolo</strong> <span class="case-question"></span></p>
+                <p><strong>Hamster</strong> <span class="case-detail"></span></p>
+                <p><strong>Lolo</strong> <span class="case-answer"></span></p>
+              </div>
+              <div class="case-actions">
+                <a class="case-follow" href="#page-title"></a>
+                <button type="button" class="case-next">Next clue <span aria-hidden="true">↻</span></button>
+              </div>
+            </div>
+            <ul class="notebook-entries" role="list">
+              <li>
+                <h3>
+                  <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
+                    <path d="M19 63q17-4 48-3l-41 6 25-1" stroke="#cd874b" stroke-width="3.5" opacity=".35"/>
+                    <g transform="translate(0 5) rotate(-7 45 36)">
+                      <path d="M21 28h51v31l-51 1z" fill="#fa785e"/>
+                      <path d="M57 28h15v31H57z" fill="#d95057"/>
+                      <path d="M18 28h57v8H18z" fill="#ffcf41"/>
+                      <path d="M33 44c0-8 13-8 13-1 0 4-7 3-7 7m0 5h.1" stroke="#fff9d9" stroke-width="4.5"/>
+                      <g transform="rotate(-12 20 24)">
+                        <path d="M43 15C23-1 20 15 43 16c13-21 29-9 0-1" fill="#ffcf41"/>
+                        <path d="M17 16h55v10H17z" fill="#ff9670"/>
+                        <path d="M38 16h10v10H38z" fill="#ffcf41"/>
+                      </g>
+                    </g>
+                    <path d="m10 23-6-3m9 13H6m70-18 5-6m-1 15 9-2m-7 11 4 2"/>
+                  </svg>
+                  <span>The charm picks you</span>
+                </h3>
+                <p>Lucky Hall Bingo’s Mystery Charm Boxes started with a twist on the classic grab bag. You pick the rarity. Luck picks the charm.</p>
+              </li>
+              <li>
+                <h3>
+                  <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
+                    <path d="M17 62q22-5 63-4l-50 7 26-1" stroke="#7560cb" stroke-width="3.5" opacity=".3"/>
+                    <g transform="rotate(-18 40 32)">
+                      <path d="M12 12h60v12c-7 0-7 9 0 10v12H12V34c6-1 7-9 0-10Z" fill="#a993f9"/>
+                      <path d="m20 19 28 1m9-2v4m0 5v4" stroke-width="2"/>
+                    </g>
+                    <g transform="rotate(9 50 42)">
+                      <path d="M18 23h64v13c-7 0-7 10 0 11v13l-64 1V47c7-1 6-10 0-10Z" fill="#f8ce68"/>
+                      <path d="M63 24v36M70 31v20m5-21v14" stroke-width="2.2" stroke-dasharray="3 5"/>
+                      <path d="M30 50V33q0-4 6-4h14q5 0 5 4v17l-4 2H34Z" fill="#fff9e9"/>
+                      <path d="M35 35h15v6H35Z" fill="#69d6ec" stroke-width="2"/>
+                      <path d="M36 46h.1M49 46h.1" stroke-width="3.8"/>
+                      <path d="m36 52-3 4m16-4 3 4"/>
+                    </g>
+                    <path d="m75 15 5-7m1 12 8-4M7 40l5 3"/>
+                  </svg>
+                  <span>One stop, four stamps</span>
+                </h3>
+                <p>A first ride with Skitch can earn four passport stamps in just one stop. Count the ride, the new area and both stations.</p>
+              </li>
+              <li>
+                <h3>
+                  <svg width="36" height="27" viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke="#252d51" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
+                    <path d="m16 61 53-2-40 6 24-1" stroke="#39b5ad" stroke-width="3.5" opacity=".4"/>
+                    <g transform="rotate(-5 42 41)">
+                      <path d="m15 31 4-20 16 13m14-1 16-12 4 18" fill="#ffb95b"/>
+                      <path d="M12 48V32q0-8 9-8l40-1q11 0 11 9l-1 17q0 8-8 8H21q-9-1-9-9Z" fill="#5cdacc"/>
+                      <path d="M19 46V35q0-5 5-5l35-1q6 0 6 6v11q0 5-6 5H24q-5 0-5-5Z" fill="#27365b"/>
+                      <path d="M26 38h9m14 0h9m-20 4 2 2 2-2 2 2 2-2" stroke="#83fff3" stroke-width="2.4"/>
+                      <path d="m23 42 6 1m-5 4 5-1m32-4-6 1m5 4-5-1" stroke="#ffa797" stroke-width="1.8"/>
+                    </g>
+                    <path d="m69 19 8-1-6 10 9-1m-3-19 10-3-6 11 10-3" stroke="#00736e" stroke-width="3.4"/>
+                  </svg>
+                  <span>Whiskers in 64 pixels</span>
+                </h3>
+                <p>Lolo’s screen is just 64 pixels wide. That’s enough room for 15 expressions, four whiskers and a sleepy little Z five pixels tall.</p>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -286,7 +628,16 @@
         </div>
       </div>
     </footer>
+    <audio data-effect="lolo-peek" src="/assets/sounds/lolo-peek.mp3" preload="none"></audio>
     <audio data-effect="servo" src="/assets/sounds/robot-face.mp3" preload="none"></audio>
+    <audio data-effect="signal" src="/assets/sounds/signal.mp3" preload="none"></audio>
+    <audio data-effect="hamster-hatch" src="/assets/sounds/hamster-hatch.mp3" preload="none"></audio>
+    <audio data-effect="xray-scan" src="/assets/sounds/xray-scan.mp3" preload="none"></audio>
+    <audio data-effect="xray-off" src="/assets/sounds/xray-off.wav" preload="none"></audio>
+    <audio data-effect="turbo-wheel" src="/assets/sounds/turbo-wheel.mp3" preload="none"></audio>
+    <audio id="robot-static" src="/assets/sounds/robot-tuning.mp3" preload="none"></audio>
+    <audio id="robot-signal" src="/assets/sounds/robot-dusty-late-night.mp3" preload="none" loop></audio>
+    <audio id="dash-music" src="/assets/sounds/dash-robotic-chatter.mp3?v=2" preload="none" loop></audio>
     <audio data-effect="fizz" src="/assets/sounds/fizz.mp3?v=3" preload="none"></audio>
     <audio data-effect="boom" src="/assets/sounds/boom.mp3?v=2" preload="none"></audio>
     <audio data-effect="shock" src="/assets/sounds/shock.mp3?v=2" preload="none"></audio>
@@ -294,6 +645,7 @@
     <audio data-effect="dash-start" src="/assets/sounds/dash-start.mp3" preload="none"></audio>
     <audio data-effect="dash-jump" src="/assets/sounds/dash-jump.mp3" preload="none"></audio>
     <audio data-effect="dash-point" src="/assets/sounds/dash-point.mp3" preload="none"></audio>
+    <audio data-effect="dash-67" src="/assets/sounds/dash-67.mp3" preload="none"></audio>
     <audio data-effect="dash-over" src="/assets/sounds/dash-over.mp3" preload="none"></audio>
   </body>
 </html>
