@@ -1,4 +1,4 @@
-// The painted heart remains in place if a canvas is unavailable.
+// Replace the static first frame only after the interactive heart is ready.
 (() => {
   const projection = document.querySelector('.home-page .projection');
   if (!projection || !Element.prototype.animate) return;
@@ -30,7 +30,6 @@
   if (!ctx) return;
   ctx.scale(2, 2);
   ctx.translate(-384, -288);
-  projection.before(heart);
 
   let current = palettes[palettes.length - 1];
   let remaining = [];
@@ -157,6 +156,7 @@
     ctx.restore();
   }
   paint();
+  scene.querySelector('img.crystal-heart').replaceWith(heart);
   let frame;
   function lightPixels(contact) {
     // The three sparks lead a staggered ripple from the point to both lobes.

@@ -173,6 +173,59 @@
     document.addEventListener('visibilitychange', syncSignal);
   }
 
+  // Both arcs start on the electrode. The violet group mirrors these coordinates.
+  const arcs = [...scene.querySelectorAll('.plasma')].map((group, index) => ({
+    main: group.firstElementChild, forks: group.lastElementChild, next: 0, high: !!index
+  }));
+  if (arcs.length) {
+    const hero = stage.closest('.studio-hero');
+    const random = (min, max) => Math.round(min + Math.random() * (max - min));
+    let timer;
+
+    function discharge(arc, now) {
+      // Alternate between the shoulder of the tube and its crown.
+      if (now >= arc.next) {
+        arc.high = !arc.high;
+        arc.x = arc.high ? random(40, 69) : random(24, 35);
+        arc.y = arc.high ? random(216, 242) : random(249, 278);
+        arc.next = now + random(330, 630);
+        arc.bend = random(-10, 9);
+      }
+      const points = [[74, 344]];
+      for (let i = 1; i < 10; i++) {
+        const t = i / 10;
+        const x = 74 + (arc.x - 74) * t + arc.bend * Math.sin(Math.PI * t);
+        points.push([Math.round(x + random(-4, 4)), Math.round(344 + (arc.y - 344) * t)]);
+      }
+      points.push([arc.x, arc.y]);
+      arc.main.setAttribute('d', 'M' + points.join('L'));
+
+      // Strike from actual bends so the finer threads stay attached.
+      function fork(i, endX, endY) {
+        const [x, y] = points[i];
+        const midX = Math.round((x + endX) / 2);
+        const midY = Math.round((y + endY) / 2);
+        return 'M' + points[i] + 'L' + [midX, midY + 4] + ' ' + [midX + random(-5, 5), midY - 4] + ' ' + [endX, endY];
+      }
+      const side = arc.high ? fork(5, 24, 254) : fork(5, 65, 247);
+      const spark = now > arc.next - 180 ? fork(3, 26, 286) : '';
+      arc.forks.setAttribute('d', side + spark + fork(7, arc.high ? 33 : 52, Math.max(229, arc.y - 7)));
+    }
+
+    function syncCoil() {
+      clearTimeout(timer);
+      if (reducedMotionQuery.matches || document.hidden || hero.classList.contains('at-rest') ||
+          stage.classList.contains('is-open')) return;
+      const now = performance.now();
+      for (const arc of arcs) discharge(arc, now);
+      timer = setTimeout(syncCoil, 90);
+    }
+    const watcher = new MutationObserver(syncCoil);
+    for (const element of [hero, stage]) watcher.observe(element, { attributeFilter: ['class'] });
+    reducedMotionQuery.addEventListener('change', syncCoil);
+    syncCoil();
+  }
+
   // Speed up the existing stride and wheel together, keeping their positions.
   const xray = scene.querySelector('.robot-xray');
   let sprintFrame, sprintSpeed = 1;
@@ -267,7 +320,7 @@
   const switches = scene.querySelectorAll('.play-target');
   const ground = 107;
   const runner = 32;
-  let jumpTime = .78;
+  const jumpTime = .78;
   const companionScore = 50;
   const turboScore = 100;
   const loloScore = 200, partyScore = 250;
@@ -345,14 +398,31 @@
     '   swccwwwwwo   ', '    wccwwww     ', '     s  o       '
   ];
   const fur = { o: '#ff9832', s: '#d55324', p: '#ffbdb4', b: '#181337', w: '#fffadb', c: '#49dffc' };
-  // Ease the view back to leave room for both trails without moving any hitboxes.
-  // Pan over during the clear stretch at 500. Make room for the monitor
-  // before she drops in behind the wheel. Keep hitboxes in course space.
+  // Keep the ears and glasses inside the visor.
+  const astronaut = [
+    '      gwwwwwwg   ',
+    '    gwcoaaaaoag  ',
+    '   gwgoooosooopg ',
+    '   gwoooososooocg',
+    '   gsooooooooooag',
+    '   gooobbbobbbobg',
+    '   gooobwbobwbobg',
+    '   gsooobbbbbbocg',
+    '    goowwwbwwwcg ',
+    '     gwwwwwwwwg  ',
+    '    dccccccccd   ',
+    '   ugwwwgddgwww  ',
+    '   cwgwgdyydggw  ',
+    '   dwggggbbgwg   ',
+    '     bwwb wwwb   '
+  ];
+  const suit = { ...fur, g: '#9aceff', a: '#236bc4', d: '#293b89', y: '#ffbb21', u: '#ff623e' };
+  // Pan over as Lolo beams in, keeping every hitbox in course space.
   function formation() {
-    if (!flipMode()) return 0;
-    if (reducedMotionQuery.matches || eventScore !== 500) return 1;
-    const t = Math.max(0, Math.min(1, (age() - .46) / .58));
-    return t*t*(3-2*t);
+    if (score < loloScore) return 0;
+    if (reducedMotionQuery.matches || eventScore !== loloScore) return 1;
+    const t = Math.max(0, Math.min(1, age() / .6));
+    return t * t * (3 - 2 * t);
   }
   function turboOffset() {
     if (score < turboScore) return 0;
@@ -424,7 +494,6 @@
       ctx.translate(-runner-16,-top-16);
     }
     sprite(kitten, runner, top, fur);
-    if (score>=1000) crown(runner+14,top-6);
     rect(runner + (stride ? 11 : 7), baseline - 3, 6, 3, fur.w);
     rect(runner + (height || stride ? 18 : 21), baseline - 4, 6, 4, fur.w);
     if(lift > 0 && !jump)ctx.restore();
@@ -482,7 +551,7 @@
   ];
   function hamsterHeight() {
     if (hamsterLift) return 42 * hamsterLift;
-    return jumpHeight(hamsterJump) * (score >= loloScore ? .13 : .9);
+    return jumpHeight(hamsterJump) * .9;
   }
   function drawHamster(offset) {
     const travel = distance - hamsterStart;
@@ -511,7 +580,7 @@
       ctx.restore();
       return;
     }
-    if(score>=150 && score<1000) {
+    if(score>=150) {
       const forming=eventScore===150&&!reducedMotionQuery.matches?Math.min(1,age()*2.6):1;
       ctx.save();
       ctx.translate(Math.round((1-forming)*-28),0);
@@ -524,15 +593,6 @@
     }
     if(slip>.3 && score < loloScore) {
       rect(x+9,feet-34,3,5,'#ffcb4e');rect(x+9,feet-27,3,2,'#ffcb4e');
-    }
-    if(score>=1000) {
-      rect(x-3,feet-14,28,9,'#203968');
-      rect(x-3,feet-8,28,9,'#214782');
-      rect(x-2,feet,26,4,'#8ceaff');
-      rect(x-6,feet-2,5,5,'#fc9551');
-      rect(x-10,feet,5,2,'#fff795');
-      ring(x+11,feet-12,14,'#95efff',2);
-      rect(x,feet-21,6,2,'#fff');rect(x-1,feet-18,2,4,'#fff');
     }
     if (score >= turboScore) turboTrail(x + 5, ground - 16 - stride, 'hamster', 20);
     if (hamsterLift > .5) {
@@ -705,9 +765,9 @@
   halo.addColorStop(0, '#ffcf3299');
   halo.addColorStop(.58, '#ffb21a55');
   halo.addColorStop(1, '#ff9f1500');
-  function drawBolt(x) {
+  function drawBolt(x, baseline = 37) {
     const pulse = Math.sin(distance / 17);
-    const y = 37 + Math.round(pulse * 2);
+    const y = baseline + Math.round(pulse * 2);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1 + pulse * .09, 1 + pulse * .09);
@@ -793,7 +853,7 @@
     ['Lolo Incoming', 'Lolo beams in and zaps an obstacle every few jumps. Watch for her pink beam.', [659,988,1319,1175,1319]],
     ['Party Mode', 'The disco ball drops! Each obstacle you clear sets off a burst of confetti.', [523,659,784,988,1047]],
     ['Gravity Flip', 'Tap to run on the ceiling. Tap again to drop to the floor. Hamster and Lolo follow Kiki!', [392,587,784,988,1175]],
-    ['Lab Legend', 'Through the roof and into orbit! Kiki earns a crown, the hamster gets a helmet and Lolo fires up her rockets.', [523,659,784,1047,988,1319,1568]]
+    ['Lab Legend', 'Fly through space with Hamster and Lolo. Tap to rise, then tap again to dive past asteroids and satellites.', [523,659,784,1047,988,1319,1568]]
   ];
   let eventAt = -10000, eventScore = 0, nextZap = 0, zap = null;
   let rushLeft = 0, nextRush = Infinity, rocket = 0, impact = null;
@@ -832,7 +892,8 @@
     }
     if (n === 1000) {
       inverted = false;
-      hop.setAttribute('aria-label', 'Jump');
+      startFlight();
+      hop.setAttribute('aria-label', flightAction());
     }
   }
   function crown(x,y) {
@@ -894,12 +955,10 @@
   function monitorSprite(x,y,firing,flip) {
     ctx.save();
     ctx.translate(x,y);
-    if (flipMode()) {
-      pixelScale = .8;
-      if (flip) {
-        ctx.translate(0,27);
-        ctx.scale(1,-1);
-      }
+    pixelScale = .8;
+    if (flip) {
+      ctx.translate(0,27);
+      ctx.scale(1,-1);
     }
     // A bent cable with a gold collar curls up beside her switch.
     const tip = reducedMotionQuery.matches ? 0 : Math.round(1.5 * Math.sin(distance/43));
@@ -936,9 +995,11 @@
     pixelScale = 1;
     ctx.restore();
   }
-  function lolo(y) {
+  function lolo() {
     const t=age();
-    const following=flipMode();
+    const following = flipMode();
+    const bob = reducedMotionQuery.matches ? 0 : Math.round(2 * Math.sin(distance / 65));
+    let y = 53 + bob;
     const beaming=eventScore===loloScore && t<1 && !reducedMotionQuery.matches;
     if(beaming){
       ctx.save();ctx.globalAlpha=Math.sin(t*Math.PI);
@@ -948,30 +1009,14 @@
       y-=Math.max(0,1-t*1.6)*67;
       if(y<27)return;
     }
-    const left = following ? 7 : 8;
+    const left = 7;
     const flipped = following && loloLift > .5;
     if (following) {
-      const join = formation();
-      // Echo the wheel one beat later and keep the hover jets facing the rail.
-      const settle = Math.max(0,(join-.65)/.35);
-      const bob = reducedMotionQuery.matches ? 0 : Math.round(Math.sin(distance/49));
-      y = Math.round(36 + settle*(40 - 40*loloLift)) + bob;
-      const jet = flipped ? y-2 : y+28;
-      for (const x of [left+4,left+21]) {
-        rect(x,jet,4,1,'#4cceff');
-        rect(x+1,jet,2,1,'#e4fcff');
-      }
-    } else if(score>=1000) {
-      for(const a of [13,34]) {
-        rect(a,y+34,4,6+Math.floor(distance/24)%3,'#ff6340');
-        rect(a+1,y+34,2,4,'#ffe696');
-      }
-    } else {
-      rect(18,y+36,16,1,'#55e6ff');
-      rect(22,y+38,8,1,'#248bb8');
+      const settle = eventScore === 500 && !reducedMotionQuery.matches ? Math.min(1, t * 2) : 1;
+      y += Math.round((23 - 40 * loloLift) * settle);
     }
-    const emitterX = left + (following ? 22 : 27);
-    const emitterY = y + (following ? (flipped ? 5 : 22) : 28);
+    const emitterX = left + 22;
+    const emitterY = y + (flipped ? 5 : 22);
     monitorSprite(left,y,zap && distance-zap.at<38,flipped);
     if(zap){
       const time=(distance-zap.at)/speed;
@@ -1121,13 +1166,13 @@
     }
     if(t<.13)ring(impact.x,impact.y,8+135*t,'#ffec81',2);
   }
-  const orbitSky = ctx.createLinearGradient(0,30,0,108);
-  orbitSky.addColorStop(0,'#0b1040');orbitSky.addColorStop(.6,'#3d2072');orbitSky.addColorStop(1,'#ad437c');
+  const orbitSky = ctx.createLinearGradient(0,20,0,132);
+  orbitSky.addColorStop(0,'#0b1040');orbitSky.addColorStop(.6,'#3d2072');orbitSky.addColorStop(1,'#713570');
   function cosmos(legend) {
     const d=distance*.034;
     for(let i=0;i<64;i++){
       const x=(727+i*197-d*(1+i%3)%250)%250;
-      const y=26+(i*43)%78;
+      const y=26+(i*43)%(legend ? 106 : 78);
       rect(x,y,1+(i%2),1+(i%2),i%4?'#7976cf':'#e1e8ff');
       if(!(i%9)) {rect(x-2,y,5,1,'#9dd6ff');rect(x,y-2,1,5,'#9dd6ff');}
     }
@@ -1150,6 +1195,8 @@
       }
       return;
     }
+    ctx.save();
+    ctx.globalAlpha = .53;
     const x=161+Math.cos(d/55)*32;
     const y=58;
     for(let i=-22;i<=22;i++) {
@@ -1164,14 +1211,10 @@
       rect(x+i,y-i*.27+s,1,4,'#ffdf9d');
       rect(x+i,y-i*.27+s+3,1,2,'#c982d8');
     }
-    // A different little experiment drifts past after each five points.
-    const floatX=270-distance*.12%320;
-    const specimen=[flask,bot,bolt][Math.floor(score/5)%3];
-    ctx.save();ctx.globalAlpha=.56;ctx.translate(floatX,46+8*Math.sin(distance/116));
-    ctx.scale(.72,.72);sprite(specimen,0,0);ctx.restore();
+    ctx.restore();
   }
   function launch() {
-    if(eventScore!==1000 || age()>1.55 || reducedMotionQuery.matches)return;
+    if(age()>1.55 || reducedMotionQuery.matches)return;
     const t=age()/1.55;
     for(let i=0;i<22;i++){
       const x=i*12-8;
@@ -1184,11 +1227,143 @@
     for(let i=0;i<12;i++)rect(9+i*21,32+(i*41+t*122)%69,1,Math.round(18*(1-t)),'#efe7ff');
   }
 
+  // In orbit only Kiki can collide. Her companions trace the same path
+  // with a short delay so a safe turn stays safe for the entire crew.
+  const pilotX = 94;
+  const asteroid = [
+    '    lyyyy   ', '  llyyoooo  ', ' lyyoouuooor', 'lyooouduooor',
+    'lyuuoouuoorr', 'youdooooorrd', 'youuoooourrd', ' yooooruudrd',
+    ' roorrruurdd', '  rrrrrrudd ', '    uuuudd  '
+  ];
+  const satellite = [
+    '       r       ', '       w       ', '      www      ',
+    'gggg gwggg gggg', 'bvbv wdddg vbvb', 'gggggwdrdgggggg',
+    'bvbv wdddg vbvb', 'gggg abbbb gggg', '      aaa      ',
+    '      yoy      '
+  ];
+  let flight;
+  function flightAction() {
+    if (reducedMotionQuery.matches) return 'Pass the next object';
+    return flight.direction < 0 ? 'Dive' : 'Rise';
+  }
+  function spaceObject(x, lane, art = Math.random() < .5 ? asteroid : satellite) {
+    return { x, lane, art, y: lane, phase: Math.random() * Math.PI * 2 };
+  }
+  function startFlight() {
+    const y = reducedMotionQuery.matches ? 78 : ground - jumpHeight() - 16;
+    flight = {
+      y, hamster: y, lolo: y, direction: 0, nextGap: 1008,
+      objects: reducedMotionQuery.matches ? [spaceObject(174, 96)] :
+        [spaceObject(398, 92, asteroid), spaceObject(535, 58, satellite)]
+    };
+    nextBolt = cleared + 4;
+  }
+  function advanceFlight(dt) {
+    distance += dt * turboSpeed;
+    const speed = Math.min(126, 98 + (score - 1000) * .65);
+    // Hover until the first tap, then coast at either edge until reversed.
+    const target = flight.direction ? flight.y + flight.direction * dt * 96 :
+      flight.y + (78 + 3 * Math.sin(age() * 3) - flight.y) * dt * 5;
+    const drift = 2 * Math.sin(age() * 3);
+    flight.y = Math.max(52 + drift, Math.min(106 + drift, target));
+    flight.hamster += (flight.y - flight.hamster) * dt * 8;
+    flight.lolo += (flight.hamster - flight.lolo) * dt * 7;
+    const objects = flight.objects;
+    for (const item of objects) {
+      item.x -= dt * speed;
+      item.y = item.lane + Math.sin(age() * 2.4 + item.phase) * (item.pair ? 2 : 5);
+      if (item.passed) continue;
+      const dx = item.x - pilotX;
+      if (item.bolt && Math.hypot(dx, flight.y - item.bolt) < 16) {
+        item.bolt = 0;
+        charge++;
+        status.textContent = addScore(2);
+        window.playSiteSound?.('dash-point', 1.5);
+      }
+      const dy = Math.abs(flight.y - item.y);
+      const nearest = item.pair ? Math.min(dy, Math.abs(flight.y - item.y - 80)) : dy;
+      if (Math.hypot(dx, nearest) < 20) {
+        if (charge < 3) {
+          window.playSiteSound?.('dash-over');
+          setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
+          return;
+        }
+        charge = 0;
+        item.broken = true;
+        window.playSiteSound?.('dash-point', .65);
+      }
+      if (item.broken || dx < -20) {
+        item.passed = true;
+        point();
+      }
+    }
+    if (objects[0].x < -18) objects.shift();
+    const last = objects.at(-1);
+    if (last.x < 159) {
+      // At least a second between objects, enough to cross the whole visor.
+      const side = last.lane < 80 ? 1 : -1;
+      const lane = 79 + side * (Math.random() < .8 ? 1 : -1) * (9 + Math.random() * 17);
+      const item = spaceObject(last.x + speed * (1.05 + Math.random() * .34), lane);
+      // Occasional pairs leave a wide central passage. A bolt marks the gap.
+      if (score >= flight.nextGap) {
+        item.pair = true;
+        item.lane = item.y = 39;
+        item.x += 26;
+        flight.nextGap = score + 6 + Math.floor(Math.random() * 5);
+      }
+      if ((item.pair || cleared >= nextBolt) && charge < 3) {
+        item.bolt = item.pair ? 79 : lane < 80 ? 106 : 51;
+        nextBolt = cleared + 5;
+      }
+      objects.push(item);
+    }
+  }
+  function drawFlight() {
+    rect(0, 0, 240, 132, orbitSky);
+    cosmos(true);
+    launch();
+    for (const item of flight.objects) {
+      if (item.broken) continue;
+      ctx.save();
+      if (item.passed) ctx.globalAlpha = Math.max(0, (item.x - 30) / 48);
+      const x = Math.round(item.x), y = Math.round(item.y);
+      if (item.art === asteroid) {
+        for (let i = 0; i < 5; i++) {
+          const tail = (distance / 4 + i * 8) % 21;
+          rect(x + 7 + tail, y - 6 + i * 3, 5, 2, sparks[i % 3]);
+        }
+      }
+      sprite(item.art, x - item.art[0].length, y - item.art.length);
+      if (item.pair) sprite(satellite, x - 15, y + 70);
+      if (item.bolt) drawBolt(x, item.bolt);
+      ctx.restore();
+    }
+    const y = Math.round(flight.y);
+    const hamsterY = Math.round(flight.hamster + 3 * Math.sin(age() * 3 - 1));
+    const monitorY = Math.round(flight.lolo + 4 * Math.sin(age() * 3 - 2));
+    for (let i = 0; i < 24; i += 2) {
+      const wave = y + 5 + (hamsterY - y) * i / 24 + Math.sin(distance / 19 - i / 7);
+      rainbow.forEach((ink, j) => rect(pilotX - 12 - i, wave + j, 2, 1, ink));
+    }
+    monitorSprite(5, monitorY - 14, false, false);
+    ring(56, hamsterY, 14, '#95efff', 2);
+    sprite(hamster, 45, hamsterY - 10, fur);
+    rect(45, hamsterY + 10, 23, 4, suit.a);
+    rect(47, hamsterY + 10, 19, 2, suit.c);
+    rect(46, hamsterY - 10, 6, 2, '#fff');
+    sprite(astronaut, pilotX - 20, y - 15, suit);
+    crown(pilotX - 7, y - 22);
+    if (charge === 3) ring(pilotX, y, 22, '#6dffde', 2);
+    if (!flight.direction && !reducedMotionQuery.matches && age() < 3.2) {
+      rect(47, 113, 146, 14, '#111039');
+      label('TAP TO RISE THEN TO DIVE', 53, 116, 1, '#affaff');
+    }
+  }
+
   function drawTrack(offset) {
     const party=score>=partyScore && score<500;
     const space=score>=500;
-    const legend=score>=1000;
-    rect(0, 0, 240, 132,legend?orbitSky:party?'#231043':sky);
+    rect(0, 0, 240, 132,party?'#231043':sky);
     for (let i = 0; i < 22; i++) {
       const x = (i * 47 + 240 - (distance * .08 % 240)) % 240;
       const y = 13 + i * 31 % 79;
@@ -1199,12 +1374,11 @@
         rect(x, y - 2, 2, 6, '#afd4ff');
       }
     }
-    if(space)cosmos(legend);
+    if(space)cosmos(false);
     else if(party)partyLab();
     else scenery();
-    if(legend)launch();
-    rect(0,ground,240,3,legend?'#ffdfa0':party?'#fa6cc0':'#86faff');
-    rect(0,ground+3,240,4,legend?'#fe7d63':party?'#a52d96':'#257eda');
+    rect(0,ground,240,3,party?'#fa6cc0':'#86faff');
+    rect(0,ground+3,240,4,party?'#a52d96':'#257eda');
     rect(0, ground + 7, 240, 18, '#111333');
     for (let x = -((distance - offset) % 24); x < 240; x += 24) {
       rect(x, ground + 3, 4, 4, '#154986');
@@ -1231,7 +1405,6 @@
       if (item.partner) item.partner.draw(x + item.span - 2, ground - item.partner.height, beat);
       if (item.bolt) drawBolt(x + item.offset + 8);
     }
-    if(score>=loloScore && !flipMode())lolo(31+Math.round(2*Math.sin(distance/67)));
     if (bonusTime > 0) {
       const y = 33 + bonusTime * 26;
       rect(72 + offset, y + 5, 10, 2, '#ffe46c');
@@ -1278,10 +1451,7 @@
     });
   }
 
-  function draw() {
-    const celebrating = sixSeven > 0 && phase === 'running';
-    const revealTime = .14;
-    if (celebrating && (sixSeven >= revealTime || reducedMotionQuery.matches)) return drawSixSeven();
+  function drawRunners() {
     const offset = turboOffset();
     drawTrack(offset);
     ctx.save();
@@ -1299,11 +1469,18 @@
     }
     if (score >= companionScore) drawHamster(offset);
     ctx.restore();
-    if (flipMode()) lolo();
+    if (score >= loloScore) lolo();
+  }
+  function draw() {
+    const celebrating = sixSeven > 0 && phase === 'running';
+    const revealTime = .14;
+    if (celebrating && (sixSeven >= revealTime || reducedMotionQuery.matches)) return drawSixSeven();
+    if (flight) drawFlight();
+    else drawRunners();
     if (phase !== 'ready') {
       const wide=score>=1000;
       if(wide)rect(28,5,184,21,'#110f36');
-      if(eventScore && age()<(eventScore===150?1.22:1.67) && !reducedMotionQuery.matches) {
+      if(eventScore && !flight?.direction && age()<(eventScore===150?1.22:1.67) && !reducedMotionQuery.matches) {
         const name=extras[stops.indexOf(eventScore)][0].toUpperCase();
         const x=120-name.length*6;
         rect(x-5,30,name.length*12+10,22,'#0c1136ec');
@@ -1428,7 +1605,7 @@
     return item;
   }
   function reset() {
-    jumpTime=.78;
+    flight = null;
     eventScore=0;eventAt=-10000;zap=null;nextZap=0;
     rushLeft=rocket=lift=hamsterLift=loloLift=0;
     pulseAt=-200;impact=null;nextRush=Infinity;inverted=false;
@@ -1518,7 +1695,7 @@
     status.textContent = description;
     hop.setAttribute('aria-label', {
       ready: reducedMotionQuery.matches ? 'Start and clear the first hurdle' : 'Start and jump',
-      running: reducedMotionQuery.matches ? 'Clear next hurdle' : flipMode() ? 'Flip gravity' : 'Jump',
+      running: flight ? flightAction() : reducedMotionQuery.matches ? 'Clear next hurdle' : flipMode() ? 'Flip gravity' : 'Jump',
       paused: 'Resume game', over: 'Play again'
     }[phase]);
     draw();
@@ -1540,14 +1717,20 @@
       if (!reducedMotionQuery.matches || sixSeven) frame = requestAnimationFrame(tick);
       return;
     }
+    if (flight) {
+      advanceFlight(dt);
+      if (phase !== 'running') return;
+      draw();
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     if (score >= turboScore) speed = Math.min(turboSpeed, speed + (turboSpeed - cruiseSpeed) * dt);
-    if(score>=1000 && !jump && !hamsterJump)jumpTime=1.01;
     if (!jump && (flipMode() || lift)) {
       lift = Math.max(0,Math.min(1,lift+(inverted?1:-1)*dt*4.3));
     }
     // Follow Kiki's path about a third of a stride later, even if the player
     // reverses the flip before reaching the rail.
-    if (flipMode() && !jump && formation()===1) {
+    if (flipMode() && !jump) {
       const previous = trailPath.find(sample => sample.distance >= distance - 16);
       hamsterLift = Math.min(1, (previous?.cat || 0) / 42);
       loloLift = Math.min(1, (previous?.hamster || 0) / 42);
@@ -1589,6 +1772,7 @@
       return obstacle.overhead ? height > 12 : height < obstacle.height - 3;
     }
     for (const item of hurdles) {
+      if (flight) break;
       item.x -= step;
       if (item.broken) {
         if(!item.cleared && item.x+item.span+15<=runner+9){
@@ -1622,11 +1806,11 @@
         point(item.partner ? 2 : 1);
       }
     }
-    if (hurdles[0].x + hurdles[0].span + turboOffset() < -20) {
+    if (!flight && hurdles[0].x + hurdles[0].span + turboOffset() < -20) {
       hurdles.shift();
       hurdles.push(challenge(cleared + 1, hurdles[0]));
     }
-    if (score >= turboScore && step > 0) rememberTrail(height);
+    if (!flight && score >= turboScore && step > 0) rememberTrail(height);
     draw();
     if (!celebrated && score >= 67 && !jump) {
       landingTime += dt;
@@ -1657,6 +1841,19 @@
       }
       return;
     }
+    if (flight) {
+      if (reducedMotionQuery.matches) {
+        const item = flight.objects[0];
+        flight.y = flight.hamster = flight.lolo = item.lane < 80 ? 105 : 53;
+        flight.objects = [spaceObject(174, item.lane < 80 ? 96 : 60)];
+        setPhase('running', point() + ' Tap to pass the next object.');
+      } else {
+        flight.direction = flight.direction < 0 ? 1 : -1;
+        hop.setAttribute('aria-label', flightAction());
+        window.playSiteSound?.('dash-jump', flight.direction < 0 ? 1.2 : .85);
+      }
+      return;
+    }
     if (flipMode() && !reducedMotionQuery.matches && phase==='running' && !jump) {
       inverted=!inverted;
       melody(inverted?[440,659]:[659,440]);
@@ -1678,7 +1875,7 @@
       hurdles = [next, challenge(cleared + 2, next)];
       const message = point();
       if (!celebrated && score >= 67) startSixSeven();
-      setPhase('running', sixSeven ? 'Six seven!' : message + ' Tap to clear the next hurdle.');
+      setPhase('running', sixSeven ? 'Six seven!' : message + (flight ? ' Tap to pass the next object.' : ' Tap to clear the next hurdle.'));
       return;
     }
     jump = jumpTime;

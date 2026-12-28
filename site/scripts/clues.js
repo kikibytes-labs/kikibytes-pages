@@ -101,9 +101,9 @@ const labClues = (() => {
       lead: 'I fixed the lamp. Now there are twelve.',
       question: 'Are you sure they’re lamps?',
       detail: 'One just flew past my ear.',
-      reply: 'Tap the desk lamp above Kiki to see what glows in the dark.',
+      reply: 'On Home, tap the hanging lamp beside the crystals to see what glows in the dark.',
       verdict: 'A whole swarm of fireflies. Zero loose wires.',
-      message: 'Dim the desk lamp up top. The fireflies love the dark.'
+      message: 'Tap the hanging lamp. The fireflies love the dark.'
     },
     {
       id: 'robot', route: '/projects/', mood: 'shades', label: 'Play Lab Dash',

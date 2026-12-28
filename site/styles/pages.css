@@ -1,4 +1,73 @@
+/* Keep the equipment inside the phone crop and the desktop fade. */
+@media (max-width: 700px) {
+  :is(.home-page, .about-page, .projects-page) .wide-lab .lab-scene { margin-right: 0; }
+  :is(.home-page, .about-page, .projects-page) .wide-lab { --art-width: 87.5%; }
+  .contact-page .wide-lab { --art-width: 86.5%; }
+}
+@media (min-width: 701px) and (max-width: 950px) {
+  .contact-page .wide-lab { --art-width: clamp(50%, 75% - 11rem, 56%); }
+}
+@media (min-width: 1297px) {
+  /* Leave space between the headline and the lab. */
+  .home-page .wide-lab .lab-scene { margin-right: max(0px, 50% - 664px); }
+  :is(.home-page, .about-page, .projects-page) .wide-lab {
+    --scene-mask: linear-gradient(90deg, transparent, #0002 6%, #0008 12%, #000 19% 95%, transparent);
+  }
+}
+@media (min-width: 701px) {
+  .home-page .wide-lab {
+    --scene-mask: linear-gradient(90deg, transparent, #0002 5%, #000 13% 95%, transparent);
+  }
+}
 /* Home */
+/* Register both details to the full painting, including the left extension. */
+.heart-plan, .gem-glints {
+  position: absolute;
+  inset: 0 0 0 calc(-100% * 344 / 1610);
+  height: 100%;
+  width: calc(100% * 1954 / 1610);
+  max-width: none;
+  pointer-events: none;
+  mask-image: var(--scene-mask);
+}
+.gem-glints { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .draft-pixels path { animation: draft-fill 5.6s ease-in-out infinite backwards; }
+  .draft-pixels path:nth-child(2) { animation-delay: .55s; }
+  .draft-pixels path:nth-child(3) { animation-delay: 1.1s; }
+  .at-rest .draft-pixels path { animation-play-state: paused; }
+  @keyframes draft-fill {
+    0%, 8%, 78%, 100% { opacity: 0; }
+    16% { opacity: 1; }
+    25%, 61% { opacity: .72; }
+  }
+  .gem-glints { display: block; fill: white; }
+  .gem-glints g {
+    filter: drop-shadow(0 0 5px currentColor);
+    animation: catch-light 6.8s ease-in-out infinite;
+  }
+  .gem-glints g:nth-of-type(2) { animation-delay: -3.7s; }
+  .gem-glints g:nth-of-type(3) { animation-delay: -5.4s; }
+  .gem-glints g:nth-of-type(4) { animation-delay: -1.8s; }
+  .gem-glints g path {
+    fill-opacity: .38;
+    stroke: white;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 21 110;
+    animation: facet-edge 6.8s linear infinite;
+    animation-delay: inherit;
+  }
+  .at-rest .gem-glints :is(g, path) { animation-play-state: paused; }
+  @keyframes catch-light {
+    0%, 15%, 100% { opacity: 0; }
+    6% { opacity: 1; }
+  }
+  @keyframes facet-edge {
+    from { stroke-dashoffset: 20; }
+    15%, 100% { stroke-dashoffset: -100; }
+  }
+}
 .projection {
   width: 100%;
   position: absolute;
@@ -607,7 +676,9 @@
   align-self: stretch;
   align-items: center;
   overflow: clip;
-  mask-image: linear-gradient(90deg, transparent 38%, #000 56%);
+}
+.robot-stage.is-open {
+  mask-image: linear-gradient(90deg, transparent 38%, #000 52%);
 }
 .robot-stage .lab-scene {
   transform-origin: 70.85% 33.57%;
@@ -618,6 +689,36 @@
 }
 .robot-stage.is-open ~ .fireflies { opacity: 0; }
 .robot-stage.is-open .play-target { visibility: hidden; }
+/* The arcs pivot on the electrode. The needle turns on the brass pin. */
+.power-coil {
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 10.26%;
+}
+.plasma {
+  transform-origin: 74px 344px;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 6px currentColor);
+}
+.plasma path + path { stroke-width: 1.8; }
+.plasma.violet { transform: scaleX(-1); }
+.meter-hand { transform-origin: 73px 635px; transform: rotate(28deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .meter-hand { animation: coil-meter 4.8s ease-in-out infinite; }
+  :is(.at-rest, .is-open) .meter-hand { animation-play-state: paused; }
+  @keyframes coil-meter {
+    0%, 100% { transform: rotate(28deg); }
+    12% { transform: rotate(4deg); }
+    19% { transform: rotate(13deg); }
+    37% { transform: rotate(-33deg); }
+    62% { transform: rotate(46deg); }
+    71% { transform: rotate(27deg); }
+    84% { transform: rotate(-8deg); }
+  }
+}
 .visor-arcade {
   position: absolute;
   left: 70.85%;
@@ -667,11 +768,11 @@
   .robot-stage { --zoom: 3.52; --pan: -11%; }
 }
 @media (max-width: 700px) {
+  .robot-stage.is-open { mask-image: none; }
   .robot-stage {
-    /* Center the visor on the visible part of the 118% wide scene. */
-    --zoom: 3.8;
-    --pan: -13.22%;
-    mask-image: none;
+    /* Keep the visor centered inside the mobile crop. */
+    --zoom: 4.85;
+    --pan: -27.61%;
   }
 }
 
@@ -1150,6 +1251,51 @@
 }
 
 /* About */
+.about-page .studio-scene {
+  /* Shade the orrery into the back wall above the bright foreground flask. */
+  mask-image: var(--scene-mask), radial-gradient(ellipse 13% 23% at 87% 17%, #000a 45%, #000c 74%, #000);
+  mask-composite: intersect;
+}
+.distiller { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .distiller {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 0 calc(-100% * 344 / 1610);
+    mask-image: var(--scene-mask);
+    --drip-time: 2.6s;
+  }
+  .distiller svg { width: 100%; height: 100%; }
+  .distiller .liquid circle { stroke: #b2fffc; }
+  .coil-flow {
+    stroke-dasharray: .2 2 1.6 46.2;
+    animation: coil-flow var(--drip-time) linear infinite;
+  }
+  .coil-drop {
+    transform-origin: 382px 405px;
+    animation: coil-drip var(--drip-time) infinite;
+  }
+  .drop-ripple {
+    transform-origin: 383px 532px;
+    animation: drop-ripple var(--drip-time) ease-out infinite;
+  }
+  .at-rest .distiller :is(.coil-flow, .coil-drop, .drop-ripple) { animation-play-state: paused; }
+  @keyframes coil-flow { to { stroke-dashoffset: -100; } }
+  @keyframes coil-drip {
+    0%, 100% { transform: scale(.24, .12); }
+    57% { transform: scale(.96, .8); }
+    68% { transform: scale(1, 1); animation-timing-function: ease-in; }
+    74% { transform: translateY(29px) scale(.92, .72); animation-timing-function: linear; }
+    82% { transform: translateY(126px) scale(.88, .5); animation-timing-function: step-end; }
+    83% { transform: scale(.14, .08); }
+  }
+  @keyframes drop-ripple {
+    0%, 79% { transform: scale(.12); opacity: 0; }
+    82% { opacity: 1; }
+    98%, 100% { transform: scale(1.25); opacity: 0; }
+  }
+}
 .flask {
   top: 40%;
   left: 71%;
@@ -1536,37 +1682,44 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 .mailroom {
   position: absolute;
   inset: 0;
-  width: 100%;
   pointer-events: none;
+  mask-image: var(--scene-mask);
+}
+.tube-shadow {
+  fill: none;
+  stroke: #00041a;
+  stroke-width: 16;
+  opacity: .7;
+  filter: blur(8px);
+}
+.tube-shade { filter: blur(7px); }
+.tube-light {
+  color: #927aff;
+  fill: currentColor;
+  opacity: .13;
+  filter: drop-shadow(0 0 6px #726cff99);
 }
 .inlet, .rear-tubes {
   opacity: .87;
   filter: drop-shadow(0 0 8px #2efaff);
 }
 .rear-tubes { opacity: .73; }
-.consoles use {
-  opacity: 0;
-  animation: terminal-light 5.1s ease-in-out infinite;
-}
-.consoles use:nth-child(2) { animation-delay: -2.9s; }
-.consoles use:nth-child(3) { animation-delay: -1.4s; }
-.consoles use:nth-child(4) { animation-delay: -3.8s; }
-.consoles use:nth-child(n+5) {
-  animation: status-line 3.7s steps(6) infinite;
+.mail-flag {
   transform-box: fill-box;
+  transform-origin: 15% 92%;
+  transform: rotate(90deg) scale(.7);
 }
-.consoles use:nth-child(6) { animation-delay: -2.5s; }
-.consoles use:nth-child(7) { animation-delay: -1.4s; }
-.studio-hero.at-rest .consoles use { animation-play-state: paused; }
-@keyframes terminal-light {
-  0%, 100%, 65% { opacity: .2; }
-  18%, 33% { opacity: .96; }
-  42% { opacity: .42; }
-  49% { opacity: .85; }
-}
-@keyframes status-line {
-  0%, 100% { opacity: .96; clip-path: inset(0 0 0 0); }
-  48%, 66% { opacity: .96; clip-path: inset(0 0 0 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .mail-hover { animation: mail-hover 2.4s ease-in-out infinite; }
+  .mail-route path { animation: mail-pulse 1.65s ease-in-out infinite; }
+  .mail-route path:nth-child(2) { animation-delay: .22s; }
+  .mail-route path:last-child { animation-delay: .44s; }
+  .studio-hero.at-rest :is(.mail-hover, .mail-route path) { animation-play-state: paused; }
+  @keyframes mail-hover { 50% { transform: translateY(-9px); } }
+  @keyframes mail-pulse {
+    0%, 60%, 100% { opacity: .32; }
+    26% { opacity: 1; }
+  }
 }
 .mail-stream {
   position: absolute;
@@ -1617,7 +1770,6 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   border-radius: 45%;
 }
 .mail-tube .play-hint { top: -4%; left: 116%; transform: none; }
-.contact-page .lab-scene .lamp .play-hint { left: auto; right: 8%; transform: none; }
 .mail-tube.is-playing:not(:focus-visible) .play-hint { opacity: 0; }
 .mail-tube::after {
   position: absolute;
@@ -1631,30 +1783,24 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 .mail-tube:is(:hover, :focus-visible, .is-playing)::after { opacity: 1; }
 .envelope {
   width: 19%;
-  height: 25%;
+  height: 20%;
   left: 33%;
-  top: 34%;
+  top: 31%;
   min-height: 44px;
   border-radius: 40%;
 }
-.envelope .play-hint { top: 90%; }
-.envelope::before {
-  background: radial-gradient(ellipse,#fff6ae8c,transparent 70%);
-  content: "";
-  inset: -18%;
+.envelope .play-hint { top: calc(100% + .3rem); }
+.mail-edge {
   opacity: 0;
-  position: absolute;
-  transition: opacity .2s;
+  filter: drop-shadow(0 0 5px #ffbf45) drop-shadow(0 0 12px #ff9f33);
+  transition: opacity .18s ease-out;
 }
-.envelope:is(:hover,:focus-visible)::before { opacity: 1; }
+.lab-scene:has(.envelope:is(:hover,:focus-visible)) .mail-edge { opacity: .9; }
 #message-title:target + .contact-form:not([data-state="sent"]) textarea:placeholder-shown:not(:focus) ~ .postmark {
   animation: stamp .42s .65s ease-out backwards;
   color: #bc4336;
 }
 
-@media (min-width: 701px) {
-  .contact-page .studio-scene { mask-image: linear-gradient(to right, transparent, #000 17%); }
-}
 .contact-page .studio-copy p { margin-block: 1.25rem .6rem; max-width: 19em; }
 .contact-email {
   align-items: center;
@@ -1998,15 +2144,15 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 .error-page .studio-copy h1 span { white-space: nowrap; }
 .error-page .studio-copy .text-link { display: flex; align-items: center; min-height: 44px; }
 .error-page .lab-scene {
-  --lamp-x: 23.5%;
-  --lamp-y: 30.5%;
-  --bulb-size: 18% 13%;
+  --lamp-x: 23%;
+  --lamp-y: 25.5%;
   --glow-x: 42%;
   --glow-y: 86%;
 }
-/* Dim the full lamp reflection on the desk. */
-.error-page .unlit-lamp {
-  mask-image: var(--lamp-mask), radial-gradient(ellipse 19% 18% at 23% 89%, #000 46%, transparent);
+.error-page .pendant { width: 15.5%; }
+.error-page .lab-scene::after {
+  background: radial-gradient(ellipse 22% 20% at 23% 88%, #041132d9 12%, transparent),
+    radial-gradient(ellipse 64% 100% at var(--glow-x) var(--glow-y), #1427580d 12%, #09235857 48%, #03133392 100%);
 }
 .error-page .scope-screen {
   left: 13.6%;
@@ -2466,11 +2612,11 @@ html:has(.skitch-page)::after {
 }
 .ride-photo {
   position: absolute;
-  width: 45%;
-  height: 63%;
-  right: 4%;
-  top: 32%;
-  rotate: 12deg;
+  width: 44%;
+  height: 61.6%;
+  left: 5%;
+  top: 30%;
+  rotate: -14deg;
   padding: 1.65cqw 1.65cqw 5.25cqw;
   background: linear-gradient(135deg, #ffefd6, #fffbed 63%, #f2d6bc);
   border-radius: .6cqw;
@@ -2483,12 +2629,12 @@ html:has(.skitch-page)::after {
   filter: saturate(1.14) contrast(1.04);
 }
 .passport-cover {
-  width: 51%;
-  height: 82.4%;
+  width: 49%;
+  height: 79.17%;
   position: absolute;
-  top: 16%;
-  left: 6%;
-  rotate: -19deg;
+  top: 19%;
+  left: 41%;
+  rotate: 9deg;
   border-radius: 10% 6% 6% 8%;
   overflow: hidden;
   background: #191863;
@@ -2497,11 +2643,11 @@ html:has(.skitch-page)::after {
 }
 .passport-cover svg { display: block; width: 100%; height: 100%; }
 .sample-ticket {
-  width: 88%;
+  width: 86%;
   position: absolute;
-  right: 5%;
-  top: -5%;
-  rotate: 2deg;
+  left: 4%;
+  top: -15%;
+  rotate: -6deg;
   display: grid;
   grid-template-columns: 68% 32%;
   align-items: center;
@@ -2561,7 +2707,7 @@ html:has(.skitch-page)::after {
   z-index: 1;
   border: 0;
   background: transparent;
-  inset: -13% 0 -10%;
+  inset: -22% 0 -10%;
   padding: 0;
   border-radius: 3cqw;
 }
@@ -2579,7 +2725,7 @@ html:has(.skitch-page)::after {
 .travel-keepsake:has(.passport-map-toggle[hidden]) .ticket-explore { display: none; }
 @media (hover: hover) {
   .travel-keepsake:has(.passport-map-toggle:hover) .ticket-explore { color: #8952f1; }
-  .travel-keepsake:has(.passport-map-toggle:hover) > .passport-cover { rotate: -21deg; }
+  .travel-keepsake:has(.passport-map-toggle:hover) > .passport-cover { rotate: 11deg; }
 }
 .reading-passport .travel-keepsake > .passport-cover,
 .reading-passport .passport-map-toggle { visibility: hidden; }
@@ -3638,7 +3784,7 @@ html:has(.passport-view[open]) { overflow: hidden; }
   .earned-stamps li:last-child { transition: margin-right .36s ease; }
   .earned-stamps li:last-child[aria-hidden="true"] { margin-right: -20%; }
   /* Reserve space for the diagonal ticket and the bottom edge of the book. */
-  .travel-keepsake { max-width: 23rem; margin-block: 2.2rem 2.75rem; }
+  .travel-keepsake { max-width: 23rem; margin-block: 4.2rem 2.75rem; }
   .transit-invite .actions { gap: 1.05rem; }
   .transit-invite .button { padding-inline: 1.2rem; }
 }

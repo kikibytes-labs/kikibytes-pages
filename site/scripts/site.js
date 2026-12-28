@@ -159,21 +159,12 @@ function addIllustrationButton(scene, className, label, play) {
 
 const studioHero = document.querySelector('.lab-scene');
 if (studioHero && Element.prototype.animate) {
-  // Reuse the painting under the moving parts so the unlit bulb keeps
-  // its glass and shade detail, even at the smallest mobile crop.
-  const painting = studioHero.querySelector('.studio-scene');
-  if (painting) {
-    const unlit = painting.cloneNode();
-    unlit.className = 'unlit-lamp';
-    unlit.alt = '';
-    painting.after(unlit);
-  }
   const lamp = addIllustrationButton(studioHero, 'lamp', 'Lights out', (button) => {
     const night = studioHero.classList.toggle('night');
     button.setAttribute('aria-pressed', String(!night));
     return night ? 'Lights on' : 'Lights out';
   });
-  lamp.setAttribute('aria-label', 'Desk lamp');
+  lamp.setAttribute('aria-label', 'Hanging lamp');
   lamp.setAttribute('aria-pressed', 'true');
   if (noHover.matches) {
     playOnceInView(lamp, () => {
@@ -200,14 +191,61 @@ if (studioHero && Element.prototype.animate) {
     ];
     const inlet = studioHero.querySelector('.inlet');
     const rear = studioHero.querySelector('.rear-tubes');
-    const consoles = studioHero.querySelector('.consoles');
+    const display = studioHero.querySelector('.mail-display');
+    const packet = display.querySelector('.mail-packet');
+    const route = display.querySelector('.mail-route');
+    const flag = display.querySelector('.mail-flag');
+    const confirmation = display.querySelector('.mail-confirm');
+    const ready = display.querySelector('.mail-ready');
+
+    // The packet reaches the box as the last sheet leaves the chute.
+    function routeMail(delay, travel) {
+      packet.animate([
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: 'translate(-12px,4px)', offset: .16 },
+        { transform: 'translate(125px,-16px)', opacity: 1, offset: .72 },
+        { transform: 'translate(237px,4px)', opacity: 0 }
+      ], { delay, duration: travel });
+      route.animate([{ opacity: 1 }, { opacity: 0, offset: .32 }, { opacity: 0 }], { delay, duration: travel });
+      const arrival = { delay: delay + travel, duration: 1250, easing: 'ease-out' };
+      packet.animate([
+        { transform: 'translateX(-25px)', opacity: 0 },
+        { opacity: 0, offset: .38 },
+        { transform: 'translateX(0)', opacity: 1 }
+      ], arrival);
+      flag.animate([
+        { transform: 'rotate(-8deg)', offset: .16 },
+        { transform: 'rotate(0deg)', offset: .72 }
+      ], arrival);
+      confirmation.animate([
+        { transform: 'translateY(17px)', opacity: 0 },
+        { transform: 'translateY(-14px)', opacity: 1, offset: .34 },
+        { transform: 'translateY(-24px)', opacity: 1, offset: .64 },
+        { transform: 'translateY(-30px)', opacity: 0 }
+      ], arrival);
+      ready.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 0 }], arrival);
+    }
     const bend = [
       [294, -44, 16], [294, -17, 15], [295, 10, 12], [299, 37, 6],
       [308, 62, -4], [322, 86, -16], [340, 106, -28], [364, 124, -34],
       [391, 139, -39], [416, 155, -39], [442, 171, -39]
     ];
-    const leftPipe = [[201, 481, 25], [284, 488, 26], [362, 501, 29], [410, 541, 74], [418, 599, 109], [418, 665, 109]];
-    const rightPipe = [[1630, 318, 16], [1554, 318, 8], [1514, 351, -50], [1513, 422, -70], [1480, 460, 14], [1390, 472, 14]];
+    // Follow the glass in painting coordinates. The clip hides mail behind the collars and Kiki.
+    const sorterPipe = [
+      [236, 410, -50], [237, 368, -45], [258, 336, -16], [299, 319, 4], [335, 301, -17],
+      [350, 263, -44], [350, 220, -57], [350, 177, -57], [350, 134, -57],
+      [350, 91, -57], [350, 48, -57], [350, 5, -57], [350, -40, -57]
+    ];
+    const consolePipe = [
+      [1408, -40, -64], [1408, 47, -64], [1408, 135, -64], [1408, 223, -64],
+      [1408, 312, -64], [1408, 398, -64], [1378, 462, -22], [1297, 478, 15],
+      [1209, 478, 15], [1121, 478, 15], [1033, 478, 15], [945, 478, 15],
+      [857, 478, 15], [773, 489, -20], [755, 569, -65]
+    ];
+    const rightPipe = [
+      [1800, 296, 16], [1747, 296, 16], [1702, 308, -25], [1694, 359, -70],
+      [1694, 411, -70], [1694, 463, -70], [1694, 515, -70], [1694, 567, -70], [1694, 619, -70]
+    ];
 
     function inTube(pipe, route, model, width, delay, duration) {
       const carrier = document.createElementNS(pipe.namespaceURI, 'g');
@@ -254,14 +292,13 @@ if (studioHero && Element.prototype.animate) {
       const release = wait + transit + collar;
       available = now + wait + batch.length * interval;
       window.playSiteSound?.('mail-air', 1, wait / 1000);
-      inTube(rear, leftPipe, stationery[0], 46, 0, 710);
-      inTube(rear, rightPipe, stationery[1], 44, 140, 790);
+      inTube(rear, sorterPipe, stationery[0], 61, 0, 710);
+      inTube(rear, consolePipe, stationery[2], 59, 80, 1550);
+      inTube(rear, rightPipe, stationery[1], 32, 140, 790);
       flash.animate([{ opacity: 0 }, { opacity: .84 }, { opacity: .3 }, { opacity: .66 }, { opacity: 0 }], {
         delay: release - 130, duration: batch.length * interval + 170
       });
-      consoles.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.45)' }, { filter: 'brightness(1)' }], {
-        delay: wait, duration: release - wait + batch.length * interval
-      });
+      routeMail(wait, transit + collar + (batch.length - 1) * interval);
       batch.forEach(([exit, lift, size, duration], i) => {
         const model = stationery[(first + i) % stationery.length];
         const travel = inTube(inlet, bend, model, 78, wait + i * interval, transit);
@@ -311,7 +348,9 @@ if (studioHero && Element.prototype.animate) {
         silenceMail();
         available = 0;
         for (const layer of [stream, inlet, rear]) layer.replaceChildren();
-        for (const layer of [flash, consoles]) layer.getAnimations().forEach(animation => animation.cancel());
+        for (const layer of [flash, packet, route, flag, confirmation, ready]) {
+          layer.getAnimations().forEach(animation => animation.cancel());
+        }
       } else {
         nextDelivery = setTimeout(scatter, 230);
       }
@@ -546,19 +585,12 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
   });
   const ambient = flies.map(({ flight }) => flight);
   const lab = scene.querySelector('.lab-scene');
-  if (lab && scene.closest('.about-page, .home-page, .error-page')) ambient.push(oscilloscope(lab));
-  if (lab && scene.closest('.home-page')) {
-    ambient.push(...liquidBubbles(lab, '0 0 1610 977', [
-      [1542, 176, 145, 25, 11, 8, 7, '#ffb127'],
-      [1401, 168, 110, 5, 5, 4, 5, '#28cef8'],
-      [1448, 168, 110, 5, 5, 4, 5, '#28cef8']
-    ]));
-  }
-  if (lab && scene.closest('.projects-page')) {
-    ambient.push(...liquidBubbles(lab, '0 0 1609 977', [
-      [1564, 214, 185, 22, 12, 8, 7, '#ffb127'],
-      [1436, 203, 139, 5, 5, 4, 5, '#28cef8'],
-      [1481, 202, 135, 5, 5, 4, 5, '#28cef8']
+  if (lab && scene.closest('.about-page, .error-page')) ambient.push(oscilloscope(lab));
+  const distiller = lab?.querySelector('.distiller');
+  if (distiller) {
+    ambient.push(...liquidBubbles(distiller, '0 0 1774 887', [
+      [231, 413, 356, 32, 55, 10, 8, '#05d2da'],
+      [383, 556, 533, 23, 36, 5, 5, '#08c4d8']
     ]));
   }
   let visible = true;
