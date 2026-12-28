@@ -762,10 +762,12 @@
 .visor-arcade button:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -2px; }
 @media (max-width: 700px) {
   .robot-stage.is-open { mask-image: none; }
+  .robot-stage .lab-scene { margin-right: -4%; }
   .robot-stage {
-    /* Keep the visor centered inside the mobile crop. */
+    --art-width: 113%;
+    /* Center the visor at 70.85% of the scene after the mobile crop. */
     --zoom: 4.85;
-    --pan: -27.61%;
+    --pan: -18.64%;
   }
 }
 
