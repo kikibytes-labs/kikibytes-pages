@@ -1,6 +1,45 @@
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
+// Saves never depend on reporting. Keep only unsent counters in memory.
+function setupLabReporting() {
+  if (!['https://www.kikibytes.com', 'https://kikibytes.com'].includes(location.origin) ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === '1' || !window.fetch) return;
+
+  const pending = [];
+  let timer;
+  function flush() {
+    clearTimeout(timer);
+    if (!pending.length) return;
+    fetch('/api/lab-events', {
+      method: 'POST', credentials: 'omit', mode: 'same-origin', referrerPolicy: 'origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pending.splice(0)), keepalive: true
+    }).catch(() => { /* Drop failed batches without interrupting play or retrying. */ });
+  }
+
+  let opened = false;
+  window.reportLabEvent = (metric, value = 1) => {
+    if (!pending.length) timer = setTimeout(flush, 15000);
+    if (!opened && metric.startsWith('open:')) {
+      opened = true;
+      try {
+        if (!sessionStorage.getItem('lab-session')) {
+          const returning = localStorage.getItem('lab-played') === '1';
+          sessionStorage.setItem('lab-session', '1');
+          localStorage.setItem('lab-played', '1');
+          pending.push(['session', Number(returning)]);
+        }
+      } catch { /* Skip session counting when storage is unavailable. */ }
+    }
+    pending.push([metric, value]);
+    if (pending.length >= 31) flush();
+  };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+}
+setupLabReporting();
+
 // Ordinary visits converge on www. Only the initial import and older installed
 // apps on the bare host need a connection to the other origin.
 function syncLabProgress(keys) {

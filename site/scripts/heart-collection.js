@@ -46,6 +46,9 @@ function createHeartCollection() {
   function record([name], level = 0) {
     if (found.has(name) && level <= cleared) return;
     restore();
+    if (!found.has(name) && rare.some(entry => entry[0] === name)) {
+      globalThis.reportLabEvent?.('rare:' + name);
+    }
     found.add(name);
     cleared = Math.max(cleared, level);
     try {

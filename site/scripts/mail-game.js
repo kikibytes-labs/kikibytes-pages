@@ -69,6 +69,8 @@ function createMailRoute() {
     const failed = misses === limit;
     const delivered = caught === levels[index].targets.length;
     const complete = delivered && index === levels.length - 1;
+    globalThis.reportLabEvent?.('mail:attempt', Number(success));
+    if (complete) globalThis.reportLabEvent?.('mail:route', lap);
     const attempts = tries;
     if (delivered) {
       levels[index].gold = tries === caught;
@@ -518,6 +520,7 @@ function setupMailGame(scene, schedule) {
     }
   });
   function openGame() {
+    globalThis.reportLabEvent?.('open:mail');
     monitor.querySelector('.play-hint').getAnimations().forEach(animation => animation.cancel());
     leave.hidden = mute.hidden = false;
     show('intro');

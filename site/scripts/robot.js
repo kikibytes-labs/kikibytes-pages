@@ -1706,6 +1706,7 @@
 
   function setPhase(next, description) {
     cancelAnimationFrame(frame);
+    if (next === 'over' && phase !== 'over') globalThis.reportLabEvent?.('dash:score', score);
     phase = next;
     updateDashInfo();
     syncMusic();
@@ -1901,6 +1902,7 @@
   }
 
   function openGame() {
+    globalThis.reportLabEvent?.('open:dash');
     hideAntennaHint();
     readBest();
     window.playSiteSound?.stop('servo');

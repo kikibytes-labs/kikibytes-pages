@@ -281,6 +281,7 @@ const labClues = (() => {
     refresh();
     if (solved.has(id)) return;
     solved.add(id);
+    globalThis.reportLabEvent?.('clue:' + id);
     try {
       localStorage.setItem(storageKey, [...solved].join(','));
       window.dispatchEvent(new Event('lab-progress'));

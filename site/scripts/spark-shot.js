@@ -202,6 +202,7 @@ function setupSparkShot({
   }
 
   function open(event) {
+    globalThis.reportLabEvent?.('open:heart');
     heart.getAnimations().forEach(animation => animation.cancel());
     board.getAnimations().forEach(animation => animation.cancel());
     board.remove();
@@ -248,6 +249,7 @@ function setupSparkShot({
     wonAt = t;
     const [name, , , , milestone] = stage.palette;
     collection.record(stage.palette, round + 1);
+    globalThis.reportLabEvent?.('heart:level', round + 1);
     fire.hidden = true;
     label.textContent = 'Level ' + (round + 1) + ' ✓';
     hint.textContent = milestone ? 'Rare heart unlocked! ' + name + ' is in your collection.'

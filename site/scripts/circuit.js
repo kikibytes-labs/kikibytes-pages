@@ -278,6 +278,9 @@
       s.reach = path.length;
       s.earned = 100 + max(0, 50 - 10 * (s.moves - s.par));
       campaign.score += s.earned;
+      globalThis.reportLabEvent?.('escape:score', campaign.score);
+      globalThis.reportLabEvent?.('escape:level', s.level);
+      globalThis.reportLabEvent?.('escape:perfect', Number(s.moves === s.par));
       campaign.level++;
       save(null);
       tone(235, .57, .06, .115, 'sine', 990);
@@ -664,6 +667,7 @@
   }
 
   window.openCircuit = () => {
+    globalThis.reportLabEvent?.('open:escape');
     restoreCampaign();
     openingLevel = campaign.level;
     state = board();

@@ -7,7 +7,7 @@
   "scripts": {
     "check": "npm run check:js && npm run check:site",
     "check:js": "node --check site/scripts/site.js",
-    "check:site": "node --test tests/site.test.mjs",
+    "check:site": "node --test tests/*.test.mjs",
     "test": "npm run check"
   },
   "engines": {
