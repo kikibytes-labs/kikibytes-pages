@@ -117,7 +117,7 @@
       for (let x = 0; x < row.length; x++) {
         if (row[x] === ' ') continue;
         const left = cx - 10 + x * 3;
-        const top = 9 + y * 3;
+        const top = 5 + y * 3;
         ctx.fillStyle = side;
         if (row[x - 1] !== '#') ctx.fillRect(left - 1, top - 1, 1, 3);
         ctx.fillStyle = edge;
@@ -130,22 +130,17 @@
         ctx.fillRect(left, top, 2, 1);
       }
     });
-    sprite(ctx, [' w ', 'www', ' w '], cx - 7, 10);
+    sprite(ctx, [' w ', 'www', ' w '], cx - 7, 6);
   }
 
   function sparkFace() {
-    const x = 29 + Math.round(22 * Math.sin(frame * Math.PI / 20));
-    const aligned = Math.abs(x - 29) <= 5;
-    sprite(ctx, ['yyy       yyy', 'y           y', 'y           y',
-      'y           y', 'yyy       yyy'], 25, 1);
-    sprite(ctx, aligned ? ['  g  ', ' gwg ', 'gwwwg', ' gwg ', '  g  '] :
-      ['  b  ', ' bcb ', 'bcwcb', ' bcb ', '  b  '], x, 1);
+    const ready = frame % 24 >= 17;
     for (const cx of [16, 48]) {
-      heartEye(cx, aligned ? greenGlass : blueGlass);
-      sprite(ctx, ['pp pp', 'pp pp'], cx - 2, 29);
-      sprite(ctx, [' w ', 'www', ' w '], cx === 16 ? 3 : 58, 8);
+      heartEye(cx, ready ? greenGlass : blueGlass);
+      sprite(ctx, [' pp pp pp', 'pp pp pp '], cx - 4, 25);
+      if (ready) sprite(ctx, [' w ', 'www', ' w '], cx === 16 ? 2 : 59, 4);
     }
-    sprite(ctx, [' ccc ', 'c   c', 'c   c', ' ccc '], 27, 20, 2);
+    sprite(ctx, ['c     c', 'cc   cc', ' ccccc ', '  ccc  '], 25, 21, 2);
   }
 
   function postageFace() {

@@ -111,9 +111,94 @@
     }
   }
 
-  function overflow(p, t, a, swell, palette) {
+  // Smaller bubbles nestle between the large ones along the front of the lip.
+  const froth = [
+    [-33, 370, 14], [23, 368, 19], [2, 359, 20], [-17, 366, 16],
+    [-44, 377, 11], [42, 377, 13], [-28, 382, 13], [11, 378, 16],
+    [-8, 383, 11], [31, 384, 9], [-19, 389, 6], [2, 390, 7], [20, 388, 5]
+  ];
+  // Delay, radius, lateral offset and distance down the neck.
+  const spill = [
+    [0, 13, 0, 71], [.08, 6, 9, 44], [.16, 9, -8, 49],
+    [.31, 12, 3, 39], [.36, 5, -9, 27], [.49, 7, 6, 23]
+  ];
+
+  function fizz(p, age, head, palette) {
     const [color, deep, light] = palette;
-    const head = ease((swell - .62) / .38);
+    p.save();
+    p.globalAlpha = head;
+    // One surge travels across the foam, lifting one side before it spills.
+    const surge = sin(age * 4.4);
+    halo(p, 0, 387, 83, 47, color, .51);
+    halo(p, -18 * surge, 379, 57, 24, light, .69);
+    for (const [i, [x, y, r]] of froth.entries()) {
+      const phase = age * (3 + i % 3) + i * 4.2;
+      const lift = (1 + sin(age * 4.4 - x * .048)) * (390 - y) * .23;
+      const size = r * (.93 + .14 * sin(phase)) * (.62 + .38 * head);
+      bead(p, x * (.72 + .28 * head) + 2 * cos(phase), 387 + (y - 387 - lift) * head,
+        size, color, deep, light);
+    }
+
+    // The front edge wraps around the glass, then breaks into smaller suds.
+    for (const side of [-1, 1]) {
+      const delay = side < 0 ? .57 : 1.16;
+      const cycle = side < 0 ? 1.68 : 1.95;
+      for (const [lag, radius, offset, distance] of spill) {
+        const u = ((age - delay - lag) % cycle) / (.78 + distance * .005);
+        if (u <= 0 || u >= 1) continue;
+        const x = 34 + 21 * sin(min(1, u * 2) * PI / 2) - 8 * ease((u - .48) * 2);
+        const y = 374 + distance * (side < 0 ? 1 : .83) * u * u;
+        const r = radius * ease(u * 4) * ease((1 - u) * 4);
+        bead(p, side * (x + offset + 2 * sin(age * 6)), y, r, color, deep, light);
+      }
+    }
+    p.restore();
+  }
+
+  // Let airborne bubbles finish popping even after the foam has settled.
+  function effervescence(p, age, palette) {
+    const light = palette[2];
+    const lastLift = (until - started) / 1000 - 1.08;
+    for (let i = 0; i < 8; i++) {
+      const period = 1.42 + .17 * sin(i * 7);
+      const elapsed = age - .55 - i * .16;
+      if (elapsed < 0) continue;
+      const cycle = Math.floor(elapsed / period);
+      const life = .86 + .21 * cos(i * 3 + cycle);
+      const airborne = elapsed % period;
+      if (airborne >= life || age - airborne > lastLift) continue;
+      const u = airborne / life;
+      const seed = i * 4.7 + cycle * 2.4;
+      const x = sin(seed) * (25 + 48 * u) + 8 * sin(7 * u + seed);
+      const y = 362 - (1.25 * u - .25 * u * u) * (62 + 45 * cos(seed * 2) ** 2);
+      const r = (6 + 10 * sin(seed * 1.3) ** 2) * ease(u * 4);
+      if (u < .81) {
+        bead(p, x, y, r * (1 + .14 * ease((u - .68) / .13)), ...palette);
+      } else {
+        const pop = (u - .81) / .19;
+        p.save();
+        p.globalAlpha = 1 - ease(pop);
+        p.strokeStyle = light;
+        p.lineWidth = 2 * (1 - pop);
+        p.beginPath();
+        p.arc(x, y, r * (1.1 + .52 * pop), 0, TAU);
+        p.stroke();
+        p.fillStyle = light;
+        for (let j = 0; j < 5; j++) {
+          const angle = seed + j * TAU / 5;
+          const d = r * (1 + pop * (1.4 + .6 * sin(j * 3)));
+          p.beginPath();
+          p.arc(x + d * cos(angle), y + d * sin(angle), 2.8 * (1 - pop), 0, TAU);
+          p.fill();
+        }
+        p.restore();
+      }
+    }
+  }
+
+  function overflow(p, t, age, swell, palette) {
+    const [color, , light] = palette;
+    const head = ease((swell - .84) / .16);
     const top = 572 - 177 * swell;
     const clock = t * 1.97 + agitation * PI;
     const swash = x => (1 - .75 * swell) * (7.6 * sin(x / 38 + clock) + 2 * cos(x / 21 - clock * .72));
@@ -124,6 +209,23 @@
     halo(p, 0, 728, 174, 34, color, .26 + .31 * swell);
     halo(p, 0, 789, 133, 45, color, .42 * swell);
     potion(p, glassInside, 0, top, 723, 145, width, swash, palette, 1.1, crest => {
+      // Fine streams rise from the hot base and converge toward the neck.
+      if (swell > 0) {
+        p.save();
+        p.globalAlpha = .83 * swell;
+        p.fillStyle = light;
+        p.beginPath();
+        for (let i = 0; i < 32; i++) {
+          const u = (i * .618 + agitation * (.85 + .27 * sin(i * 2))) % 1;
+          const y = 708 - u * (702 - top);
+          const x = (12 + 76 * (1 - u) ** 2) * sin(i * 13) + 6 * sin(clock + u * 15 + i);
+          const r = (1.3 + i % 3) * sin(u * PI);
+          p.moveTo(x + r, y);
+          p.arc(x, y, r, 0, TAU);
+        }
+        p.fill();
+        p.restore();
+      }
       const float = t * .285 + agitation * .5;
       for (let i = 0; i < 20; i++) {
         const f = (i * .618 + float + .064 * sin(i * 3.9 + float * 4)) % 1;
@@ -132,14 +234,15 @@
         const x = ([.24, -.87, .52, -.14, .64, -.49, .87, -.33, .12, -.68, .81, -.1, .46, -.8, .6, -.15, .86, .24, -.44, -.58][i]) * (clamp(31 + (y - 451) * .47, 31, 120) - r) + 5 * sin(clock + i);
         bead(p, x, y, r, ...palette);
       }
-      for (let j = 0; j < 7; j++) {
+      for (let j = 0; j < 7 && head < 1; j++) {
         const x = width * ((j - 3) * .235 + .044 * sin(.93 * clock + j));
         const f = (j * .616 + .16 * t + .5 * agitation) % 1;
-        const r = (9 + (j * 7) % 14) * sin(f * PI) ** 1.4;
+        const r = (9 + (j * 7) % 14) * sin(f * PI) ** 1.4 * (1 - head);
         bead(p, x, crest(x) + 3 - r * .33, r, ...palette);
       }
       const sheen = p.createLinearGradient(0, 409, 0, 705);
       sheen.addColorStop(0, '#ffffff8e');
+      sheen.addColorStop(.25, '#ffffff58');
       sheen.addColorStop(.5, '#fffbe8cb');
       sheen.addColorStop(.98, '#ffffed00');
       p.fillStyle = sheen;
@@ -155,51 +258,8 @@
       p.lineWidth = 4;
       p.stroke();
     });
-    if (head > 0) {
-      halo(p, 0, 388, 99, 84, light, .56 * head);
-      p.save();
-      p.globalAlpha = head;
-      for (let i = 0; i < 8; i++) {
-        const x = (i - 3.5) * 11;
-        bead(p, x, 377 - (18 + 8 * sin(i * 2) + 9 * cos(clock + i)) * head, 9 + 6 * sin(i + clock * .45) ** 2, color, deep, light);
-      }
-      // Foam follows the outside of the lip, with two slow trails down the glass.
-      for (const [x, dir, lag, length, width] of [[-42, -1, .09, 92, 10], [32, 1, .25, 68, 8], [50, 1, .48, 40, 5]]) {
-        const trail = a % 2;
-        const h = ease((trail - .51 - lag) / .58), tail = ease((trail - 1.15 - lag * .5) / .6);
-        if (h <= 0 || tail >= 1)
-          continue;
-        const size = width * (1 - .6 * tail);
-        const at = f => [x + dir * (7 * sin(f * PI) + 9 * f * f), 378 + length * f];
-        const [endX, endY] = at(h);
-        for (const [stroke, w] of [[deep, 2.25], [color, 1.9], [light, .42]]) {
-          p.beginPath();
-          for (let i = 0; i <= 16; i++) {
-            const [px, py] = at(h * (tail + (1 - tail) * i / 16));
-            p.lineTo(px - (stroke === light ? size * .43 : 0), py);
-          }
-          p.lineCap = 'round';
-          p.strokeStyle = stroke;
-          p.lineWidth = size * w;
-          p.stroke();
-        }
-        bead(p, endX, endY, size * 1.15, color, deep, light);
-      }
-      for (let row = 0; row < 2; row++)
-        for (let i = 0; i < 9; i++) {
-          const x = (i - 4) * 12 + sin(i + clock) * 2;
-          const y = 375 + row * 9 - (1 - row) * (11 + 9 * sin(i * 4 + clock)) * head;
-          bead(p, x, y, 8 + 6 * sin(clock * .73 + 2 * i + row) ** 2, color, deep, light);
-        }
-      p.restore();
-      for (let j = 0; j < 8; j++) {
-        const q = ((a - .55 - j * .106) % .92) / .7;
-        if (q <= 0 || q >= 1)
-          continue;
-        const x = sin(j * 37) * (21 + 36 * q) + cos(clock + j) * 6;
-        bead(p, x, 350 - q * (56 + 39 * sin(j * 57) ** 2), sin(q * PI) * (5 + j % 4 * 2.4), color, deep, light);
-      }
-    }
+    if (head > 0) fizz(p, age, head, palette);
+    if (age > .55) effervescence(p, age, palette);
     p.restore();
   }
 

@@ -556,16 +556,16 @@
   function update() {
     const s = state;
     const level = 'Level ' + s.level + ' · ' + difficulty(s.level).name;
-    let guide = 'Tap a tube to turn it. Connect Hamster to the gold exit on the right.';
+    let guide = 'Tap a tube to turn it and lead Hamster to the gold exit.';
     let progress = campaign.score + ' points';
     let secondary = '';
     let label = phase === 'tuning' ? 'Channel 7. Start Hamster’s Great Escape' : 'Start Hamster’s Great Escape';
-    hint.hidden = phase !== 'play' || !!s.power;
+    hint.disabled = !!s.power;
     if (phase === 'play') {
       const ports = ['up', 'right', 'down', 'left'].filter((_, i) => s.tiles[s.focus] & (1 << i));
       label = 'Arrow keys select a tile. Space turns it. Row ' + (floor(s.focus / s.w) + 1) + ', column ' + (s.focus % s.w + 1) + '. Tube opens ' + ports.join(' and ') + '.';
       if (s.hint >= 0)
-        guide = 'Turn the gold tile ' + ['', 'once', 'twice', 'three times'][bestRoute(s).count] + '. Follow the green tubes from there.';
+        guide = 'Turn the gold tile ' + ['', 'once', 'twice', 'three times'][bestRoute(s).count] + '. Then follow the green tubes.';
       if (s.power)
         guide = 'Route complete! Run, Hamster, run!';
       else
@@ -576,7 +576,9 @@
       secondary = campaign.score + ' total';
       label = 'Continue to level ' + campaign.level;
     } else
-      guide = 'Hamster’s stuck in the lab tubes! Tap the screen to start, then turn the tubes to build his escape route.';
+      guide = s.introHint
+        ? 'Start with Hamster. Connected tubes turn green.'
+        : 'Tap Start, then turn the tubes to help Hamster escape.';
     showInfo(guide, progress);
     detail.textContent = secondary;
     detail.classList.toggle('total', phase === 'won');
@@ -725,6 +727,12 @@
     update();
   });
   hint.addEventListener('click', () => {
+    if (phase === 'tuning' || phase === 'intro') {
+      state.introHint = !state.introHint;
+      update();
+      glass.focus({ preventScroll: true });
+      return;
+    }
     if (phase !== 'play' || state.power)
       return;
     clearTitle();

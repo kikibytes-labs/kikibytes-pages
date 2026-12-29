@@ -1095,16 +1095,20 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
   .wide-lab .studio-copy .button { min-height: 44px; padding-block: .55rem; }
 }
 @media (max-width: 700px) {
-  /* Show the outer three eighths of the workbench on each half of the phone.
-     Keep the animated equipment on its original canvas, anchored to each end. */
-  .lab-bench { overflow-x: clip; }
-  .lab-bench.studio-invite { padding-bottom: calc(27vw + .75rem); }
+  /* Crop the middle of the bench. Match the two painted ends and the
+     interactive canvas to one scale, with a short blend across the join. */
+  .lab-bench {
+    --bench-scale: 1.8;
+    --bench-crop: calc(100% - 100% / var(--bench-scale));
+    overflow-x: clip;
+  }
+  .lab-bench.studio-invite { padding-bottom: calc(20.25vw * var(--bench-scale) + .75rem); }
   .lab-bench::before, .lab-bench::after {
     content: "";
     position: absolute;
     bottom: 0;
-    width: 50%;
-    aspect-ratio: 9 / 8;
+    width: 54%;
+    aspect-ratio: 1.62 / var(--bench-scale);
     z-index: -3;
     pointer-events: none;
     background: var(--bench-art);
@@ -1112,10 +1116,27 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
     mask-image: linear-gradient(transparent, #000 32% 98%, transparent);
   }
   .lab-bench::before { left: 0; background-position: left bottom; }
-  .lab-bench::after { left: auto; background-position: right bottom; }
-  .glassware { width: calc(400% / 3); right: auto; }
-  .glassware .meter { translate: -25% 0; }
-  .glassware .zap { right: 29%; }
+  .lab-bench::after {
+    left: auto;
+    background-position: right bottom;
+    mask-image: linear-gradient(transparent, #000 32% 98%, transparent),
+      linear-gradient(90deg, transparent, #000 14%);
+    mask-composite: intersect;
+  }
+  /* Join the two fading blue strips at row 701 of the 724px painting. */
+  .lab-bench > .container::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto 20% 0;
+    aspect-ratio: 1.8 / var(--bench-scale);
+    background: linear-gradient(transparent 95.5%, #008fff40 96.6%, #08caff 96.87%,
+      #009ef0 97.04%, #008fff30 97.24%, transparent 98%);
+    mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+  }
+  .glassware { width: calc(100% * var(--bench-scale)); right: auto; }
+  .glassware .meter { translate: calc(-1 * var(--bench-crop)) 0; }
+  .glassware .zap { right: calc(4% + var(--bench-crop)); }
   .studio-hero {
     grid-template-rows: max-content auto;
     background: radial-gradient(ellipse at 50% 42%,#12326996,transparent 70%), var(--color-bg);

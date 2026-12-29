@@ -36,6 +36,8 @@ function createMailRoute() {
   }
   const key = 'kiki-mail-v1';
   const limit = 3;
+  // Unrecovered misses are saved across stops. The separate per-stop
+  // attempt count still records every miss for gold stamps.
   let misses = 0;
   let lap = 1, levels = itinerary(lap), index = 0, caught = 0, tries = 0;
   try {
@@ -59,8 +61,10 @@ function createMailRoute() {
 
   function stop(success) {
     tries++;
-    if (success) caught++;
-    else misses++;
+    if (success) {
+      caught++;
+      misses = Math.max(0, misses - 1);
+    } else misses++;
     const failed = misses === limit;
     const delivered = caught === levels[index].targets.length;
     const complete = delivered && index === levels.length - 1;
@@ -258,6 +262,10 @@ function setupMailGame(scene, schedule) {
     leave.hidden = mute.hidden = true;
     schedule(true);
   }
+  function showTries(remaining) {
+    pixels(chances, remaining + (remaining === 1 ? ' TRY' : ' TRIES'));
+  }
+
   function show(state, stops = route.levels) {
     scene.dataset.catch = state === 'miss' ? 'round' : state;
     const { lap, number, total, caught, level } = route;
@@ -267,7 +275,7 @@ function setupMailGame(scene, schedule) {
     const count = destination.targets.length;
     const routeLabel = 'Route ' + (state === 'win' ? lap - 1 : lap);
     const remaining = state === 'failed' ? 0 : route.remaining;
-    pixels(chances, remaining + (remaining === 1 ? ' TRY' : ' TRIES'));
+    showTries(remaining);
     let heading = destination.name;
     let progress = (finished ? count : caught) + ' / ' + count + (count === 1 ? ' letter' : ' letters');
     routeNumber.textContent = routeLabel;
@@ -285,7 +293,7 @@ function setupMailGame(scene, schedule) {
         heading = seals.length === 2 ? 'Double sort' : seals.length === 3 ? 'Triple sort' : 'Express run';
         guide = seals.length ? 'Match the seal on each letter to one of ' + seals.length + ' slots. First stop, ' + level.name + '.'
           : 'The mail speeds up in the middle. One tap per pass, starting at ' + level.name + '.';
-      } else guide = 'Each stop earns a stamp. Collect all six to finish the route. Tap to send your first letter.';
+      } else guide = 'Tap to send your first letter. Each delivery restores one try, up to three. Collect all six stamps to finish the route.';
     } else if (state === 'failed') {
       guide = 'Out of attempts. Tap to restart ' + routeLabel + ' at ' + level.name + '.';
     } else if (state === 'miss') {
@@ -473,6 +481,7 @@ function setupMailGame(scene, schedule) {
       return;
     }
     scene.dataset.catch = 'held';
+    showTries(route.remaining);
     timer = setTimeout(() => {
       stopMotion();
       show(state, stops);

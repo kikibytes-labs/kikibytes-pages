@@ -150,7 +150,27 @@ test('Postmark Panic awards gold per clean stop, restores it and clears it for a
   assert.ok(!resume().levels.some(stop => stop.gold));
 });
 
-test('Postmark Panic counts misses across stops and only resets the current route on the third miss', () => {
+test('Postmark Panic restores one try per letter, including mid-stop, without restoring gold', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  let saved;
+  const localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const resume = () => runInNewContext(script + '\ncreateMailRoute()', { localStorage });
+  let route = resume();
+  route.stop(true);
+  route.stop(true);
+  assert.equal(route.remaining, 3);
+  route.stop(false);
+  route.stop(false);
+  assert.equal(route.remaining, 1);
+  assert.equal(route.stop(true).state, 'caught');
+  route = resume();
+  assert.equal(route.remaining, 2);
+  assert.equal(route.stop(true).state, 'delivered');
+  assert.equal(route.remaining, 3);
+  assert.equal(route.levels[2].gold, false);
+});
+
+test('Postmark Panic resets only the current route when the last try is spent', () => {
   const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
   let saved;
   const localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
@@ -163,6 +183,8 @@ test('Postmark Panic counts misses across stops and only resets the current rout
     assert.equal(route.stop(false).state, 'miss');
     assert.equal(route.remaining, 2);
     route.stop(true);
+    assert.equal(route.remaining, 3);
+    route.stop(false);
     route.stop(false);
     route = resume();
     assert.equal(route.remaining, 1);

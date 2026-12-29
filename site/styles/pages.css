@@ -1150,9 +1150,16 @@ canvas.crystal-heart { opacity: .93; }
 .leave-circuit::before { left: 0; }
 .circuit-mute::before { right: 0; }
 .leave-circuit:hover, .circuit-mute:hover { color: var(--color-accent); }
-.circuit-stats { min-height: 44px; align-items: center; gap: .25rem .75rem; }
+.monitor-panel .game-instructions { gap: .25rem; }
+.monitor-panel .game-instructions .game-guide { max-width: 13.8em; line-height: 1.38; }
+.circuit-hint:disabled { opacity: .6; cursor: default; }
+.circuit-stats { gap: .25rem .75rem; }
 .circuit-stats .game-progress:first-child,
 .circuit-stats .game-progress.total { color: #44ffb1; }
+@media (min-width: 701px) and (max-width: 820px) {
+  .about-page .monitor-panel { width: 40%; }
+  .monitor-panel .game-instructions .game-guide { font-size: clamp(.875rem, 1.94vw, 1rem); }
+}
 @media (max-width: 700px) {
   .circuit-stage.playing { mask-image: none; }
   .circuit-stage.playing .lab-scene { transform: translate(27.7%, 15.17%) scale(7); }
@@ -2506,7 +2513,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 
 .contact-page .lab-bench { padding-bottom: clamp(10rem, 15vw, 13.5rem); }
 @media (max-width: 700px) {
-  .contact-page .lab-bench { padding-bottom: max(10rem, 31vw + .75rem); }
+  .contact-page .lab-bench { padding-bottom: max(10rem, 23.25vw * var(--bench-scale) + .75rem); }
 }
 
 .contact-page .lab-bench .container { max-width: 46rem; }
