@@ -28,10 +28,9 @@ window.playSiteSound = (() => {
   play.unlock = unlock;
   // Keep the chosen volume for another third of a screen. A quick scroll
   // past that point also gets a short hold before the fade starts.
-  play.followMusic = (element, update) => {
+  play.followMusic = (element, update, margin = Math.round(innerHeight / 3)) => {
     if (!('IntersectionObserver' in window)) return;
     let level = 1, frame, hold;
-    const margin = Math.round(innerHeight / 3);
     new IntersectionObserver(entries => {
       const target = entries.at(-1).isIntersecting ? 1 : 0;
       clearTimeout(hold);
@@ -55,6 +54,64 @@ window.playSiteSound = (() => {
       if (target) startFade();
       else hold = setTimeout(startFade, 1200);
     }, { rootMargin: margin + 'px 0px' }).observe(element);
+  };
+  // A game's looping music has its own mute switch, independent of its effects.
+  play.gameMusic = (stage, music, mute, margin) => {
+    if (!music || !mute) return;
+    let gain, intro, volume = 0, visibility = 1;
+    function sync() {
+      const level = volume * visibility;
+      if (intro || !level || document.hidden || music.muted) {
+        music.pause();
+        return;
+      }
+      const audio = unlock();
+      if (audio && !gain) {
+        gain = audio.createGain();
+        gain.gain.value = 0;
+        audio.createMediaElementSource(music).connect(gain).connect(audio.destination);
+      }
+      if (gain) gain.gain.setTargetAtTime(level, gain.context.currentTime, .12);
+      else music.volume = level;
+      if (music.paused) music.play().catch(() => {});
+    }
+    mute.addEventListener('click', () => {
+      music.muted = !music.muted;
+      mute.setAttribute('aria-pressed', String(music.muted));
+      sync();
+    });
+    play.followMusic(stage, level => {
+      visibility = level;
+      if (volume) sync();
+    }, margin);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', () => music.pause());
+    window.addEventListener('pageshow', sync);
+    return {
+      setVolume(level, lastNote) {
+        // Gate the first start on the actual cue, even across mute and visibility changes.
+        if (lastNote && !volume) {
+          intro = lastNote;
+          lastNote.addEventListener('ended', () => {
+            if (intro !== lastNote) return;
+            intro = null;
+            sync();
+          }, { once: true });
+        }
+        volume = level;
+        sync();
+      },
+      stop() {
+        intro = null;
+        volume = 0;
+        music.pause();
+        music.currentTime = 0;
+        if (gain) {
+          gain.gain.cancelScheduledValues(0);
+          gain.gain.value = 0;
+        }
+      }
+    };
   };
   play.stop = stop;
   play.stopPreview = () => {

@@ -308,6 +308,8 @@
   // Kiki’s Lab Dash lives inside the visor.
   const arcade = scene.querySelector('.visor-arcade');
   const hop = arcade.querySelector('.hop');
+  const showDashInfo = monitorPanel(scene);
+  const bestLabel = stage.closest('.studio-hero').querySelector('.dash-best');
   const close = arcade.querySelector('.leave-arcade');
   const status = arcade.querySelector('#hop-status');
   const music = document.getElementById('dash-music');
@@ -317,6 +319,20 @@
 
   const antenna = illustrationTarget(scene, 'robot', 'Pull antenna');
   antenna.setAttribute('aria-label', 'Pull the red antenna');
+  // The notebook points directly to the game, independent of Lolo's clue progress.
+  let hintTimer;
+  function hideAntennaHint() {
+    clearTimeout(hintTimer);
+    antenna.classList.remove('is-playing');
+  }
+  function showAntennaHint() {
+    hideAntennaHint();
+    if (!scene.matches(':target') || !arcade.hidden) return;
+    antenna.classList.add('is-playing');
+    hintTimer = setTimeout(hideAntennaHint, 3600);
+  }
+  window.addEventListener('hashchange', showAntennaHint);
+  window.addEventListener('pageshow', showAntennaHint);
   const switches = scene.querySelectorAll('.play-target');
   const ground = 107;
   const runner = 32;
@@ -355,22 +371,6 @@
   });
   let frame, lastTime;
 
-  // Five-bit rows keep the lettering crisp on this 240 by 132 display.
-  const letters = {
-    '’': [4,4,8,0,0,0,0], '-':[0,0,0,31,0,0,0], Z:[31,1,2,4,8,16,31],
-    A: [14,17,17,31,17,17,17], B: [30,17,17,30,17,17,30], C: [15,16,16,16,16,16,15],
-    D: [30,17,17,17,17,17,30], E: [31,16,16,30,16,16,31], G: [15,16,16,23,17,17,15],
-    H: [17,17,17,31,17,17,17], I: [31,4,4,4,4,4,31], J: [7,2,2,2,2,18,12],
-    K: [17,18,20,24,20,18,17], L: [16,16,16,16,16,16,31],
-    M: [17,27,21,21,17,17,17], N: [17,25,25,21,19,19,17], O: [14,17,17,17,17,17,14],
-    P: [30,17,17,30,16,16,16], R: [30,17,17,30,20,18,17],
-    S: [15,16,16,14,1,1,30], T: [31,4,4,4,4,4,4], U: [17,17,17,17,17,17,14],
-    V: [17,17,17,17,17,10,4], X: [17,17,10,4,10,17,17], Y: [17,17,10,4,4,4,4],
-    0: [14,17,19,21,25,17,14], 1: [4,12,4,4,4,4,14], 2: [14,17,1,2,4,8,31],
-    3: [30,1,1,14,1,1,30], 4: [2,6,10,18,31,2,2], 5: [31,16,16,30,1,1,30],
-    6: [14,16,16,30,17,17,14], 7: [31,1,2,4,8,8,8], 8: [14,17,17,14,17,17,14],
-    9: [14,17,17,15,1,1,14]
-  };
   let pixelScale = 1;
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
@@ -380,16 +380,7 @@
       ctx.fillRect(left, top, Math.round((x+w)*pixelScale)-left, Math.round((y+h)*pixelScale)-top);
     } else ctx.fillRect(Math.round(x), Math.round(y), w, h);
   }
-  function label(word, x, y, size, color, height = size) {
-    for (const letter of word) {
-      letters[letter]?.forEach((bits, row) => {
-        for (let i = 0; i < 5; i++) {
-          if (bits & (16 >> i)) rect(x + i * size, y + row * height, size, height, color);
-        }
-      });
-      x += (letter === ' ' ? 4 : 6) * size;
-    }
-  }
+  const label = pixelWriter(rect);
 
   const kitten = [
     '     o        o ', '     oo      oo ', '     opoososoop ', '     oooososooo ',
@@ -1636,6 +1627,7 @@
       best = score;
       try { localStorage.setItem(bestKey, String(best)); } catch { /* Keep playing offline. */ }
     }
+    updateDashInfo();
     if (unlock) {
       const [title, description] = extras[stops.indexOf(unlock)];
       if (reducedMotionQuery.matches) return 'Score ' + score + '. ' + title + ' unlocked.';
@@ -1688,9 +1680,29 @@
     else music.volume = level;
     if (music.paused) music.play().catch(() => {});
   }
+  function updateDashInfo() {
+    const step = reducedMotionQuery.matches;
+    let guide = 'Jump over equipment and slimes. Stay low under drones and claws. Three bolts earn a shield.';
+    if (phase === 'ready') {
+      guide = step ? 'Tap or press Space to clear one obstacle at a time.' :
+        'Tap the screen or press Space to jump. Stay low when a drone flies by.';
+    } else if (phase === 'paused') {
+      guide = 'Tap the screen or press Space to resume your run.';
+    } else if (phase === 'over') {
+      guide = 'Tap the screen or press Space for another lap.';
+    } else {
+      const milestone = stops.findLastIndex(n => score >= n);
+      if (milestone >= 0) guide = extras[milestone][1];
+      if (step) guide = 'Tap or press Space to clear the next obstacle.';
+    }
+    showDashInfo(guide, 'Score ' + score);
+    bestLabel.textContent = 'Best ' + best;
+  }
+
   function setPhase(next, description) {
     cancelAnimationFrame(frame);
     phase = next;
+    updateDashInfo();
     syncMusic();
     status.textContent = description;
     hop.setAttribute('aria-label', {
@@ -1884,6 +1896,7 @@
   }
 
   function openGame() {
+    hideAntennaHint();
     readBest();
     window.playSiteSound?.stop('servo');
     window.playSiteSound?.stop('robot-effect');
@@ -1928,6 +1941,7 @@
     for (const cue of ['dash-tune', 'dash-start', 'dash-jump', 'dash-point', 'dash-67', 'dash-over']) window.playSiteSound?.stop(cue);
     cancelAnimationFrame(frame);
     phase = 'closed';
+    showDashInfo();
     arcade.hidden = true;
     stage.classList.remove('is-open');
     if (face === 'signal') scene.classList.add('tuning-in');

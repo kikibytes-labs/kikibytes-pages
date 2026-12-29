@@ -83,13 +83,6 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
   glassware.append(fizz);
 
   const idle = [benchScope(glassware)];
-  const simmer = liquidBubbles(glassware, '0 0 2172 724', [
-    [190, 572, 505, 62, 43, 11, 9, '#ffd031'],
-    [316, 581, 500, 6, 5, 5, 5, '#22dbff'],
-    [360, 581, 500, 6, 5, 4, 6, '#be8aff'],
-    [403, 581, 500, 6, 5, 5, 5, '#4cf8ff']
-  ]);
-  idle.push(...simmer);
 
   function bubble(source, index, delay) {
     const bead = document.createElement('i');
@@ -125,7 +118,7 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
     return source;
   });
 
-  const finishMix = mixColors(glassware, sources);
+  const syncMix = mixColors(glassware, sources);
   let visible = !('IntersectionObserver' in window);
   function syncBench() {
     const rest = reducedMotionQuery.matches || !visible || document.hidden;
@@ -133,7 +126,7 @@ for (const bench of document.querySelectorAll('.lab-bench')) {
       if (rest) motion.pause();
       else motion.play();
     }
-    if (rest) finishMix();
+    syncMix(rest);
   }
   if ('IntersectionObserver' in window) {
     // The upper half of the artwork is transparent. Start the bubbles
@@ -178,9 +171,6 @@ function flaskBurst(glassware, hue, burstAt) {
   const white = '#fffde7';
   const gold = '#ffd650';
   const tau = 2 * Math.PI;
-  const highlight = new Path2D('M170 425L177 428L132 552L118 553Z');
-  const vessel = new Path2D('M170 385H208V427L271 549Q284 589 189 589Q94 589 107 549L170 427Z');
-
   function glow(x, y, w, h, color, opacity) {
     if (opacity <= 0 || w <= 0 || h <= 0) return;
     ctx.save();
@@ -196,70 +186,12 @@ function flaskBurst(glassware, hue, burstAt) {
     ctx.restore();
   }
 
-  // A moving surface gathers in the middle and fires through the neck.
-  // The two halves of the wave settle out of phase after the release.
-  function pressure(t) {
-    const power = wave(t, 0, .35) * (1 - wave(t, .65, .84));
-    const launch = wave(t, .43, .68) * (1 - wave(t, .69, .82));
-    const recoil = Math.max(0, t - .72);
-    const ripple = Math.sin(recoil * 29) * Math.exp(-7 * recoil);
-    const lift = 21 * power + 28 * Math.abs(ripple);
-    const tilt = 20 * Math.sin(18 * t) * power + 24 * ripple;
-    const top = 504 - lift;
-    const tip = top - 102 * launch;
-    const center = 189 + 22 * Math.cos(t * 17) * power * (1 - launch);
-    const strength = wave(t, 0, .18) * (1 - wave(t, .83, 1.22));
-    if (!strength) return;
-    ctx.save();
-    ctx.clip(vessel);
-    ctx.globalAlpha = strength * .88;
-    const foam = new Path2D();
-    foam.moveTo(105, top - tilt);
-    foam.bezierCurveTo(135, top - tilt * 1.6, center - 21, tip + 21 + tilt, center, tip);
-    foam.bezierCurveTo(center + 19, tip - 21 - tilt, 213, top + tilt * 1.7, 265, top + tilt);
-    const fluid = new Path2D(foam);
-    fluid.lineTo(270, 562);
-    fluid.lineTo(106, 562);
-    fluid.closePath();
-    const wash = ctx.createLinearGradient(0, tip, 0, 554);
-    wash.addColorStop(0, light);
-    wash.addColorStop(.26, shade(-7, 65, .83));
-    wash.addColorStop(1, shade(10, 50, 0));
-    ctx.fillStyle = wash;
-    ctx.fill(fluid);
-    ctx.strokeStyle = white;
-    ctx.lineWidth = 3.6;
-    ctx.stroke(foam);
-    ctx.clip(fluid);
-    for (let i = 0; i < 3; i++) {
-      const turn = (t * 1.8 + i / 3) % 1;
-      const y = 571 - turn * (96 + launch * 80);
-      const r = 91 - (24 + 48 * launch) * turn;
-      const angle = t * 18 + i * 2.2;
-      ctx.beginPath();
-      ctx.ellipse(189, y, r, 14, -.15, angle, angle + 2.7);
-      ctx.globalAlpha = strength * Math.sin(turn * Math.PI) * .8;
-      ctx.lineWidth = 9 - 5 * turn;
-      ctx.strokeStyle = light;
-      ctx.stroke();
-      ctx.strokeStyle = white;
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = strength * .67;
-    ctx.fillStyle = white;
-    ctx.fill(highlight);
-    ctx.restore();
-    glow(center, Math.max(384, tip), 67, 40, hot, power * .54);
-    glow(189, 575, 105, 34, light, power * .48);
-  }
-
   // Each layer opens at a different rate around the flash.
   const rays = new Path2D('M-183 -61 Q-110 -42 -88 -53 L-121 -126 Q-62 -83 -36 -84 L-13 -158 L19 -91 Q51 -92 106 -146 L87 -70 L183 -104 L129 -36 L203 3 L116 22 L154 86 L62 65 L32 146 L-17 86 L-97 115 L-73 57 L-174 71 L-124 12 Z');
   const flame = new Path2D('M-157 -12 L-84 -37 L-91 -83 L-41 -61 L-31 -122 L15 -63 L74 -110 L55 -54 L146 -57 L100 -13 L170 26 L72 36 L85 78 L26 56 L20 108 L-24 52 L-94 79 L-74 32 L-141 49 L-92 5 Z');
   const core = new Path2D('M-99 -6 Q-131 -57 -58 -49 Q-21 -93 12 -49 Q68 -93 88 -39 Q143 -57 128 -11 Q155 27 101 29 Q90 61 45 40 Q15 79 -22 48 Q-70 71 -81 39 Q-141 53 -99 -6Z');
 
-  const rim = shade(hue === 37 ? -21 : 15, 54);
+  const rim = shade(hue > 20 && hue < 60 ? -21 : 15, 54);
   const layers = [[rays, rim, light], [flame, hot, white], [core, white, white]];
   const letters = [-119, -52, 18, 94, 153];
 
@@ -371,145 +303,189 @@ function flaskBurst(glassware, hue, burstAt) {
 
   return t => {
     ctx.clearRect(0, -16, 520, 640);
-    pressure(t);
     if (t >= burstAt) detonate(t - burstAt);
   };
 }
 
-// Recolor the painted liquid while leaving the highlights and the rack intact.
-function mixColors(glassware, sources) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'mixture';
-  canvas.width = 380;
-  canvas.height = 256;
-  canvas.setAttribute('aria-hidden', 'true');
-  const ink = canvas.getContext('2d');
-  if (!ink || !window.Path2D) return () => {};
-  ink.translate(-64, -357);
-  glassware.prepend(canvas);
-  // Trace the meniscus, including the larger painted bubbles above the surface.
-  const glasses = [
-    new Path2D('M127 496Q141 491 161 493Q167 483 179 492L198 490Q202 477 216 477Q231 478 234 490Q241 489 248 494L276 551Q294 595 189 593Q84 595 102 551Z'),
-    ...[316, 359, 403].map(x => new Path2D('M' + (x - 13) + ' 494q13 -5 26 0v81a13 13 0 0 1 -26 0Z'))
-  ];
-  // A separate, softer reflection fades out before the neck. Leave the clear rims alone.
-  const reflection = new Path2D('M158 426H219L283 547Q291 568 275 587Q292 591 292 598Q256 607 189 607Q120 607 86 598Q86 591 103 587Q86 567 95 545Z');
-  reflection.addPath(glasses[0]);
-  for (const [x, y, r] of [[199, 450, 4], [192, 467, 7], [179, 480, 4]]) {
-    glasses[0].moveTo(x + r, y);
-    glasses[0].arc(x, y, r, 0, 2 * Math.PI);
+// Paint all four vessels together. The front rail hides both the liquid and
+// the bubbles between y=533 and y=547 in the 2172 × 724 illustration.
+function benchLiquids(ctx) {
+  const { halo, potion, bead } = labLiquid;
+  const { sin, cos, PI, max, min, exp } = Math;
+  const inside = new Path2D('M165 390H213V426L272 550Q288 593 189 593Q90 593 106 550L165 426Z');
+  const reflection = new Path2D('M-20 429L-12 429L-56 564Q-63 571 -69 561Z M16 429L22 429L71 552Q76 565 61 574Q68 563 61 551Z');
+  const ease = x => .5 - .5 * cos(PI * min(1, max(0, x)));
+  function color(hue, lightness) {
+    ctx.fillStyle = 'hsl(' + hue + ' 98% ' + lightness + '%)';
+    return ctx.fillStyle;
   }
-  const rack = new Path2D('M64 357h380v256H64ZM289 533h145v14H289Z');
-  ink.clip(rack, 'evenodd');
-  const orders = [
-    ['gold', 'blue', 'violet', 'mint'],
-    ['violet', 'gold', 'mint', 'blue'],
-    ['mint', 'violet', 'blue', 'gold'],
-    ['blue', 'mint', 'gold', 'violet']
-  ];
-  const colors = { gold: '#ff9614', blue: '#009dff', violet: '#a84aff', mint: '#00f3c4' };
-  const bubbles = [...glassware.querySelectorAll('.liquid circle')];
-  let current = 0;
-  let frame;
 
-  // The canvas only supplies hue. The original art supplies the shading, glass and reflections.
-  const hues = { gold: 37, blue: 204, violet: 270, mint: 165 };
-  const original = [39, 190, 256, 190];
-  function draw(from, to, t) {
-    ink.clearRect(64, 357, 380, 256);
-    if (!to && t === 1) return;
-    glasses.forEach((shape, i) => {
-      const u = Math.max(0, Math.min(1, (t - i * .07) / .79));
-      const p = u * u * (3 - 2 * u);
-      const strength = Math.sin(p * Math.PI);
-      const x = [189, 316, 359, 403][i];
-      const r = i ? 15 : 90;
-      const start = from ? hues[orders[from][i]] : original[i];
-      const end = to ? hues[orders[to][i]] : original[i];
-      const travel = (end - start + 540) % 360 - 180;
-      const hue = start + p * travel;
-      const phase = 9 * p;
-      const tint = offset => 'hsl(' + (hue + offset * strength) + ' 96% 55%)';
-      // Turn the gradient as the liquids mix, easing into one even color.
-      const dx = r * Math.cos(phase);
-      const dy = 52 * Math.sin(phase);
-      const color = ink.createLinearGradient(x - dx, 539 - dy, x + dx, 539 + dy);
-      color.addColorStop(0, tint(-21));
-      color.addColorStop(.5, tint(0));
-      color.addColorStop(1, tint(21));
-      const opacity = from === 0 ? Math.min(1, u * 4) : to === 0 ? Math.min(1, (1 - u) * 4) : 1;
-      if (i === 0) {
-        const glow = ink.createLinearGradient(0, 426, 0, 608);
-        glow.addColorStop(0, 'hsla(' + hue + ', 18%, 55%, 0)');
-        glow.addColorStop(.26, 'hsla(' + hue + ', 32%, 55%, .87)');
-        glow.addColorStop(.4, 'hsl(' + hue + ' 49% 55%)');
-        glow.addColorStop(.93, 'hsl(' + hue + ' 58% 55%)');
-        glow.addColorStop(1, 'hsl(' + hue + ' 32% 55%)');
-        ink.save();
-        ink.fillStyle = glow;
-        ink.globalAlpha = opacity;
-        ink.fill(reflection, 'evenodd');
-        ink.restore();
+  const tubes = [316, 359.5, 403].map(x => ({
+    x,
+    mask: new Path2D('M' + (x - 12) + ' 478h24v98a12 12 0 0 1 -24 0Z')
+  }));
+  ctx.clip(new Path2D('M64 357h380v256H64ZM289 533h145v14H289Z'), 'evenodd');
+
+  function shades(hue) {
+    return [color(hue, 57), color(hue - 16, 43), color(hue + 9, 87)];
+  }
+
+  function tube({ x, mask }, index, hue, time, age) {
+    const palette = shades(hue);
+    const clock = time * (2.7 + index * .35) + index * 2.3;
+    const mix = max(0, age - .065 * index);
+    const lift = ease(mix / .43) * ease((.8 - mix) / .37);
+    const top = 497 + 2.2 * sin(clock) - 11 * lift;
+    const wave = u => 1.2 * sin(u * .13 + clock) + u * .32 * lift * sin(mix * 18);
+    halo(ctx, x, 541, 21, 65, palette[0], .27);
+    potion(ctx, mask, x, top, 588, 12, 12, wave, palette, .36, crest => {
+      for (let i = 0; i < 6; i++) {
+        const f = (i * .618 + index * .27 + time * (.43 + i % 3 * .086)) % 1;
+        const r = (2.4 + (i + index) % 3) * ease(f * 9) * ease((1 - f) * 7);
+        const lane = 4.8 * sin(i * 4.3 + index) + 1.9 * sin(clock + i + mix * 7);
+        bead(ctx, lane, 582 - f * (582 - crest(lane)), r, ...palette);
       }
-      ink.save();
-      ink.clip(shape);
-      ink.globalAlpha = opacity;
-      ink.fillStyle = color;
-      ink.fillRect(64, 357, 380, 256);
-      ink.restore();
+      ctx.fillStyle = '#ffffff57';
+      ctx.fillRect(-9, top - 3, 2.2, 578 - top);
     });
   }
 
-  function tint() {
-    const next = orders[current];
-    sources.forEach((source, i) => { source.className = next[i]; });
-    for (const bubble of bubbles) bubble.setAttribute('fill', colors[next[bubble.dataset.vessel]]);
+  return (hues, time, age = 0) => {
+    ctx.clearRect(64, 357, 380, 256);
+    tubes.forEach((vessel, i) => tube(vessel, i, hues[i + 1], time, age));
+    const palette = shades(hues[0]);
+    const [main, , light] = palette;
+    const power = ease(age / .39) * ease((.9 - age) / .25);
+    const surge = ease((age - .42) / .24) * ease((.86 - age) / .19);
+    const recoil = max(0, age - .72);
+    const bounce = sin(recoil * 25) * exp(-6 * recoil);
+    const top = 500 - 21 * power - 87 * surge - 19 * bounce;
+    const width = max(23, 24 + (top - 427) * .48);
+    const wave = x => 4.2 * sin(x * .055 + time * 2.1) + 1.6 * cos(x * .08 - time * 3)
+      + (12 * power + 23 * bounce) * sin(age * 16 + x * .034);
+    halo(ctx, 189, 537, 112, 101, main, .39);
+    halo(ctx, 189, 588, 96, 22, main, .48);
+    if (surge) halo(ctx, 189, 390, 60, 32, light, surge * .78);
+    potion(ctx, inside, 189, top, 593, 86, width, wave, palette, .74, crest => {
+      for (let i = 0; i < 13; i++) {
+        const f = (i * .618 + time * (.34 + i % 4 * .073)) % 1;
+        const y = 583 - (583 - top) * f;
+        const r = (3 + i * 7 % 10) * ease(f * 7) * ease((1 - f) * 6);
+        const span = min(71, max(19, 21 + (y - 427) * .48)) - r;
+        const x = span * (.88 * sin(i * 23) + .08 * sin(time * 4 + i));
+        bead(ctx, x, y, r, ...palette);
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = width * ((i - 2) * .34 + .06 * sin(time * 2 + i));
+        const r = (5 + i * 3 % 8) * sin(PI * ((time * .34 + i * .61) % 1)) ** 2;
+        bead(ctx, x, crest(x) - r * .18, r, ...palette);
+      }
+      if (power) {
+        ctx.strokeStyle = light;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+          const f = (age * 1.8 + i / 3) % 1;
+          const angle = age * 18 + i * 2.2;
+          ctx.globalAlpha = power * sin(f * PI);
+          ctx.beginPath();
+          ctx.ellipse(0, 578 - (563 - top) * f, 72 - (72 - width) * f, 10, -.15, angle, angle + 2.7);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = '#ffffff68';
+      ctx.fill(reflection);
+    });
+  };
+}
+
+function mixColors(glassware, sources) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'bench-flask';
+  canvas.width = 380;
+  canvas.height = 256;
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !window.Path2D) return () => {};
+  ctx.translate(-64, -357);
+  glassware.prepend(canvas);
+  const pour = benchLiquids(ctx);
+  let hues = [37, 204, 270, 165];
+  let frame, driftTimer, last = 0, time = 0;
+  let resting = true;
+
+  function render() {
+    pour(hues, time);
+    sources.forEach((source, i) => {
+      const hue = hues[i];
+      const rim = hue < 8 || hue >= 305 ? 'pink' : hue < 72 ? 'gold' : hue < 138 ? 'lime'
+        : hue < 185 ? 'mint' : hue < 236 ? 'blue' : 'violet';
+      if (source.className !== rim) source.className = rim;
+    });
+  }
+
+  // Keep the colors spaced apart as they move around the color wheel.
+  function drift() {
+    if (resting || frame) return;
+    const now = performance.now();
+    const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+    last = now;
+    time += dt;
+    hues = hues.map(hue => (hue + 360 - dt * 16.67) % 360);
+    render();
+    driftTimer = setTimeout(drift, 50);
   }
 
   function settle() {
-    if (!frame) return;
+    if (frame) window.playSiteSound?.stop('boom');
     cancelAnimationFrame(frame);
     frame = 0;
     glassware.classList.remove('mixing');
-    window.playSiteSound?.stop('boom');
     glassware.querySelector('.boom')?.remove();
-    tint();
-    draw(0, current, 1);
+    last = 0;
+    if (resting) render();
+    else drift();
   }
 
-  addIllustrationButton(glassware, 'mix', 'Mix colors', button => {
+  render();
+  addIllustrationButton(glassware, 'mix', 'Mix colors', () => {
     if (frame) return 'Mixing';
+    clearTimeout(driftTimer);
+    // Pass each liquid to the next vessel, starting from its exact visible hue.
+    const from = hues;
+    hues = [from[3], from[0], from[1], from[2]];
     const burstAt = .65;
     window.playSiteSound?.('fizz');
     window.playSiteSound?.('boom', 1, burstAt);
-    const from = current;
-    current = (current + 1) % orders.length;
-    const next = orders[current];
-    button.setAttribute('aria-label', 'Mix colors. The flask is now ' + next[0]);
     if (reducedMotionQuery.matches) {
-      tint();
-      draw(0, current, 1);
+      settle();
       return 'Mixed!';
     }
     glassware.classList.add('mixing');
-    const paint = flaskBurst(glassware, hues[next[0]], burstAt);
+    const paint = flaskBurst(glassware, hues[0], burstAt);
+    const travel = hues.map((hue, i) => (hue - from[i] + 540) % 360 - 180);
     const start = performance.now();
-    let blended = false;
+    const before = time;
     function swirl(now) {
       const t = Math.max(0, (now - start) / 1000);
+      time = before + t;
       if (t >= 1.68) return settle();
-      if (!blended) {
-        draw(from, current, Math.min(t / .82, 1));
-        if (t >= .82) {
-          blended = true;
-          tint();
-        }
-      }
+      const mixed = from.map((hue, i) => {
+        const p = Math.max(0, Math.min(1, (t - i * .065) / burstAt));
+        return hue + travel[i] * p * p * (3 - 2 * p);
+      });
+      pour(mixed, time, t);
       paint(t);
       frame = requestAnimationFrame(swirl);
     }
     frame = requestAnimationFrame(swirl);
     return 'Mixing';
   });
-  return settle;
+  return rest => {
+    resting = rest;
+    last = 0;
+    clearTimeout(driftTimer);
+    if (rest && frame) settle();
+    else if (!rest) drift();
+  };
 }

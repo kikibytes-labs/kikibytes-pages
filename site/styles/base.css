@@ -3,6 +3,7 @@
 html {
   background: var(--color-bg);
   color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
   isolation: isolate;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 1rem);

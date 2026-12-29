@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { inflateSync } from 'node:zlib';
 import worker, { onRequest } from '../functions/projects/lucky-hall-bingo/[[path]].js';
 
@@ -33,6 +34,264 @@ function displayPath(path) {
 function read(path) {
   return readFileSync(path, 'utf8');
 }
+
+function openHearts(localStorage) {
+  const script = read(resolve(siteRoot, 'scripts/heart-collection.js'));
+  return runInNewContext(script + '\ncreateHeartCollection()', { localStorage });
+}
+
+test('Every lab game has a hidden introduction, progress, and an accessible exit', () => {
+  for (const [route, name, exit] of [
+    ['', 'Heart Attack', 'spark-exit'],
+    ['about', 'Hamster’s Great Escape', 'leave-circuit'],
+    ['projects', 'Kiki’s Lab Dash', 'leave-arcade'],
+    ['contact', 'Postmark Panic', 'leave-mail']
+  ]) {
+    const html = read(resolve(siteRoot, route, 'index.html'));
+    const hero = html.match(/<section class="studio-hero[^]*?<\/section>/)?.[0];
+    assert.ok(hero, route);
+    assert.match(hero, /<div class="studio-copy">\s*<h1/);
+    assert.ok(hero.replace(/<[^>]+>/g, '').includes(name), name);
+    assert.match(hero, /<div class="game-panel [^"]+" hidden>\s*<h2/);
+    for (const part of ['game-guide', 'game-progress']) {
+      assert.ok(hero.includes(part), name + ' needs ' + part);
+    }
+    const button = hero.match(new RegExp('<button class="' + exit + '"[^>]*>'))?.[0];
+    assert.ok(button?.includes('aria-label="Close'), name);
+  }
+});
+
+test('Postmark Panic requires both edges of the seal inside the gold rails', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  const fits = runInNewContext(script + '\nmailFits');
+  for (const zoom of [.5, 1, 2]) {
+    for (const side of [-1, 1]) {
+      const seal = x => ({ e: 160 + side * x * zoom, a: .7 * zoom });
+      const slot = { e: 160, a: zoom };
+      assert.ok(fits(seal(37), slot));
+      assert.ok(!fits(seal(38), slot));
+      slot.a *= .7;
+      assert.ok(fits(seal(21), slot));
+      assert.ok(!fits(seal(22), slot));
+    }
+  }
+});
+
+test('Postmark Panic narrows the target, switches slots and keeps reduced-motion stops reachable', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  const { createMailRoute, mailPass } = runInNewContext(script + '\n({ createMailRoute, mailPass })');
+  const route = createMailRoute();
+  let lastWidth = 1;
+  while (route.lap <= 10) {
+    const pass = mailPass(route, false);
+    assert.equal(pass.singleTry, route.lap > 1 || route.number >= 3);
+    assert.ok(pass.width >= .7 && pass.width <= lastWidth);
+    lastWidth = pass.width;
+    const slots = route.level.stamp === 'bot' ? 2 :
+      route.level.stamp === 'love' || (route.lap >= 3 && route.level.stamp === 'bolt') ? 3 : 1;
+    const lanes = route.lap % 3 === 2 ? 2 : 3;
+    assert.equal(new Set(pass.positions).size, Math.min(slots, lanes));
+    for (const x of pass.positions) assert.ok(Math.abs(x) + (route.level.drift || 0) < 185);
+    const still = mailPass(route, true);
+    assert.equal(still.singleTry, false);
+    assert.equal(still.positions.length, 1);
+    const step = still.boxes?.length === 3 ? 185 / 3 : 92.5;
+    const nearest = Math.round(still.positions[0] / step) * step;
+    assert.ok(Math.abs(nearest - still.positions[0]) + 14 <= 51);
+    if (route.stop(true).state === 'win') lastWidth = 1;
+  }
+});
+
+test('Postmark Panic gives each seal its own slot on every crossing', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  const { createMailRoute, mailPass } = runInNewContext(script + '\n({ createMailRoute, mailPass })');
+  const route = createMailRoute();
+  const contact = read(resolve(siteRoot, 'contact/index.html'));
+  while (route.lap <= 7) {
+    const seals = [ ['heart', 'star', 'diamond'], [], ['heart', 'star'] ][route.lap % 3];
+    for (const still of [false, true]) {
+      const pass = mailPass(route, still);
+      const boxes = pass.boxes || [];
+      assert.deepEqual(Array.from(boxes, box => box.seal).sort(), seals.slice().sort());
+      if (!boxes.length) continue;
+      assert.equal(pass.positions, boxes[0].positions);
+      for (const box of boxes) {
+        assert.ok(contact.includes('id="pixel-' + box.seal + '"'));
+        assert.equal(box.positions.length, pass.positions.length);
+      }
+      for (let step = 0; step < pass.positions.length; step++) {
+        const lanes = boxes.map(box => box.positions[step]).sort((a, b) => a - b);
+        for (let i = 1; i < lanes.length; i++) assert.ok(lanes[i] - lanes[i - 1] >= 118 * pass.width);
+      }
+    }
+    route.stop(true);
+  }
+});
+
+test('Postmark Panic awards gold per clean stop, restores it and clears it for a new route', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  let saved;
+  const localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const resume = () => runInNewContext(script + '\ncreateMailRoute()', { localStorage });
+  let route = resume();
+  route.stop(true);
+  route.stop(false);
+  route.stop(true);
+  route.stop(true);
+  route.stop(false);
+  route = resume();
+  assert.equal(route.caught, 1);
+  route.stop(true);
+  assert.deepEqual(Array.from(route.levels.slice(0, 3), stop => stop.gold), [true, false, false]);
+  const completed = route.levels;
+  while (route.lap === 1) route.stop(true);
+  assert.equal(completed.filter(stop => stop.gold).length, 4);
+  assert.ok(!route.levels.some(stop => stop.gold));
+  assert.ok(!resume().levels.some(stop => stop.gold));
+});
+
+test('Postmark Panic counts misses across stops and only resets the current route on the third miss', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  let saved;
+  const localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const resume = () => runInNewContext(script + '\ncreateMailRoute()', { localStorage });
+  let route = resume();
+  for (const lap of [1, 2]) {
+    const first = route.level.stamp;
+    assert.equal(route.remaining, 3);
+    route.stop(true);
+    assert.equal(route.stop(false).state, 'miss');
+    assert.equal(route.remaining, 2);
+    route.stop(true);
+    route.stop(false);
+    route = resume();
+    assert.equal(route.remaining, 1);
+    assert.ok(route.number > 1 && route.levels[0].gold);
+    assert.equal(route.stop(false).state, 'failed');
+    route = resume();
+    assert.equal(route.lap, lap);
+    assert.equal(route.level.stamp, first);
+    assert.equal(route.number, 1);
+    assert.equal(route.caught, 0);
+    assert.equal(route.remaining, 3);
+    assert.ok(route.levels.every(stop => !stop.gold));
+    route.stop(false);
+    while (route.lap === lap) route.stop(true);
+    assert.equal(resume().remaining, 3);
+  }
+});
+
+test('Postmark Panic resumes partial deliveries and keeps serving new routes', () => {
+  const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
+  const saved = new Map();
+  const localStorage = {
+    getItem: key => saved.get(key),
+    setItem: (key, value) => saved.set(key, value),
+    removeItem: key => saved.delete(key)
+  };
+  const resume = () => runInNewContext(script + '\ncreateMailRoute()', { localStorage });
+  let route = resume();
+  assert.equal(route.total, 6);
+  const stamps = new Set(route.levels.map(level => level.stamp));
+  assert.equal(stamps.size, route.total, 'each stop earns a different stamp');
+  const contact = read(resolve(siteRoot, 'contact/index.html'));
+  for (const stamp of stamps) assert.ok(contact.includes(`id="post-${stamp}"`));
+  for (let i = 1; i <= route.total; i++) {
+    assert.equal(route.number, i);
+    const count = route.level.targets.length;
+    for (let n = 1; n <= count; n++) {
+      const firstMiss = i === 3 && n === 2;
+      if (firstMiss) assert.equal(route.stop(false).state, 'miss');
+      route = resume();
+      assert.equal(route.caught, n - 1);
+      assert.equal(route.number, i);
+      const result = route.stop(true);
+      assert.equal(result.attempts, n + Number(firstMiss));
+      assert.equal(result.state, n < count ? 'caught' : i === route.total ? 'win' : 'delivered');
+    }
+  }
+  for (let lap = 2; lap <= 100; lap++) {
+    route = resume();
+    assert.equal(route.lap, lap);
+    assert.equal(route.number, 1);
+    assert.equal(route.caught, 0);
+    assert.equal(route.levels.at(-1).stamp, 'love');
+    assert.deepEqual(new Set(route.levels.map(level => level.stamp)), stamps);
+    if (lap === 2) assert.notEqual(route.level.stamp, 'paw');
+    for (const level of route.levels) {
+      assert.ok(level.speed >= 720);
+      for (let i = 0; i < level.targets.length; i++) {
+        assert.equal(route.level.stamp, level.stamp);
+        assert.equal(route.caught, i);
+        route.stop(true);
+      }
+    }
+  }
+  assert.equal(resume().lap, 101);
+  // Saves from before the route counter was added still resume in place.
+  saved.set('kiki-mail-v1', JSON.stringify({ index: 2, caught: 1, tries: 2 }));
+  route = resume();
+  assert.equal(route.lap, 1);
+  assert.equal(route.number, 3);
+  assert.equal(route.caught, 1);
+});
+
+test('Heart Attack introduces every color, awards rare milestones and continues past Supernova', () => {
+  const hearts = openHearts({ getItem: () => null });
+  const expected = new Map([
+    [15, 'Overdrive'], [25, 'Holographic'], [50, 'Golden'], [75, 'Cosmic'],
+    [100, 'Diamond'], [150, 'Supernova'], [175, 'Overdrive'], [300, 'Supernova']
+  ]);
+  const colors = new Set();
+  let previous;
+  for (let level = 1; level <= 1000; level++) {
+    const stage = hearts.stageFor(level);
+    const [name, , , , milestone] = stage.palette;
+    if (level <= 14) colors.add(name);
+    if (expected.has(level)) assert.equal(name, expected.get(level));
+    if (level <= 150) assert.equal(Boolean(milestone), expected.has(level));
+    else assert.equal(Boolean(milestone), level % 25 === 0);
+    assert.notEqual(name, previous?.palette[0]);
+    assert.equal(stage.sections, 5 + [3, 6, 10, 15, 25].filter(n => level >= n).length);
+    assert.ok(stage.width >= 20 && stage.speed < .5 && stage.bombWidth < 28);
+    if (previous) {
+      assert.ok(stage.width <= previous.width);
+      assert.ok(stage.speed >= previous.speed);
+    }
+    previous = stage;
+  }
+  assert.equal(colors.size, 14);
+  assert.equal(new Set(Array.from(hearts.all, entry => entry[0])).size, 20);
+});
+
+test('Home discoveries and Heart Attack progress survive reloads without overwriting each other', () => {
+  const store = new Map();
+  const storage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  const home = openHearts(storage);
+  const game = openHearts(storage);
+  home.record(home.levelHeart(50));
+  assert.equal(openHearts(storage).cleared, 0);
+  game.record(game.levelHeart(1), 1);
+  home.record(home.levelHeart(15));
+  const restored = openHearts(storage);
+  assert.equal(restored.cleared, 1);
+  assert.deepEqual([...restored.found].sort(), ['Aqua', 'Golden', 'Overdrive']);
+  assert.match(read(resolve(siteRoot, 'privacy/index.html')), /highest completed level in Heart Attack/);
+});
+
+test('Invalid or disabled storage leaves Heart Attack playable', () => {
+  for (const data of ['bad json', '{"cleared":-2,"found":["unknown"]}', '{"cleared":1.5}']) {
+    const hearts = openHearts({
+      getItem: () => data,
+      setItem: () => { throw new Error('Disabled'); }
+    });
+    assert.equal(hearts.cleared, 0);
+    assert.equal(hearts.found.size, 0);
+    hearts.record(hearts.levelHeart(1), 1);
+    assert.equal(hearts.cleared, 1);
+    assert.ok(hearts.found.has('Aqua'));
+  }
+});
 
 const pages = filesWithExtension(siteRoot, '.html');
 const stylesheets = filesWithExtension(siteRoot, '.css');

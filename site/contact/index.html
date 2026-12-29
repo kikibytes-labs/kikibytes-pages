@@ -32,12 +32,15 @@
     <link rel="preload" href="/assets/sounds/mail.mp3?v=7" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)">
     <link rel="stylesheet" href="/styles/tokens.css?v=2">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=57">
-    <link rel="stylesheet" href="/styles/pages.css?v=178">
-    <script src="/scripts/sounds.js?v=7" defer></script>
-    <script src="/scripts/site.js?v=64" defer></script>
-    <script src="/scripts/bench.js?v=11" defer></script>
-    <script src="/scripts/clues.js?v=11" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=66">
+    <link rel="stylesheet" href="/styles/pages.css?v=225">
+    <script src="/scripts/sounds.js?v=19" defer></script>
+    <script src="/scripts/pixel-type.js?v=4" defer></script>
+    <script src="/scripts/mail-game.js?v=22" defer></script>
+    <script src="/scripts/site.js?v=79" defer></script>
+    <script src="/scripts/liquid.js?v=1" defer></script>
+    <script src="/scripts/bench.js?v=16" defer></script>
+    <script src="/scripts/clues.js?v=23" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body id="top">
@@ -91,125 +94,269 @@
               <span class="copy-status" role="status"></span>
             </div>
           </div>
+          <div class="game-panel monitor-panel" hidden>
+            <h2 id="game-title">Postmark <span>Panic</span></h2>
+            <p class="game-guide" id="game-guide">Tap when the seal lines up with its slot. Collect all six stamps to finish the route. Three misses send you back to the first stop.</p>
+            <div class="mail-progress">
+              <span class="mail-location">
+                <span class="mail-route-number"></span>
+                <span class="mail-stop"></span>
+              </span>
+              <span class="game-progress"></span>
+            </div>
+            <ol class="postmarks" aria-label="Delivery stamps"></ol>
+          </div>
         </div>
 
-        <div class="lab-scene">
-          <img class="studio-scene" src="/assets/banners/mailroom.webp?v=18" width="1774" height="887" alt="The KikiBytes tabby catching a shower of letters from a mail tube" fetchpriority="high">
-          <span class="pendant" aria-hidden="true"></span>
-          <span class="tube-flash" aria-hidden="true"></span>
-          <svg class="mailroom" viewBox="-345 0 1954 977" aria-hidden="true">
-            <defs>
-              <image id="painted-mail" href="/assets/banners/mail-tube.webp" width="1609" height="977"/>
-              <clipPath id="paw-seal">
-                <path d="M806 156Q807 153 813 151L966 100Q973 97 977 103L1025 177Q1028 183 1021 186L869 249Q862 251 858 245L806 163Q804 159 806 156Z"/>
-              </clipPath>
-              <clipPath id="plain-fold">
-                <path d="M1167 112Q1168 110 1171 109L1285 69Q1291 67 1294 72L1318 119Q1321 125 1315 127L1202 169Q1196 172 1193 167L1167 117Z"/>
-              </clipPath>
-              <clipPath id="small-seal">
-                <path d="M375 573Q375 570 381 569L495 541Q501 539 505 545L545 603Q549 609 543 612L431 651Q425 653 421 648L375 579Z"/>
-              </clipPath>
-              <radialGradient id="chute-glass" gradientUnits="userSpaceOnUse" cx="452" cy="34" r="236">
-                <stop offset=".26" stop-color="#a48aff"/>
-                <stop offset=".42" stop-color="#8cceff" stop-opacity=".42"/>
-                <stop offset=".63" stop-color="#709dff" stop-opacity="0"/>
-                <stop offset=".9" stop-color="#9576ff"/>
-                <stop offset="1" stop-color="#85dfff" stop-opacity=".2"/>
-              </radialGradient>
-              <linearGradient id="upright-glass">
-                <stop stop-color="#04112a"/>
-                <stop offset=".04" stop-color="#a9eaff"/>
-                <stop offset=".09" stop-color="#26649f"/>
-                <stop offset=".2" stop-color="#123265"/>
-                <stop offset=".29" stop-color="#4985c9"/>
-                <stop offset=".33" stop-color="#a8eaff"/>
-                <stop offset=".37" stop-color="#4b8dcb"/>
-                <stop offset=".5" stop-color="#153266"/>
-                <stop offset=".71" stop-color="#071a42"/>
-                <stop offset=".8" stop-color="#3975ae"/>
-                <stop offset=".84" stop-color="#173967"/>
-                <stop offset=".93" stop-color="#072048"/>
-                <stop offset=".97" stop-color="#71c1eb"/>
-                <stop offset="1" stop-color="#04112a"/>
-              </linearGradient>
-              <linearGradient id="glass-reflection" x1=".35" x2=".65" y2="1">
-                <stop offset=".23" stop-color="#c8f8ff" stop-opacity="0"/>
-                <stop offset=".49" stop-color="#c8f8ff" stop-opacity=".25"/>
-                <stop offset=".51" stop-color="#ecfcff" stop-opacity=".12"/>
-                <stop offset=".56" stop-color="#ecfcff" stop-opacity=".12"/>
-                <stop offset=".58" stop-color="#c8f8ff" stop-opacity=".21"/>
-                <stop offset=".78" stop-color="#c8f8ff" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="cross-pipe-reflection" href="#glass-reflection" x1="0" y1=".35" x2="1" y2=".65"/>
-              <clipPath id="inlet">
-                <path d="M220 0H388Q373 50 422 84Q321 118 321 234Q199 124 220 0Z"/>
-              </clipPath>
-              <clipPath id="rear-tubes">
-                <path d="M317 0H384V80H317Z M317 115Q350 105 384 115V252Q384 330 309 349Q311 313 291 291Q317 282 317 252Z M206 374Q206 321 267 298Q288 320 282 354Q269 360 269 374Z"/>
-                <path d="M1378 0H1436V150H1378Z M724 503Q737 461 800 461H1162L1188 497H800Q790 497 788 503Z"/>
-                <path d="M1774 284H1731Q1680 284 1680 345H1705Q1705 309 1731 309H1774Z M1680 375H1705V483Q1696 468 1680 460Z M1680 566Q1697 560 1705 541V612H1680Z"/>
-              </clipPath>
-              <path id="pixel-heart" d="M-20-12h6v-6h10v6h8v-6h10v6h6V2h-6v6H8v6H3v5h-6v-5h-5V8h-6V2h-6Z" fill="#ff506b"/>
-            </defs>
-            <g transform="translate(-345) scale(1.10147)">
-              <path class="tube-shadow" d="M397 0V252Q397 330 315 364M802 510H1150M1450 0V149M1558 157H1774M1664 355V431"/>
-              <path fill="url(#upright-glass)" d="M1373 0H1441V154Q1407 143 1373 154Z"/>
-            </g>
-            <g class="tube-light">
-              <rect width="440" height="240" fill="url(#chute-glass)" clip-path="url(#inlet)"/>
-              <g transform="translate(-345) scale(1.10147)">
-                <rect width="1774" height="620" clip-path="url(#rear-tubes)"/>
-                <path d="M788 108C730 82 647 151 645 217Q644 258 676 278C657 221 712 129 788 111Z"/>
-                <path d="M1520 0V28M1520 55V78Q1520 128 1571 128H1680M1707 128H1774" fill="none" stroke="currentColor" stroke-width="31"/>
-              </g>
-            </g>
-            <g class="inlet" clip-path="url(#inlet)"></g>
-            <g transform="translate(-345) scale(1.10147)">
-              <g class="rear-tubes" clip-path="url(#rear-tubes)"></g>
-              <!-- The outer glass catches light in front of the passing letters. -->
-              <g clip-path="url(#rear-tubes)">
-                <path fill="url(#glass-reflection)" d="M314 118H386V240H314Z"/>
-                <path fill="url(#glass-reflection)" d="M1373 12H1441V132H1373Z"/>
-                <path fill="url(#cross-pipe-reflection)" d="M944 457H1061V501H944Z"/>
-                <path d="M863 457C851 462 851 492 863 500" fill="none" stroke="#031431" stroke-width="6" opacity=".55"/>
-                <path d="M860 457C848 462 848 492 860 500" fill="none" stroke="#a4e6ff" stroke-width="3" opacity=".74"/>
-                <path d="M334 118V252Q334 290 298 305M1395 0V148M799 471H1164M1688 378V463"
-                  stroke="#bcfaff" stroke-width="4" opacity=".38" fill="none"/>
-                <path d="M315 114Q350 105 385 114M1373 153Q1407 142 1441 153M1156 455L1186 503M1678 376H1706"
-                  stroke="#010a27" stroke-width="24" opacity=".72" fill="none" class="tube-shade"/>
-              </g>
-              <g class="mail-display">
-                <g class="mail-route" stroke="#5af4ff" stroke-width="12" fill="none">
-                  <path d="M737 608l20 20-20 20"/>
-                  <path d="M779 608l20 20-20 20"/>
-                  <path d="M821 608l20 20-20 20"/>
+        <div class="mail-stage">
+          <div class="lab-scene">
+            <img class="studio-scene" src="/assets/banners/mailroom.webp?v=18" width="1774" height="887" alt="The KikiBytes tabby catching a shower of letters from a mail tube" fetchpriority="high">
+            <span class="pendant" aria-hidden="true"></span>
+            <span class="tube-flash" aria-hidden="true"></span>
+            <svg class="mailroom" viewBox="-345 0 1954 977" aria-hidden="true">
+              <defs>
+                <image id="painted-mail" href="/assets/banners/mail-tube.webp" width="1609" height="977"/>
+                <clipPath id="paw-seal">
+                  <path d="M806 156Q807 153 813 151L966 100Q973 97 977 103L1025 177Q1028 183 1021 186L869 249Q862 251 858 245L806 163Q804 159 806 156Z"/>
+                </clipPath>
+                <clipPath id="plain-fold">
+                  <path d="M1167 112Q1168 110 1171 109L1285 69Q1291 67 1294 72L1318 119Q1321 125 1315 127L1202 169Q1196 172 1193 167L1167 117Z"/>
+                </clipPath>
+                <clipPath id="small-seal">
+                  <path d="M375 573Q375 570 381 569L495 541Q501 539 505 545L545 603Q549 609 543 612L431 651Q425 653 421 648L375 579Z"/>
+                </clipPath>
+                <radialGradient id="chute-glass" gradientUnits="userSpaceOnUse" cx="452" cy="34" r="236">
+                  <stop offset=".26" stop-color="#a48aff"/>
+                  <stop offset=".42" stop-color="#8cceff" stop-opacity=".42"/>
+                  <stop offset=".63" stop-color="#709dff" stop-opacity="0"/>
+                  <stop offset=".9" stop-color="#9576ff"/>
+                  <stop offset="1" stop-color="#85dfff" stop-opacity=".2"/>
+                </radialGradient>
+                <linearGradient id="upright-glass">
+                  <stop stop-color="#04112a"/>
+                  <stop offset=".04" stop-color="#a9eaff"/>
+                  <stop offset=".09" stop-color="#26649f"/>
+                  <stop offset=".2" stop-color="#123265"/>
+                  <stop offset=".29" stop-color="#4985c9"/>
+                  <stop offset=".33" stop-color="#a8eaff"/>
+                  <stop offset=".37" stop-color="#4b8dcb"/>
+                  <stop offset=".5" stop-color="#153266"/>
+                  <stop offset=".71" stop-color="#071a42"/>
+                  <stop offset=".8" stop-color="#3975ae"/>
+                  <stop offset=".84" stop-color="#173967"/>
+                  <stop offset=".93" stop-color="#072048"/>
+                  <stop offset=".97" stop-color="#71c1eb"/>
+                  <stop offset="1" stop-color="#04112a"/>
+                </linearGradient>
+                <linearGradient id="glass-reflection" x1=".35" x2=".65" y2="1">
+                  <stop offset=".23" stop-color="#c8f8ff" stop-opacity="0"/>
+                  <stop offset=".49" stop-color="#c8f8ff" stop-opacity=".25"/>
+                  <stop offset=".51" stop-color="#ecfcff" stop-opacity=".12"/>
+                  <stop offset=".56" stop-color="#ecfcff" stop-opacity=".12"/>
+                  <stop offset=".58" stop-color="#c8f8ff" stop-opacity=".21"/>
+                  <stop offset=".78" stop-color="#c8f8ff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="cross-pipe-reflection" href="#glass-reflection" x1="0" y1=".35" x2="1" y2=".65"/>
+                <clipPath id="inlet">
+                  <path d="M220 0H388Q373 50 422 84Q321 118 321 234Q199 124 220 0Z"/>
+                </clipPath>
+                <clipPath id="rear-tubes">
+                  <path d="M317 0H384V80H317Z M317 115Q350 105 384 115V252Q384 330 309 349Q311 313 291 291Q317 282 317 252Z M206 374Q206 321 267 298Q288 320 282 354Q269 360 269 374Z"/>
+                  <path d="M1378 0H1436V150H1378Z M724 503Q737 461 800 461H1162L1188 497H800Q790 497 788 503Z"/>
+                  <path d="M1774 284H1731Q1680 284 1680 345H1705Q1705 309 1731 309H1774Z M1680 375H1705V483Q1696 468 1680 460Z M1680 566Q1697 560 1705 541V612H1680Z"/>
+                </clipPath>
+                <g id="mail-paper">
+                  <path fill="#ffae3a" d="M-49-35h98v7h7v56h-7v7h-98v-7h-7v-56h7Z"/>
+                  <path fill="#fff2c3" d="M-49-28h98v56h-98Z"/>
+                  <path fill="#bf6036" d="M-49-28h7v7h14v7h14v7h28v-7h14v-7h14v-7h7v14H35v7H21v7h-42v-7h-14v-7h-14Z"/>
+                  <path fill="#ffcc79" d="M-49 21h7v-7h14V7h7v14h-14v7h-14ZM49 21h-7v-7H28V7h-7v14h14v7h14Z"/>
                 </g>
-                <g class="mail-packet">
-                  <g class="mail-hover">
-                    <path d="M560 611h30m-45 17h45m-25 17h25" stroke="#67efff" stroke-width="8"/>
-                    <rect x="604" y="595" width="102" height="66" rx="6" fill="#fff1ca" stroke="#ffbb44" stroke-width="7"/>
-                    <path d="M605 600l50 36 50-36" stroke="#aa532c" stroke-width="8" fill="none"/>
-                    <use href="#pixel-heart" x="655" y="633"/>
+                <g id="heart-letter">
+                  <use href="#mail-paper"/>
+                  <use href="#pixel-heart" y="5"/>
+                </g>
+                <path id="pixel-star" fill="#219aff" d="M-4-19h8v6h4v6h12v6h-5v5h-4v6h4v9H8v-4H4v-3h-8v3h-4v4h-7v-9h4V4h-4v-5h-5v-6h12v-6h4Z"/>
+                <path id="pixel-diamond" fill="#ae68ff" d="M-4-19h8v5h5v5h5v5h6v8h-6v5H9v5H4v5h-8v-5h-5V9h-5V4h-6v-8h6v-5h5v-5h5Z"/>
+                <path id="pixel-heart" d="M-20-12h6v-6h10v6h8v-6h10v6h6V2h-6v6H8v6H3v5h-6v-5h-5V8h-6V2h-6Z" fill="#ff506b"/>
+              </defs>
+              <g transform="translate(-345) scale(1.10147)">
+                <path class="tube-shadow" d="M397 0V252Q397 330 315 364M802 510H1150M1450 0V149M1558 157H1774M1664 355V431"/>
+                <path fill="url(#upright-glass)" d="M1373 0H1441V154Q1407 143 1373 154Z"/>
+              </g>
+              <g class="tube-light">
+                <rect width="440" height="240" fill="url(#chute-glass)" clip-path="url(#inlet)"/>
+                <g transform="translate(-345) scale(1.10147)">
+                  <rect width="1774" height="620" clip-path="url(#rear-tubes)"/>
+                  <path d="M788 108C730 82 647 151 645 217Q644 258 676 278C657 221 712 129 788 111Z"/>
+                  <path d="M1520 0V28M1520 55V78Q1520 128 1571 128H1680M1707 128H1774" fill="none" stroke="currentColor" stroke-width="31"/>
+                </g>
+              </g>
+              <g class="inlet" clip-path="url(#inlet)"></g>
+              <g transform="translate(-345) scale(1.10147)">
+                <g class="rear-tubes" clip-path="url(#rear-tubes)"></g>
+                <!-- The outer glass catches light in front of the passing letters. -->
+                <g clip-path="url(#rear-tubes)">
+                  <path fill="url(#glass-reflection)" d="M314 118H386V240H314Z"/>
+                  <path fill="url(#glass-reflection)" d="M1373 12H1441V132H1373Z"/>
+                  <path fill="url(#cross-pipe-reflection)" d="M944 457H1061V501H944Z"/>
+                  <path d="M863 457C851 462 851 492 863 500" fill="none" stroke="#031431" stroke-width="6" opacity=".55"/>
+                  <path d="M860 457C848 462 848 492 860 500" fill="none" stroke="#a4e6ff" stroke-width="3" opacity=".74"/>
+                  <path d="M334 118V252Q334 290 298 305M1395 0V148M799 471H1164M1688 378V463"
+                    stroke="#bcfaff" stroke-width="4" opacity=".38" fill="none"/>
+                  <path d="M315 114Q350 105 385 114M1373 153Q1407 142 1441 153M1156 455L1186 503M1678 376H1706"
+                    stroke="#010a27" stroke-width="24" opacity=".72" fill="none" class="tube-shade"/>
+                </g>
+                <g class="mail-display">
+                  <g class="mail-route" stroke="#5af4ff" stroke-width="12" fill="none">
+                    <path d="M737 608l20 20-20 20"/>
+                    <path d="M779 608l20 20-20 20"/>
+                    <path d="M821 608l20 20-20 20"/>
+                  </g>
+                  <g class="mail-packet">
+                    <g class="mail-hover">
+                      <path d="M560 611h30m-45 17h45m-25 17h25" stroke="#67efff" stroke-width="8"/>
+                      <use href="#heart-letter" x="655" y="628"/>
+                    </g>
+                  </g>
+                  <path fill="#51e8ff" d="M914 654h18v28h-18ZM874 664v-53h8v-10h10v-7h63v7h10v10h8v53Z"/>
+                  <path fill="#227ad6" d="M920 604h32v6h8v9h5v36h-34v-36h-4v-9h-7Z"/>
+                  <path fill="#032155" d="M883 653v-35h6v-9h20v9h6v35Z"/>
+                  <path class="mail-flag" fill="#ff5e59" d="M938 638v-65h32v22h-22v43Z"/>
+                  <use class="mail-confirm" href="#pixel-heart" x="897" y="611" opacity="0"/>
+                  <path class="mail-ready" d="M730 720h67M1663 696h1m23 0h1m23 0h1" stroke="#a0ffbd" stroke-width="12" stroke-linecap="round" opacity="0"/>
+                </g>
+                <g class="catch-display" transform="translate(762 631)">
+                  <defs>
+                    <!-- Reuse each pixel design on the monitor and the route card. -->
+                    <g id="post-paw">
+                      <path fill="#ff9941" d="M6 6h4v2h2v2h2v4h-4v-1H6v1H2v-4h2V8h2Z"/>
+                      <path fill="#ffdd83" d="M6 6h4v2H6zm-2 2h2v2H4Z"/>
+                      <path fill="#ffad50" d="M1 4h3v4H1zm3-3h3v4H4zm5 0h3v4H9zm3 3h3v4h-3Z"/>
+                    </g>
+                    <g id="post-flask">
+                      <path fill="#c1fbff" d="M5 1h6v2h-1v3h1v2h2v2h1v4H2v-4h1V8h2V6h1V3H5Z"/>
+                      <path fill="#325782" d="M7 3h2v4h1v2H6V7h1Z"/>
+                      <path fill="#16bd93" d="M5 8h3v1h3v1h1v3H4v-3h1Z"/>
+                      <path fill="#73ffbc" d="M5 10h2v2H5zm4-1h2v1H9zm3-6h2v2h-2Z"/>
+                    </g>
+                    <g id="post-bot">
+                      <path fill="#61bdff" d="M7 2h2v2h4v1h1v2h1v4h-1v2H2v-2H1V7h1V5h1V4h4Z"/>
+                      <path fill="#10285b" d="M4 6h8v5H4Z"/>
+                      <path fill="#91fff2" d="M5 7h2v2H5zm4 0h2v2H9Z"/>
+                      <path fill="#ff7054" d="M6 1h4v2H6Z"/>
+                    </g>
+                    <g id="post-bolt">
+                      <path fill="#ffae26" d="M8 1h5v2h-2v2H9v2h4v2h-2v2H9v2H7v2H4v-3h1v-2H3V8h1V6h2V4h2Z"/>
+                      <path fill="#fff4a7" d="M8 1h3v2H9v2H8v2H6v2H4V7h1V5h2V3h1Z"/>
+                    </g>
+                    <g id="post-planet">
+                      <path fill="#b48aff" d="M6 2h4v1h2v2h1v2h1v4h-2v2H6v-1H4v-2H3V5h1V3h2Z"/>
+                      <path fill="#ffd580" d="M1 10h3V9h3V8h3V7h3V6h2v2h-2v1h-3v1H7v1H4v1H1Z"/>
+                      <path fill="#fff3d8" d="M5 4h2v2H5zm8-3h1v2h-1Z"/>
+                    </g>
+                    <g id="post-love">
+                      <use href="#pixel-heart" transform="translate(8 8) scale(.34)"/>
+                      <path fill="#fff2d6" d="M4 4h2v2H4zm-2 7h1v2H2zm11-1h2v2h-2Z"/>
+                    </g>
+                    <path id="mail-brackets" d="M-36-42h-19v84h19m72 0h19v-84H36" stroke="currentColor" stroke-width="8" fill="none"/>
+                    <g id="post-frame">
+                      <path d="M-9-10H9V10H-9Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-dasharray="2 1"/>
+                      <path fill="#173463" d="M-8-8H8V8H-8Z"/>
+                    </g>
+                  </defs>
+                  <g class="mail-attempts" fill="#ffcb55">
+                    <path data-pixels="" transform="translate(-141 -57) scale(2.25 2.6)"/>
+                  </g>
+                  <g class="catch-intro">
+                    <g transform="translate(-147 12) scale(.84)">
+                      <use href="#mail-brackets"/>
+                      <g class="mail-example">
+                        <use href="#heart-letter" transform="scale(.68)"/>
+                      </g>
+                    </g>
+                    <path data-pixels="POSTMARK" transform="translate(30 -54) scale(4 4.5)" fill="#70f6ff"/>
+                    <path data-pixels="PANIC" transform="translate(30 -13) scale(4.9 4.5)"/>
+                    <path class="mail-start" data-pixels="▶ START" data-fit="68" transform="translate(30 32) scale(3.5)" fill="#ffcb55"/>
+                  </g>
+                  <g class="catch-itinerary">
+                    <path class="mail-route-title" data-pixels="" data-fit="64" transform="translate(0 -58) scale(4)" fill="#81fff3"/>
+                    <path d="M-170 0H170" stroke="#83ffbf" stroke-width="4" stroke-dasharray="5 5"/>
+                    <g class="mail-itinerary"></g>
+                    <path data-pixels="▶ DISPATCH" transform="translate(0 32) scale(3.6)" fill="#ffcb55"/>
+                  </g>
+                  <g class="catch-round" transform="translate(0 14)">
+                    <path class="mail-cue" data-pixels="" data-fit="78" transform="translate(33 -71) scale(2.8 2.6)" fill="#8defff"/>
+                    <path d="M-202 0H202" stroke="#3777ac" stroke-width="4" stroke-dasharray="6 10"/>
+                    <g class="sorting-slots" color="#355688"></g>
+                    <g class="catch-zone">
+                      <use href="#mail-brackets"/>
+                      <use class="slot-seal" transform="translate(0 -34) scale(.8)"/>
+                      <path d="M-24 31h48v6H-24Z" fill="#ffba40"/>
+                      <path d="M-13 38h26v5H7v5H-7v-5h-6Z" fill="#ffe27a"/>
+                    </g>
+                    <g class="catch-letter">
+                      <use href="#mail-paper" transform="scale(.7)"/>
+                      <use class="letter-seal" href="#pixel-heart" transform="scale(.7) translate(0 5)"/>
+                      <g class="return-mark">
+                        <path fill="#e13955" d="M-16-20h32v4h4v32h-4v4h-32v-4h-4v-32h4Z"/>
+                        <path fill="#fff7dd" d="M-12-12h6v6h12v-6h6v6H6V6h6v6H6V6H-6v6h-6V6h6V-6h-6Z"/>
+                      </g>
+                    </g>
+                  </g>
+                  <g class="catch-failed">
+                    <path data-pixels="OUT OF TRIES!" transform="translate(0 -22) scale(4.2)" fill="#ff8995"/>
+                    <path data-pixels="▶ RETRY ROUTE" transform="translate(0 24) scale(3.5)" fill="#ffcb55"/>
+                  </g>
+                  <g class="catch-success">
+                    <g transform="translate(-157 0) rotate(-9) scale(4.6)">
+                      <use class="post-frame" href="#post-frame" color="#fff0cb"/>
+                      <use class="post-icon" href="#post-paw" x="-8" y="-8"/>
+                    </g>
+                    <path class="mail-delivery" data-pixels="" data-fit="62" transform="translate(46 -37) scale(4.5 4.2)" fill="#83ffbf"/>
+                    <path data-pixels="▶ NEXT STOP" transform="translate(46 14) scale(3.6)" fill="#ffcb55"/>
+                  </g>
+                  <g class="catch-win">
+                    <g transform="translate(-150 0) rotate(-7) scale(5)">
+                      <g class="mail-trophy">
+                        <use href="#post-frame" color="#ffce55"/>
+                        <path fill="#ffac32" d="M-6-6H6v3H5v1H3v-1h1v-1h1v-1H-5v1h1v1h1v1h-2v-1h-1ZM-1-2h2v2h2v1h-6V0h2Z"/>
+                        <path fill="#ffdb59" d="M-4-7h8v1H3v3H2v1H1v1h-2v-1h-1v-1h-1v-3h-1Z"/>
+                        <path fill="#fff6c6" d="M-4-7h7v1h-7Zm2 2h1v2h-1Z"/>
+                        <path class="mail-tally" data-pixels="" transform="translate(0 2.25) scale(.76 .69)" fill="#fff6dc"/>
+                      </g>
+                    </g>
+                    <path data-pixels="ROUTE COMPLETE!" transform="translate(51 -38) scale(3.2 4.2)" fill="#ffcb55"/>
+                    <path class="mail-next-route" data-pixels="" data-fit="64" transform="translate(51 14) scale(3.6)" fill="#81f5ff"/>
                   </g>
                 </g>
-                <path fill="#51e8ff" d="M914 654h18v28h-18ZM874 664v-53h8v-10h10v-7h63v7h10v10h8v53Z"/>
-                <path fill="#227ad6" d="M920 604h32v6h8v9h5v36h-34v-36h-4v-9h-7Z"/>
-                <path fill="#032155" d="M883 653v-35h6v-9h20v9h6v35Z"/>
-                <path class="mail-flag" fill="#ff5e59" d="M938 638v-65h32v22h-22v43Z"/>
-                <use class="mail-confirm" href="#pixel-heart" x="897" y="611" opacity="0"/>
-                <path class="mail-ready" d="M730 720h67M1663 696h1m23 0h1m23 0h1" stroke="#a0ffbd" stroke-width="12" stroke-linecap="round" opacity="0"/>
+                <path class="mail-edge" d="M811 335L1001 284 1042 390 858 443Z" fill="none" stroke="#fff8d2" stroke-width="5" stroke-linejoin="round"/>
               </g>
-              <path class="mail-edge" d="M811 335L1001 284 1042 390 858 443Z" fill="none" stroke="#fff8d2" stroke-width="5" stroke-linejoin="round"/>
-            </g>
-          </svg>
-          <template id="stationery">
-            <svg viewBox="803 96 226 157"><use href="#painted-mail" clip-path="url(#paw-seal)"/></svg>
-            <svg viewBox="1165 66 157 107"><use href="#painted-mail" clip-path="url(#plain-fold)"/></svg>
-            <svg viewBox="372 537 178 118"><use href="#painted-mail" clip-path="url(#small-seal)"/></svg>
-          </template>
-          <a class="play-target envelope" href="#message-title" aria-label="Write a note">
-            <span class="play-hint">Write a note ↓</span>
-          </a>
+            </svg>
+            <template id="stationery">
+              <svg viewBox="803 96 226 157"><use href="#painted-mail" clip-path="url(#paw-seal)"/></svg>
+              <svg viewBox="1165 66 157 107"><use href="#painted-mail" clip-path="url(#plain-fold)"/></svg>
+              <svg viewBox="372 537 178 118"><use href="#painted-mail" clip-path="url(#small-seal)"/></svg>
+            </template>
+            <a class="play-target envelope" href="#message-title" aria-label="Write a note">
+              <span class="play-hint">Write a note ↓</span>
+            </a>
+            <button class="play-target mail-monitor" type="button" aria-label="You’ve got Mail! Play Postmark Panic" hidden>
+              <span class="play-hint">You’ve got Mail!</span>
+            </button>
+            <button class="mail-mute" type="button" aria-label="Mute Postmark Panic music" aria-pressed="false" hidden>
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/>
+                <path class="music-waves" d="M15 8q3 4 0 8m3-11q6 7 0 14"/>
+                <path class="music-cross" d="m16 9 6 6m0-6-6 6"/>
+              </svg>
+            </button>
+            <button class="leave-mail" type="button" aria-label="Close Postmark Panic" aria-keyshortcuts="Escape" hidden>
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span class="sr-only mail-result" role="status"></span>
+          </div>
         </div>
       </section>
 
@@ -334,6 +481,7 @@
     <audio data-effect="fizz" src="/assets/sounds/fizz.mp3?v=3" preload="none"></audio>
     <audio data-effect="boom" src="/assets/sounds/boom.mp3?v=2" preload="none"></audio>
     <audio data-effect="shock" src="/assets/sounds/shock.mp3?v=2" preload="none"></audio>
+    <audio id="mail-music" src="/assets/sounds/pixel-breaker.mp3" preload="none" loop></audio>
     <audio data-effect="postmark" src="/assets/sounds/postmark.mp3?v=3" preload="none"></audio>
     <audio data-effect="mail-air" src="/assets/sounds/mail-air.mp3?v=8" preload="none"></audio>
     <audio data-effect="mail" src="/assets/sounds/mail.mp3?v=7" preload="none"></audio>

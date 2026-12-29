@@ -134,7 +134,7 @@
 
 /* A workbench framing the invitation */
 .lab-bench {
-  --bench-art: url("/assets/backgrounds/glassware.webp") center bottom / contain no-repeat;
+  --bench-art: url("/assets/backgrounds/glassware.webp?v=3") center bottom / contain no-repeat;
   background: linear-gradient(var(--color-bg), #020c26 40%, var(--color-nav));
   isolation: isolate;
   position: relative;
@@ -191,33 +191,9 @@
   filter: brightness(.88);
   box-shadow: 0 0 .65rem color-mix(in srgb, currentColor 33%, transparent);
 }
-.liquid, .scope-screen { pointer-events: none; }
-.liquid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-/* The test-tube rack crosses the glass at y=533–547 in the 2172 × 724 artwork. */
-.glassware .liquid, .glassware .fizz {
-  transition: opacity .18s ease;
-  clip-path: polygon(0 0, 100% 0, 100% 73.62%, 12.85% 73.62%,
-    12.85% 75.56%, 100% 75.56%, 100% 100%, 0 100%);
-}
-.liquid circle {
-  stroke: #fff8c3;
-  stroke-width: 1.8;
-  fill-opacity: .62;
-}
-.glassware .liquid circle { transition: fill .24s ease; }
-.liquid path {
-  fill: none;
-  stroke: white;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-}
+.scope-screen { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .liquid, .glassware .scope-screen { display: none; }
+  .glassware .scope-screen { display: none; }
 }
 .scope-screen:not([color]) { color: #3cffff; }
 .scope-screen path {
@@ -243,6 +219,7 @@
   font-size: clamp(.8rem, 1.2vw, 1rem);
 }
 .fizz {
+  transition: opacity .18s ease;
   position: absolute;
   inset: 0;
 }
@@ -265,18 +242,19 @@
 }
 .fizz > span:nth-child(3) { --rim: #ce96ff; left: 16.56%; }
 .fizz > span:nth-child(4) { left: 18.55%; }
-.mixture {
+.bench-flask {
   position: absolute;
   width: 17.496%;
   height: 35.359%;
   left: 2.947%;
   top: 49.309%;
-  mix-blend-mode: color;
 }
 .fizz > span.gold { --rim: #ffbd49; }
 .fizz > span.blue { --rim: #65caff; }
 .fizz > span.mint { --rim: #62ffda; }
 .fizz > span.violet { --rim: #cf92ff; }
+.fizz > span.lime { --rim: #bdf577; }
+.fizz > span.pink { --rim: #ff8dc2; }
 .fizz i {
   position: absolute;
   left: 50%;
@@ -304,7 +282,7 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
-.glassware.mixing .fizz, .glassware.mixing .liquid { opacity: 0; }
+.glassware.mixing .fizz { opacity: 0; }
 .glassware .mix {
   bottom: 9%;
   left: 2.5%;
@@ -557,6 +535,58 @@
 .studio-hero > .container, .lab-scene { grid-area: 1 / 1; }
 .studio-hero > .container { pointer-events: none; position: relative; z-index: 2; }
 .studio-copy { width: 46%; padding-block: 1.25rem; pointer-events: auto; }
+/* The illustration stays playable while the game takes over the page intro. */
+.game-panel { width: 38%; padding-block: 1.25rem; }
+.game-panel h2 { font-size: min(5.35vw, 4.45rem); line-height: .98; }
+.game-panel h2 span { color: #79eeff; white-space: nowrap; }
+.game-guide { max-width: 19em; font-size: clamp(1rem, 1.48vw, 1.2rem); line-height: 1.48; }
+.game-instructions { display: flex; align-items: center; gap: .35rem; width: fit-content; max-width: 100%; }
+.game-icon-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  padding: 0;
+  border: 1px solid #5295bf;
+  border-radius: 50%;
+  background: linear-gradient(#213e65, #0c1c3d);
+  box-shadow: inset 0 2px 0 #acffff38, inset 0 -3px 0 #020b27a6, 0 2px 5px #0309149c;
+  color: #90f5ff;
+}
+.game-icon-button[hidden] { display: none; }
+.game-icon-button svg { filter: drop-shadow(0 0 4px #44ddff55); }
+.game-mute[aria-pressed="true"] {
+  color: #ffc469;
+  border-color: #aa8058;
+  background: #121e39;
+  box-shadow: inset 0 2px 5px #02091bd9;
+}
+.game-mute[aria-pressed="true"] svg { filter: none; }
+.game-icon-button:is(:hover, :focus-visible) { border-color: currentColor; }
+.game-icon-button:active { box-shadow: inset 0 3px 6px #02091bd9; }
+.game-progress { color: #ffe6a4; font: 600 1.45rem/1.2 var(--font-display); }
+.game-stats { display: flex; flex-wrap: wrap; gap: .2em 1rem; }
+.game-stats .game-progress { color: #ffbf4e; }
+.game-stats .game-progress + .game-progress { color: #93caff; }
+.game-stats .game-progress:empty { display: none; }
+.monitor-panel { font-variant-numeric: tabular-nums; }
+.monitor-panel h2 { margin: 0; text-wrap: balance; }
+.monitor-panel .game-guide { color: #e1ebff; margin-block: 1rem; text-wrap: balance; }
+.monitor-panel .game-progress { font-size: clamp(1.1rem, 1.8vw, 1.45rem); }
+@media (min-width: 701px) and (max-width: 960px) {
+  .monitor-panel { padding-block: .45rem; }
+  .monitor-panel .game-guide { margin-block: .65rem; }
+}
+@media (max-width: 700px) {
+  .game-instructions { margin-inline: auto; }
+  .game-stats { justify-content: center; }
+  .monitor-panel { width: 100%; text-align: center; padding: 1rem 0; }
+  .monitor-panel h2 { font-size: clamp(2rem, 9vw, 2.9rem); }
+  .monitor-panel .game-guide { max-width: 25em; margin: .75rem auto; }
+}
 .lab-scene {
   position: relative;
   width: min(66%, calc(var(--hero-art-height) * 1610 / 977));
@@ -758,15 +788,6 @@
   left: 40%;
 }
 .home-page .pet.is-playing:not(:focus-visible) .play-hint { opacity: 0; }
-.home-page .experiment::before {
-  content: "";
-  width: 139%;
-  height: 164%;
-  position: absolute;
-  bottom: 128%;
-  right: 110%;
-  border-radius: 42%;
-}
 .studio-hero .fireflies { z-index: 1; }
 @media (min-width: 701px) {
   .studio-hero .fireflies { mask-image: linear-gradient(to right, #000 2%, transparent 6% 43%, #000 50%); }
@@ -831,11 +852,6 @@
   width: .55em;
 }
 .studio-copy p { color: #e1ebff; font-size: clamp(1.1rem, 1.5vw, 1.32rem); line-height: 1.55; margin: 1.6rem 0 2rem; max-width: 23em; text-wrap: balance; }
-
-/* The browser can highlight the entire clickable scene, even on a tap between controls. */
-.studio-hero, .play-target, :is(a, button, summary):has(img, svg, canvas) {
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* Keep the keyboard hint and pointer target attached to the illustrated control. */
 .play-target {

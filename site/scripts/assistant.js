@@ -13,8 +13,9 @@
   if (!ctx) return;
 
   const colors = {
-    g: '#62ffaa', e: '#1cc281', l: '#c6ff61', o: '#ff933e', y: '#ffd366', b: '#4baeff',
-    w: '#fff7d7', p: '#ff87a1', c: '#69fff3', v: '#b4a2ff', r: '#ff4165'
+    o: '#ff933e', y: '#ffd366', b: '#4baeff',
+    w: '#fff7d7', p: '#ff87a1', c: '#69fff3', v: '#b4a2ff', r: '#ff4165',
+    n: '#3a6dde', t: '#182f77', h: '#89c9ff', g: '#48ff9c'
   };
   const eyes = {
     love: [' pp  pp ', 'pwwppppp', 'pwpprrrp', 'prrrrrrp', ' rrrrrr ', '  rrrr  ', '   rr   '],
@@ -61,39 +62,114 @@
   let gaze = 0;
   let frame = 0;
 
-  // Star reflections in sea-green eyes, with a clover tucked into the bezel.
-  const luckyEye = [
-    '  ggg  ',
-    ' gw  g ',
-    'gwww  g',
-    'g w   g',
-    'c    wc',
-    'cc   cc',
-    ' bcccb ',
-    '  bbb  '
-  ];
-  const clover = [
-    ' ll   ll ',
-    'lwll lwll',
-    'lggg gggl',
-    ' egg gge ',
-    '   eye   ',
-    ' ggg ggg ',
-    'gggg gggg',
-    'egge egge',
-    ' ee e ee ',
-    '    e    ',
-    '   e     '
+  const bingoBalls = [
+    ['#1c83e9', 3, ['wwww ', 'w   w', 'w   w', 'wwww ', 'w   w', 'w   w', 'wwww ']],
+    ['#db3862', 1, ['wwwww', '  w  ', '  w  ', '  w  ', '  w  ', '  w  ', 'wwwww']],
+    ['#8e50ec', 0, ['w   w', 'ww  w', 'ww  w', 'w w w', 'w  ww', 'w  ww', 'w   w']],
+    ['#08ae72', 1, [' www ', 'w   w', 'w    ', 'w www', 'w   w', 'w   w', ' www ']],
+    ['#ef7c1a', 3, [' www ', 'w   w', 'w   w', 'w   w', 'w   w', 'w   w', ' www ']]
   ];
 
   function luckyFace() {
-    sprite(ctx, clover, 54, 1);
-    sprite(ctx, ['  y  ', '  w  ', 'ywwwy', '  w  ', '  y  '], 3, 6);
-    for (const x of [19, 45]) {
-      sprite(ctx, luckyEye, x - 7, 4, 2);
-      sprite(ctx, ['roygbv'], x === 19 ? 9 : 43, 23, 2);
+    bingoBalls.forEach(([color, y, letter], index) => {
+      const x = 2 + index * 12;
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 2, y, 7, 11);
+      ctx.fillRect(x + 1, y + 1, 9, 9);
+      ctx.fillRect(x, y + 2, 11, 7);
+      sprite(ctx, letter, x + 3, y + 2);
+    });
+    for (const x of [16, 48]) {
+      sprite(ctx, ['  ccc  ', ' cwwcc ', 'cc   cc', 'c     c'], x - 7, 15, 2);
+      sprite(ctx, [' pp pp ', 'pp pp  '], x - 6, 26, 2);
     }
-    sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 21, 2);
+    sprite(ctx, [' ppp ', '  p  '], 27, 19, 2);
+    sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 25, 2);
+    for (const x of [1, 58]) sprite(ctx, ['  y  ', '  w  ', 'ywwwy', '  w  ', '  y  '], x, 17);
+  }
+
+  function conductorFace() {
+    sprite(ctx, [
+      '    bbbbbbbbbbbbbbbbbbb    ',
+      '  bhhhhhhhhhhhhhhhhhhhhhh  ',
+      ' bnnnnnnnnnnywynnnnnnnnnnb ',
+      'bnnnnnnnnnnywwwynnnnnnnnnnb',
+      ' bnnnnnnnnnnyyynnnnnnnnnnb ',
+      '  yyyyyyyyyyyyyyyyyyyyyyy  ',
+      '    ttttttttttttttttttt    ',
+      '       bbbbbbbbbbbbb       '
+    ], 18, 0);
+    for (const x of [16, 48]) {
+      sprite(ctx, [' cccc ', 'cwwccc', 'cwwccc', 'cccccc', 'bccwcb', ' bbbb '], x - 6, 9, 2);
+    }
+    sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 22, 2);
+    sprite(ctx, ['    yy      yy   ', '   ywwy    ywwy  ', 'oooywwyooooywwyoo', '   oooo    oooo  '], 3, 23);
+    sprite(ctx, ['   cc      cc    ', '  cwwc    cwwc   ', 'bbcwwcbbbbcwwcbbb', '  bbbb    bbbb   '], 44, 23);
+    for (const x of [3, 54]) sprite(ctx, ['ppppppp', '       ', ' ppppp '], x, 29);
+  }
+
+  // Miniature of the seven-column projector, with a one-pixel bevel on each cube.
+  const heartRows = [' ## ## ', '#######', '#######', ' ##### ', '  ###  ', '   #   '];
+  const blueGlass = ['#184ba7', '#2589ff', '#51caff', '#b5faff'];
+  const greenGlass = ['#046d51', '#0bc976', '#48ff9c', '#bbffdc'];
+  function heartEye(cx, [side, shade, face, edge]) {
+    heartRows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === ' ') continue;
+        const left = cx - 10 + x * 3;
+        const top = 9 + y * 3;
+        ctx.fillStyle = side;
+        if (row[x - 1] !== '#') ctx.fillRect(left - 1, top - 1, 1, 3);
+        ctx.fillStyle = edge;
+        if (heartRows[y - 1]?.[x] !== '#') ctx.fillRect(left - 1, top - 1, 3, 1);
+        ctx.fillStyle = shade;
+        ctx.fillRect(left, top, 3, 3);
+        ctx.fillStyle = face;
+        ctx.fillRect(left, top, 2, 2);
+        ctx.fillStyle = edge;
+        ctx.fillRect(left, top, 2, 1);
+      }
+    });
+    sprite(ctx, [' w ', 'www', ' w '], cx - 7, 10);
+  }
+
+  function sparkFace() {
+    const x = 29 + Math.round(22 * Math.sin(frame * Math.PI / 20));
+    const aligned = Math.abs(x - 29) <= 5;
+    sprite(ctx, ['yyy       yyy', 'y           y', 'y           y',
+      'y           y', 'yyy       yyy'], 25, 1);
+    sprite(ctx, aligned ? ['  g  ', ' gwg ', 'gwwwg', ' gwg ', '  g  '] :
+      ['  b  ', ' bcb ', 'bcwcb', ' bcb ', '  b  '], x, 1);
+    for (const cx of [16, 48]) {
+      heartEye(cx, aligned ? greenGlass : blueGlass);
+      sprite(ctx, ['pp pp', 'pp pp'], cx - 2, 29);
+      sprite(ctx, [' w ', 'www', ' w '], cx === 16 ? 3 : 58, 8);
+    }
+    sprite(ctx, [' ccc ', 'c   c', 'c   c', ' ccc '], 27, 20, 2);
+  }
+
+  function postageFace() {
+    // Track the letter, then smile when the seal lands inside the brackets.
+    const step = reducedMotionQuery.matches ? 10 : frame % 28;
+    const offset = 3 * (Math.min(step, 8) + Math.max(0, step - 16) - 8);
+    const caught = step >= 8 && step <= 16;
+    ctx.fillStyle = caught ? colors.g : colors.y;
+    for (const x of [21, 41]) {
+      ctx.fillRect(x, 1, 2, 11);
+      for (const y of [1, 10]) ctx.fillRect(x === 21 ? x : x - 3, y, 5, 2);
+    }
+    sprite(ctx, [
+      ' yyyyyyyyyyy ', 'yowwwwwwwwwoy', 'ywoowwwwwoowy',
+      'ywwworwrowwwy', 'ywwwrrrrrwwwy', 'ywwowrrrwowwy',
+      'ywowwwrwwwowy', ' ooooooooooo '
+    ], 26 + offset, 3);
+    for (const x of [15, 49]) {
+      if (caught) sprite(ctx, ['  ccc  ', ' cwwcc ', 'cc   cc', 'c     c'], x - 7, 15, 2);
+      else sprite(ctx, [' ccc ', 'cwccc', 'ccccc', 'ccccc', ' bbb '], x - 5 + Math.round(offset / 8), 14, 2);
+      sprite(ctx, [' pp pp ', 'pp pp  '], x - 6, 26, 2);
+    }
+    sprite(ctx, [' ppp ', '  p  '], 27, 17, 2);
+    sprite(ctx, caught ? ['c   c   c', 'cc ccc cc', ' ccc ccc '] : ['c   c', ' ccc '], caught ? 23 : 27, 22, 2);
   }
 
   function face() {
@@ -101,6 +177,9 @@
     const blink = frame % 31 === 25;
     const lift = frame % 18 < 10 ? 0 : 1;
     if (mood === 'lucky') return luckyFace();
+    if (mood === 'skyline') return conductorFace();
+    if (mood === 'spark') return sparkFace();
+    if (mood === 'postage') return postageFace();
     ctx.save();
     ctx.translate(0, lift);
     const eye = eyes[mood];
@@ -114,10 +193,6 @@
         sprite(ctx, ['ccc   ccc','c       c','   www   ','   www   ','   www   ','c       c','ccc   ccc'], x - 9, 4, 2);
         ctx.fillStyle = colors.y;
         ctx.fillRect(x - 10, 5 + Math.abs(6 - frame % 12) * 2, 20, 2);
-      } else if (mood === 'skyline') {
-        const sun = ['    y    ', ' y     y ', '   yoy   ', '  yoooy  ', 'y yowoy y', '  yoooy  ', '   yoy   ', ' y     y ', '    y    '];
-        const moon = ['   ccc   ', '  cw     ', ' cww   y ', ' cw   yyy', ' cww   y ', '  cww   c', '  ccwwwc ', '   cccc  '];
-        sprite(ctx, x === 16 ? sun : moon, x - 9, 3, 2);
       } else if (eye) {
         sprite(ctx, eye, x - eye[0].length, 12 - eye.length, 2);
       } else if (mood === 'goggles') {
@@ -175,7 +250,7 @@
   let timer;
   function animate() {
     clearInterval(timer);
-    const moving = tips[tip]?.mood !== 'lucky' && visible && !document.hidden && !reducedMotionQuery.matches;
+    const moving = !['lucky', 'skyline'].includes(tips[tip]?.mood) && visible && !document.hidden && !reducedMotionQuery.matches;
     if (!moving) frame = gaze = 0;
     draw();
     if (moving) {

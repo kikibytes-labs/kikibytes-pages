@@ -22,7 +22,7 @@ const labClues = (() => {
       lead: 'I added a pinch of fizz to Kiki’s flask.',
       question: 'How big a pinch?',
       detail: 'Two paws full. Should it be bubbling?',
-      reply: 'Keep tapping the orange flask to heat it up. Stand back!',
+      reply: 'Tap the flask on the burner. Each tap changes the color and keeps it bubbling!',
       verdict: 'Next time, a smaller scoop.',
       message: 'Tap the flask on About to start a reaction. Keep tapping to keep the burner hot.'
     },
@@ -36,14 +36,34 @@ const labClues = (() => {
       verdict: 'That’s the last one. Wait, there’s one behind your ear!'
     },
     {
+      id: 'mail-monitor', route: '/contact/', mood: 'postage', label: 'Postmark Panic',
+      sketch: 'mail',
+      lead: 'My letter keeps racing past the mailbox!',
+      question: 'Did you put a stamp on it?',
+      detail: 'Yes. And two tiny wheels.',
+      reply: 'Tap the screen by Kiki’s feet. Catch the heart between the gold brackets.',
+      verdict: 'Special delivery. Next time, try brakes.',
+      message: 'There’s a game on the little monitor by Kiki’s feet on Contact. Tap when the envelope’s heart is between the gold brackets!'
+    },
+    {
       id: 'experiment', route: '/', mood: 'love', label: 'Try the button',
       sketch: 'heart',
-      lead: 'I’m painting the heart on Kiki’s desk.',
-      question: 'What color did you pick?',
-      detail: 'Blue. Wait, now it’s pink!',
-      reply: 'Press Kiki’s red button to change the heart’s color.',
-      verdict: 'That explains the rainbow in the lab report.',
-      message: 'The heart shuffles through 14 colors. Press the red button to find the rainbow.'
+      lead: 'A tiny planet just flew past my nose!',
+      question: 'Was it circling Kiki’s heart?',
+      detail: 'Yes! How did you know?',
+      reply: 'That’s Cosmic! Press Kiki’s red button to look for six special hearts.',
+      verdict: 'One tiny planet. One very big discovery.',
+      message: 'I hid six special hearts in Kiki’s projector. Keep pressing the red button. Can you find the one with a tiny planet?'
+    },
+    {
+      id: 'spark-shot', route: '/', mood: 'spark', label: 'Play Heart Attack',
+      sketch: 'heart',
+      lead: 'Kiki left me a blueprint for a heart.',
+      question: 'Where are the pieces?',
+      detail: 'I can build them out of light!',
+      reply: 'Tap the glowing heart. When my spark turns green, press Kiki’s red button.',
+      verdict: 'Five good shots and a little teamwork.',
+      message: 'Tap the glowing heart to play Heart Attack with me. When my spark turns green, press Kiki’s red button!'
     },
     {
       id: 'robot-ear', route: '/projects/', mood: 'wink', label: 'See inside',
@@ -67,13 +87,13 @@ const labClues = (() => {
     },
     {
       id: 'tune', route: '/about/', mood: 'excited', label: 'Tune the TV',
-      sketch: 'fish',
-      lead: 'The TV just meowed.',
-      question: 'Was Kiki on the news?',
-      detail: 'No. I saw whiskers in the static.',
-      reply: 'Tap the TV under the lamp until a cat appears.',
-      verdict: 'Found the station. All tabby, all day.',
-      message: 'On About, keep tapping the blue wave under the lamp until a tiny tabby appears.'
+      sketch: 'bolt',
+      lead: 'Lolo? Can you see me on Channel 7?',
+      question: 'How did you get inside the TV?',
+      detail: 'I took a shortcut through the tubes.',
+      reply: 'Tap the blue wave on About until Hamster appears. Tap once more to help him out!',
+      verdict: 'Those tubes need a few turns!',
+      message: 'Hamster took a wrong turn in the lab tubes! On About, tap the blue wave until you see his face. One more tap tunes in to Channel 7.'
     },
     {
       id: 'zap', route: '/', mood: 'shock', label: 'Test the wire',
@@ -156,6 +176,9 @@ const labClues = (() => {
     }
   ].map(clue => ({ ...clue, url: clue.route + '#find-' + clue.id }));
 
+  const count = document.querySelector('[data-expression-count]');
+  if (count) count.textContent = new Set(['happy', ...clues.map(clue => clue.mood)]).size;
+
   const storageKey = 'lab-discoveries';
   const solved = new Set();
   const book = document.getElementById('casebook');
@@ -181,9 +204,9 @@ const labClues = (() => {
     }
   }
   function homeRound(previous) {
-    // Keep every expression in play. Contact has one face for both steps.
+    // The chute and stamp share a face. The monitor has its own clue.
     const mailTarget = solved.has('mail-tube') && !solved.has('envelope') ? 'envelope' : 'mail-tube';
-    const tips = clues.filter(clue => clue.route !== delivery.route || clue.id === mailTarget);
+    const tips = clues.filter(clue => clue.mood !== delivery.mood || clue.id === mailTarget);
     return shuffledRound(tips, previous);
   }
   function openCases(previous) {
@@ -270,6 +293,7 @@ const labClues = (() => {
   // Only the actual discovery counts. Hints, automatic mail and the other
   // robot expressions should never check off a secret.
   document.addEventListener('click', event => {
+    if (event.target.closest('.spark-open') && !event.target.closest('.spark-shot')) return;
     const target = event.target.closest('.play-target');
     if (!target) {
       if (event.target.closest('.home-page .studio-hero') && !event.target.closest('button,a,form')) found('wake-flies');
@@ -277,7 +301,7 @@ const labClues = (() => {
     }
     const clue = clues.find(item => target.classList.contains(item.id));
     if (!clue) return;
-    if (clue.id === 'tune' && !target.classList.contains('tabby-signal')) return;
+    if (clue.id === 'tune' && !target.classList.contains('hamster-signal')) return;
     if (clue.id === 'robot-ear' && studioHero.dataset.face !== 'bashful') return;
     if (clue.id === 'robot' && studioHero.dataset.face !== 'arcade') return;
     if (clue.id === 'scan-target' && !studioHero.classList.contains('scanning')) return;

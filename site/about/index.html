@@ -11,14 +11,14 @@
     <meta property="og:title" content="About — KikiBytes Labs">
     <meta property="og:description" content="Discover how KikiBytes Labs began, meet Kiki the tabby and see how fair play, honest communication and community feedback shape the work in the lab.">
     <meta property="og:url" content="https://www.kikibytes.com/about/">
-    <meta property="og:image" content="https://www.kikibytes.com/assets/banners/flask.webp?v=19">
+    <meta property="og:image" content="https://www.kikibytes.com/assets/banners/flask.webp?v=20">
     <meta property="og:image:width" content="1774">
     <meta property="og:image:height" content="887">
     <meta property="og:image:alt" content="Kiki watching an experiment bubble in a glass flask">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="About — KikiBytes Labs">
     <meta name="twitter:description" content="Discover how KikiBytes Labs began, meet Kiki the tabby and see how fair play, honest communication and community feedback shape the work in the lab.">
-    <meta name="twitter:image" content="https://www.kikibytes.com/assets/banners/flask.webp?v=19">
+    <meta name="twitter:image" content="https://www.kikibytes.com/assets/banners/flask.webp?v=20">
     <meta name="twitter:image:alt" content="Kiki watching an experiment bubble in a glass flask">
     <title>About — KikiBytes Labs</title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 96x96">
@@ -30,15 +30,18 @@
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles/tokens.css?v=2">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=57">
-    <link rel="stylesheet" href="/styles/pages.css?v=178">
-    <script src="/scripts/sounds.js?v=8" defer></script>
-    <script src="/scripts/site.js?v=64" defer></script>
-    <script src="/scripts/bench.js?v=11" defer></script>
-    <script src="/scripts/clues.js?v=11" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=66">
+    <link rel="stylesheet" href="/styles/pages.css?v=225">
+    <script src="/scripts/sounds.js?v=19" defer></script>
+    <script src="/scripts/site.js?v=79" defer></script>
+    <script src="/scripts/liquid.js?v=1" defer></script>
+    <script src="/scripts/bench.js?v=16" defer></script>
+    <script src="/scripts/clues.js?v=23" defer></script>
     <script src="/scripts/page-turn.js?v=1" defer></script>
     <script src="/scripts/notebook.js?v=12" defer></script>
-    <script src="/scripts/flask.js?v=12" defer></script>
+    <script src="/scripts/flask.js?v=18" defer></script>
+    <script src="/scripts/pixel-type.js" defer></script>
+    <script src="/scripts/circuit.js?v=11" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="about-page" id="top">
@@ -76,39 +79,66 @@
             <p>The first version of KikiBytes&nbsp;Labs fit in a notebook.</p>
             <a class="button button-primary" href="#story-title">Read the story <span aria-hidden="true">↓</span></a>
           </div>
+          <div class="game-panel monitor-panel" hidden>
+            <h2 id="game-title">Hamster’s <span>Great Escape</span></h2>
+            <p class="game-guide" id="game-guide"></p>
+            <div class="game-stats circuit-stats">
+              <span class="game-progress"></span>
+              <span class="game-progress circuit-detail"></span>
+              <button class="circuit-hint game-icon-button" type="button" aria-label="Show a hint" title="Hint" hidden>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path fill="currentColor" stroke="none" d="M9 17c0-2.8-3-3.6-3-7a6 6 0 1 1 12 0c0 3.4-3 4.2-3 7h-2v-5l2-2-1.4-1.4L12 10.2l-1.6-1.6L9 10l2 2v5Z"/>
+                  <path d="M9.5 19.5h5M11 22h2M1.5 10H3m18 0h1.5M4 3.5l1.1 1.1M20 3.5l-1.1 1.1"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="lab-scene">
-          <img class="studio-scene" src="/assets/banners/flask.webp?v=19" width="1774" height="887" alt="The KikiBytes tabby watching an experiment bubble in a glass flask" fetchpriority="high">
-          <span class="pendant" aria-hidden="true"></span>
-          <div class="distiller" aria-hidden="true">
-            <svg viewBox="0 0 1774 887" fill="none">
-              <defs>
-                <radialGradient id="condensate" cx=".56" cy=".78" r=".72">
-                  <stop stop-color="#47fff1"/>
-                  <stop offset=".62" stop-color="#00ccce"/>
-                  <stop offset="1" stop-color="#007aaf"/>
-                </radialGradient>
-                <clipPath id="glass-tube">
-                  <path d="M320 142H450V306H320ZM320 333H450V399H320Z"/>
-                </clipPath>
-                <clipPath id="flask-opening">
-                  <path d="M360 402H405V464Q382 469 360 464ZM366 483H399V527H366Z"/>
-                </clipPath>
-              </defs>
-              <g clip-path="url(#glass-tube)">
-                <path class="coil-flow" stroke="#ffeaff" stroke-opacity=".68" stroke-width="6" stroke-linecap="round" pathLength="100"
-                  d="M273 160H353Q386 160 386 193C386 220 344 207 344 226S428 218 428 241S344 251 344 273S428 262 428 286C428 308 344 299 344 340S428 327 428 352C428 373 381 353 381 387V400"/>
-              </g>
-              <!-- Replace the painted drop only while the moving one is visible. -->
-              <rect x="367" y="406" width="30" height="50" rx="5" fill="#061535"/>
-              <g clip-path="url(#flask-opening)">
-                <g class="coil-drop">
-                  <path d="M382 405C381 417 371 429 371 439A11 12 0 0 0 393 439C393 429 383 417 382 405Z" fill="url(#condensate)" stroke="#9efffc" stroke-width="2"/>
-                  <path d="M379 426Q375 435 376 437M383 446Q387 446 389 442" stroke="#efffff" stroke-linecap="round" stroke-width="3"/>
+        <div class="circuit-stage">
+          <div class="lab-scene">
+            <img class="studio-scene" src="/assets/banners/flask.webp?v=20" width="1774" height="887" alt="The KikiBytes tabby watching an experiment bubble in a glass flask" fetchpriority="high">
+            <span class="pendant" aria-hidden="true"></span>
+            <div class="distiller" aria-hidden="true">
+              <canvas class="distillate" width="380" height="320"></canvas>
+              <canvas class="reaction" width="480" height="667"></canvas>
+              <svg viewBox="0 0 1774 887" fill="none">
+                <defs>
+                  <clipPath id="glass-tube">
+                    <path d="M320 142H450V306H320ZM320 333H450V399H320Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#glass-tube)">
+                  <path class="coil-flow" stroke="#ffeaff" stroke-opacity=".68" stroke-width="6" stroke-linecap="round" pathLength="100"
+                    d="M273 160H353Q386 160 386 193C386 220 344 207 344 226S428 218 428 241S344 251 344 273S428 262 428 286C428 308 344 299 344 340S428 327 428 352C428 373 381 353 381 387V400"/>
                 </g>
-              </g>
-              <ellipse class="drop-ripple" cx="383" cy="532" rx="35" ry="5" stroke="#d5ffff" stroke-width="3"/>
-            </svg>
+                <g class="circuit-spark" opacity="0">
+                  <path stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity=".65"/>
+                  <g>
+                    <circle r="32" fill="currentColor" opacity=".24"/>
+                    <circle r="19" fill="currentColor"/>
+                    <path d="M0-26 5-5 23 0 5 5 0 26-5 5-23 0-5-5Z" fill="#fffde0"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="circuit-console" hidden>
+            <button type="button" class="circuit-board" aria-describedby="game-guide" aria-label="Turn a tube">
+              <canvas width="192" height="108" aria-hidden="true"></canvas>
+            </button>
+            <button class="circuit-mute" type="button" aria-label="Mute Hamster’s Great Escape music" aria-pressed="false">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/>
+                <path class="music-waves" d="M15 8q3 4 0 8m3-11q6 7 0 14"/>
+                <path class="music-cross" d="m16 9 6 6m0-6-6 6"/>
+              </svg>
+            </button>
+            <button class="leave-circuit" type="button" aria-label="Close Hamster’s Great Escape" aria-keyshortcuts="Escape">
+              <svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span role="status" class="sr-only"></span>
           </div>
         </div>
       </section>
@@ -127,7 +157,7 @@
           </div>
           <div class="prototype" id="prototype">
             <a class="story-home" href="/#studio-title" aria-label="Explore Lolo’s lab secrets on Home">
-              <img src="/assets/illustrations/notes.webp" width="900" height="675" alt="Notebook sketches of Lolo and a pixel heart" loading="lazy" decoding="async">
+              <img src="/assets/illustrations/notes.webp?v=2" width="900" height="675" alt="Notebook sketches of Lolo and a pixel heart" loading="lazy" decoding="async">
             </a>
           </div>
         </div>
@@ -143,10 +173,32 @@
       <dialog class="lolo-story" aria-label="Stories from the lab">
         <div class="story-book">
           <div class="story-tabs" role="group" aria-label="Choose a story">
-            <button type="button" data-story="kiki" aria-pressed="true">Kiki</button>
-            <button type="button" data-story="lolo" aria-pressed="false">Lolo</button>
-            <button type="button" data-story="hamster" aria-pressed="false">Hamster</button>
-            <button type="button" data-story="dash" aria-pressed="false">Lab Dash</button>
+            <button type="button" data-story="kiki" aria-pressed="true">
+              <svg viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M5 12 3 3l8 4m6 0 8-4-2 9M3 13H1m24 0h2m-16 0h6M12 19q2 3 4 0"/>
+                <circle cx="7" cy="13" r="5"/><circle cx="21" cy="13" r="5"/>
+              </svg>
+              Kiki
+            </button>
+            <button type="button" data-story="lolo" aria-pressed="false">
+              <svg viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M4 8V2l6 5m8 0 6-5v6M9 12v3m10-3v3m-7 1q2 2 4 0"/>
+                <rect x="2" y="7" width="24" height="14" rx="4"/>
+              </svg>
+              Lolo
+            </button>
+            <button type="button" data-story="hamster" aria-pressed="false">
+              <svg viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M4 10C-3 5 6-2 10 5m8 0c4-7 13 0 6 5M4 10C7 3 21 3 24 10c5 8-2 12-10 12S-1 18 4 10ZM9 11v1m10-1v1m-7 4q2 2 4 0"/>
+              </svg>
+              Hamster
+            </button>
+            <button type="button" data-story="dash" aria-pressed="false">
+              <svg viewBox="0 0 28 24" aria-hidden="true">
+                <path d="M16 2h7l-6 8h7L10 23l4-9H8Zm-6 4H4m3 4H1m6 8H3"/>
+              </svg>
+              Lab Dash
+            </button>
           </div>
           <div class="story-pages">
             <div class="story-flyleaf" aria-hidden="true" hidden>
@@ -236,6 +288,22 @@
                 </div>
               </div>
             </article>
+            <article class="story-spread" data-member="lolo" aria-labelledby="lolo-spark-title" hidden>
+              <div class="story-layout">
+                <div class="story-art" aria-hidden="true">
+                  <svg class="story-drawing story-heart" viewBox="472 76 312 388">
+                    <image href="/assets/illustrations/notes.webp?v=2" width="900" height="675"/>
+                  </svg>
+                </div>
+                <div class="story-copy">
+                  <small>Lolo’s first day</small>
+                  <h2 id="lolo-spark-title">Heart duty</h2>
+                  <p>Lolo’s new job was to keep the heart glowing.</p>
+                  <p>Each time her spark turned green, Kiki tapped the red button. On the last hit, the heart lit up. <em>So did Lolo’s eyes.</em></p>
+                  <a class="story-home" href="/#find-spark-shot">Play Heart Attack →</a>
+                </div>
+              </div>
+            </article>
             <article class="story-spread" data-member="hamster" aria-labelledby="hamster-delivery-title" hidden>
               <div class="story-layout">
                 <div class="story-art" aria-hidden="true">
@@ -258,8 +326,7 @@
                   <small>Hamster’s night shift</small>
                   <h2 id="hamster-wheel-title">A midnight tune</h2>
                   <p>That night, music woke Lolo. Inside the robot, Hamster had wired his wheel to the radio. Each step played a note.</p>
-                  <p><em>“Can you play that again?”</em></p>
-                  <p><em>“Let me catch my breath.”</em></p>
+                  <p><em>“If I teach you a salsa step,”</em> Lolo asked, <em>“could we write a whole song just by dancing?”</em></p>
                 </div>
               </div>
             </article>
@@ -293,7 +360,7 @@
             <article class="story-spread" data-member="dash" aria-labelledby="dash-friends-title" hidden>
               <div class="story-layout">
                 <div class="story-art" aria-hidden="true">
-                  <img class="story-drawing" src="/assets/illustrations/dash-friends.webp?v=2" width="400" height="400" alt="" loading="lazy">
+                  <img class="story-drawing" src="/assets/illustrations/dash-friends.webp?v=3" width="400" height="400" alt="" loading="lazy">
                 </div>
                 <div class="story-copy">
                   <small>Kiki’s Lab Dash</small>
@@ -307,7 +374,7 @@
             <article class="story-spread" data-member="dash" aria-labelledby="dash-rocket-title" hidden>
               <div class="story-layout">
                 <div class="story-art" aria-hidden="true">
-                  <img class="story-drawing" src="/assets/illustrations/dash-rocket.webp" width="400" height="400" alt="" loading="lazy">
+                  <img class="story-drawing" src="/assets/illustrations/dash-rocket.webp?v=3" width="400" height="400" alt="" loading="lazy">
                 </div>
                 <div class="story-copy">
                   <small>Kiki’s Lab Dash</small>
@@ -355,6 +422,7 @@
                   <p>Hamster and Lolo flipped up to join her. At 1,000&nbsp;points, the roof slid open and all three sailed into orbit.</p>
                   <p>Kiki adjusted her new crown.</p>
                   <p><em>“One more lap?”</em></p>
+                  <a class="story-home" href="/projects/#lab-dash">Play Kiki’s Lab Dash →</a>
                 </div>
               </div>
             </article>
@@ -403,6 +471,7 @@
         </div>
       </div>
     </footer>
+    <audio id="circuit-music" src="/assets/sounds/speakeasy-lullaby.mp3" preload="none" loop></audio>
     <audio data-effect="notebook-page" src="/assets/sounds/notebook-page.wav" preload="none"></audio>
     <audio data-effect="fizz" src="/assets/sounds/fizz.mp3?v=3" preload="none"></audio>
     <audio data-effect="boom" src="/assets/sounds/boom.mp3?v=2" preload="none"></audio>

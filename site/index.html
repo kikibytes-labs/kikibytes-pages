@@ -51,14 +51,18 @@
     <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles/tokens.css?v=2">
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/components.css?v=57">
-    <link rel="stylesheet" href="/styles/pages.css?v=178">
-    <script src="/scripts/sounds.js?v=15" defer></script>
-    <script src="/scripts/site.js?v=64" defer></script>
-    <script src="/scripts/bench.js?v=11" defer></script>
-    <script src="/scripts/clues.js?v=11" defer></script>
-    <script src="/scripts/assistant.js?v=35" defer></script>
-    <script src="/scripts/heart.js?v=21" defer></script>
+    <link rel="stylesheet" href="/styles/components.css?v=66">
+    <link rel="stylesheet" href="/styles/pages.css?v=225">
+    <script src="/scripts/sounds.js?v=19" defer></script>
+    <script src="/scripts/site.js?v=79" defer></script>
+    <script src="/scripts/liquid.js?v=1" defer></script>
+    <script src="/scripts/bench.js?v=16" defer></script>
+    <script src="/scripts/clues.js?v=23" defer></script>
+    <script src="/scripts/assistant.js?v=41" defer></script>
+    <script src="/scripts/heart-collection.js?v=1" defer></script>
+    <script src="/scripts/rare-hearts.js?v=2" defer></script>
+    <script src="/scripts/spark-shot.js?v=30" defer></script>
+    <script src="/scripts/heart.js?v=31" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body class="home-page" id="top">
@@ -93,138 +97,222 @@
         <div class="container">
           <div class="studio-copy">
             <h1 id="hero-title">Tiny bytes.<br><span>Big ideas.</span></h1>
-            <p>Games, apps and one very tempting red button.</p>
+            <p class="heart-caption">
+              <span>Games, apps and one very tempting red button.</span>
+              <span class="rare-find" role="status" aria-atomic="true">
+                <strong></strong>
+                <span class="rare-count"></span>
+                <span class="rare-hearts" aria-hidden="true"></span>
+              </span>
+            </p>
             <div class="actions">
               <a class="button button-primary" href="#featured-title">Explore projects <span aria-hidden="true">↓</span></a>
               <a class="button button-secondary" href="/about/">Inside the lab</a>
             </div>
           </div>
+          <div class="game-panel spark-panel" hidden>
+            <h2 id="spark-title">Heart <span>Attack</span></h2>
+            <div class="game-instructions">
+              <p class="game-guide" id="spark-instructions"></p>
+              <button class="spark-mute game-mute game-icon-button" type="button" aria-label="Mute Heart Attack music" aria-pressed="false">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path fill="currentColor" stroke="none" d="M2 8h4l6-5v18l-6-5H2z"/>
+                  <path class="music-waves" d="M15 8q3 4 0 8m3-11q6 7 0 14"/>
+                  <path class="music-cross" d="m16 9 6 6m0-6-6 6"/>
+                </svg>
+              </button>
+            </div>
+            <div class="game-progress spark-progress" role="status" aria-atomic="true">
+              <span class="spark-level"></span>
+              <span class="spark-color"></span>
+              <span class="spark-built">
+                <span class="spark-stat">
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M1 4h2V2h4v2h2V2h4v2h2v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1Z"/>
+                    <path fill="#ffe1ed" d="M3 4h3v1H4v2H3Z"/>
+                  </svg>
+                  Heart
+                </span>
+                <span class="spark-pips" aria-hidden="true"></span>
+                <span class="spark-count"></span>
+              </span>
+              <span class="spark-power">
+                <span class="spark-stat">
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M7 1h6l-3 5h4L5 16l1.5-6H2Z"/>
+                    <path fill="#fff6c2" d="M8 2h3L7 7H5Z"/>
+                  </svg>
+                  Power
+                </span>
+                <span class="spark-battery" aria-hidden="true"></span>
+                <span class="spark-charge"></span>
+              </span>
+              <span class="spark-feedback sr-only"></span>
+            </div>
+            <button type="button" class="spark-view" aria-haspopup="dialog">Heart collection</button>
+          </div>
         </div>
-        <div class="lab-scene">
-          <img class="studio-scene" src="/assets/banners/invention.webp?v=27" width="1774" height="887" alt="The KikiBytes tabby testing a glowing pixel heart in the lab" fetchpriority="high">
-          <svg class="heart-plan" viewBox="0 0 1774 887" aria-hidden="true">
-            <g transform="translate(110 43)">
-              <rect x="81" y="54" width="352" height="233" rx="6" fill="#010e2d" opacity=".4"/>
-              <path fill="#087ecd" opacity=".62" d="M118 126H190V153H226V179H269V200H247V223H226V247H194V223H172V200H150V175H118Z"/>
-              <path fill="#39d9ff" opacity=".65" d="M149 95H170V124H149ZM118 126H148V151H118Z"/>
-              <g fill="#29bfff" class="draft-pixels">
-                <path d="M170 95H191V124H170Z"/>
-                <path d="M192 125H227V151H192Z"/>
-                <path d="M228 152H249V177H228Z"/>
-              </g>
-              <path fill="none" stroke="#53c5ff" stroke-width="1.5" opacity=".75"
-                d="M148 124H271M116 151H302M148 177H271M170 201H249M192 224H228M148 124V177M170 94V201M192 124V224M228 124V224M249 94V201M271 124V177"/>
-              <g fill="#40daff">
-                <path opacity=".55" d="M337 95L368 112V151L337 133Z"/>
-                <path opacity=".35" d="M337 187L368 169L399 187L368 204Z"/>
-                <path opacity=".65" d="M369 205L399 188V222L369 240Z"/>
-              </g>
-              <path stroke="#6ac2f9" stroke-width="2" fill="none" d="M116 202V239M302 202V239M116 229H167M252 229H302" stroke-dasharray="5 5"/>
-              <path stroke="#8cdcff" stroke-width="2.5" fill="none" d="M124 222L116 229L124 236M294 222L302 229L294 236"/>
-            </g>
+        <button class="spark-exit" type="button" aria-label="Close Heart Attack" aria-keyshortcuts="Escape" hidden>
+          <svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
           </svg>
-          <svg class="gem-glints" viewBox="0 0 1774 887" aria-hidden="true">
-            <defs>
-              <path id="gem-flare" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17"/>
-            </defs>
-            <g color="#58ffff">
-              <path d="M177 378L196 355 203 382 186 383Z" pathLength="100"/>
-              <use href="#gem-flare" x="196" y="355"/>
-            </g>
-            <g color="#ffca66">
-              <path d="M291 427L313 418 329 436 309 444Z" pathLength="100"/>
-              <use href="#gem-flare" x="313" y="418"/>
-            </g>
-            <g color="#d997ff">
-              <path d="M422 353L458 325 450 353 434 360Z" pathLength="100"/>
-              <use href="#gem-flare" x="458" y="325"/>
-            </g>
-            <g color="#68ffde">
-              <path d="M516 394L551 374 573 380 536 401Z" pathLength="100"/>
-              <use href="#gem-flare" x="551" y="374"/>
-            </g>
-          </svg>
-          <span class="pendant" aria-hidden="true"></span>
-          <svg class="pet-reaction" viewBox="0 0 1610 977" aria-hidden="true">
-            <defs>
-              <linearGradient id="lid-fur" gradientUnits="userSpaceOnUse" x1="0" y1="310" x2="0" y2="406">
-                <stop stop-color="#e59172"/>
-                <stop offset=".09" stop-color="#ffd8b6"/>
-                <stop offset=".4" stop-color="#ffdab7"/>
-                <stop offset=".8" stop-color="#ffddbc"/>
-                <stop offset="1" stop-color="#ffe1c0"/>
-              </linearGradient>
-              <radialGradient id="blush">
-                <stop stop-color="#ff8559" stop-opacity=".72"/>
-                <stop offset="1" stop-color="#ff8559" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="love" x2=".28" y2="1">
-                <stop stop-color="#ff9d9a"/>
-                <stop offset=".38" stop-color="#ff5273"/>
-                <stop offset="1" stop-color="#df134d"/>
-              </linearGradient>
-              <clipPath id="blink">
-                <path class="lid-mask" clip-rule="evenodd" d="M0 0Z"/>
-              </clipPath>
-              <clipPath id="lenses">
-                <path d="M890 331Q885 301 909 272Q921 256 950 265Q1007 281 1012 311Q1015 344 979 369Q957 385 921 366Q895 353 890 331Z"/>
-                <path d="M1069 397Q1067 360 1089 342Q1106 328 1146 341Q1201 359 1214 388Q1219 414 1181 445Q1160 463 1118 447Q1074 432 1069 397Z"/>
-              </clipPath>
-            </defs>
-            <g clip-path="url(#lenses)">
-              <g transform="rotate(21 1030 357)">
-                <g clip-path="url(#blink)">
-                  <ellipse cx="941" cy="359.5" rx="41" ry="49" fill="url(#lid-fur)"/>
-                  <ellipse cx="1120" cy="359" rx="44" ry="50" fill="url(#lid-fur)"/>
+        </button>
+        <dialog class="spark-collection" aria-labelledby="collection-title" aria-describedby="collection-tally">
+          <form method="dialog">
+            <button type="submit" aria-label="Close collection">×</button>
+          </form>
+          <h2 id="collection-title">Heart <span>collection</span></h2>
+          <div id="collection-tally" class="collection-tally"><strong></strong> collected</div>
+          <p>Build hearts here or find them with Kiki’s red button.</p>
+          <ul></ul>
+        </dialog>
+        <div class="spark-stage">
+          <div class="lab-scene" id="find-spark-shot">
+            <img class="studio-scene" src="/assets/banners/invention.webp?v=27" width="1774" height="887" alt="The KikiBytes tabby testing a glowing pixel heart in the lab" fetchpriority="high">
+            <svg class="heart-plan" viewBox="0 0 1774 887" aria-hidden="true">
+              <g transform="translate(110 43)">
+                <rect x="81" y="54" width="352" height="233" rx="6" fill="#010e2d" opacity=".4"/>
+                <path fill="#087ecd" opacity=".62" d="M118 126H190V153H226V179H269V200H247V223H226V247H194V223H172V200H150V175H118Z"/>
+                <path fill="#39d9ff" opacity=".65" d="M149 95H170V124H149ZM118 126H148V151H118Z"/>
+                <g fill="#29bfff" class="draft-pixels">
+                  <path d="M170 95H191V124H170Z"/>
+                  <path d="M192 125H227V151H192Z"/>
+                  <path d="M228 152H249V177H228Z"/>
                 </g>
-                <g class="cheeks" opacity="0" fill="url(#blush)">
-                  <ellipse cx="917" cy="377" rx="28" ry="15"/>
-                  <ellipse cx="1149" cy="377" rx="28" ry="15"/>
+                <path fill="none" stroke="#53c5ff" stroke-width="1.5" opacity=".75"
+                  d="M148 124H271M116 151H302M148 177H271M170 201H249M192 224H228M148 124V177M170 94V201M192 124V224M228 124V224M249 94V201M271 124V177"/>
+                <g fill="#40daff">
+                  <path opacity=".55" d="M337 95L368 112V151L337 133Z"/>
+                  <path opacity=".35" d="M337 187L368 169L399 187L368 204Z"/>
+                  <path opacity=".65" d="M369 205L399 188V222L369 240Z"/>
                 </g>
-                <path class="lashes" fill="#280f11"/>
+                <path stroke="#6ac2f9" stroke-width="2" fill="none" d="M116 202V239M302 202V239M116 229H167M252 229H302" stroke-dasharray="5 5"/>
+                <path stroke="#8cdcff" stroke-width="2.5" fill="none" d="M124 222L116 229L124 236M294 222L302 229L294 236"/>
               </g>
-            </g>
-            <g transform="translate(1209 201)">
-              <g class="love-heart">
-                <path d="M0 43C-18 27 -57 3 -48 -25Q-35 -58 0 -32Q35 -58 48 -25C57 3 18 27 0 43Z" fill="url(#love)" stroke="#ffdcbb" stroke-width="5" stroke-linejoin="round"/>
-                <path d="M-36 -16Q-34 -30 -22 -29" stroke="#fff6e9" stroke-width="9" stroke-linecap="round" fill="none"/>
+            </svg>
+            <svg class="gem-glints" viewBox="0 0 1774 887" aria-hidden="true">
+              <defs>
+                <path id="gem-flare" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17"/>
+              </defs>
+              <g color="#58ffff">
+                <path d="M177 378L196 355 203 382 186 383Z" pathLength="100"/>
+                <use href="#gem-flare" x="196" y="355"/>
               </g>
-            </g>
-          </svg>
-          <span class="projector" aria-hidden="true"><i></i></span>
-          <img class="crystal-heart" src="/assets/illustrations/crystal-heart.webp" width="448" height="464" alt="" loading="lazy">
-          <svg class="projection" viewBox="0 0 1610 977" aria-hidden="true">
-            <defs>
-              <image id="lab-painting" href="/assets/banners/invention.webp?v=27" x="-344" width="1954" height="977"/>
-              <clipPath id="button-travel">
-                <path d="M778 604H1006Q1021 652 1024 727L1071 732V778L1062 784V792C1045 815 863 815 845 792V777H778Z"/>
-              </clipPath>
-              <clipPath id="sleeve-fold"><rect x="778" y="604" width="260" height="58"/></clipPath>
-              <clipPath id="paw-and-cap"><rect x="778" y="660" width="300" height="156"/></clipPath>
-              <linearGradient id="hologram" x1="0" x2="0" y1="1" y2="0">
-                <stop stop-color="currentColor" stop-opacity=".85"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </linearGradient>
-              <radialGradient id="light-band">
-                <stop stop-color="#fff"/>
-                <stop offset=".37" stop-color="currentColor" stop-opacity=".84"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <g class="button-press" clip-path="url(#button-travel)" opacity="0">
-              <g class="sleeve" clip-path="url(#sleeve-fold)"><use href="#lab-painting"/></g>
-              <g class="pressing-paw" clip-path="url(#paw-and-cap)"><use href="#lab-painting"/></g>
-            </g>
-            <g class="switch-light" opacity="0">
-              <ellipse cx="972" cy="852" rx="88" ry="30" fill="url(#light-band)"/>
-              <path d="M921 850Q973 853 1021 849" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
-            </g>
-            <path class="cable" d="M820 824C796 811 795 846 767 854S714 823 682 829" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="27 110"/>
-            <g class="beam">
-              <path d="M504 766 378 456H811L668 766Z" fill="url(#hologram)"/>
-              <ellipse cx="584" cy="765" rx="146" ry="32" fill="url(#light-band)"/>
-            </g>
-          </svg>
+              <g color="#ffca66">
+                <path d="M291 427L313 418 329 436 309 444Z" pathLength="100"/>
+                <use href="#gem-flare" x="313" y="418"/>
+              </g>
+              <g color="#d997ff">
+                <path d="M422 353L458 325 450 353 434 360Z" pathLength="100"/>
+                <use href="#gem-flare" x="458" y="325"/>
+              </g>
+              <g color="#68ffde">
+                <path d="M516 394L551 374 573 380 536 401Z" pathLength="100"/>
+                <use href="#gem-flare" x="551" y="374"/>
+              </g>
+            </svg>
+            <span class="pendant" aria-hidden="true"></span>
+            <svg class="pet-reaction" viewBox="0 0 1610 977" aria-hidden="true">
+              <defs>
+                <linearGradient id="lid-fur" gradientUnits="userSpaceOnUse" x1="0" y1="310" x2="0" y2="406">
+                  <stop stop-color="#e59172"/>
+                  <stop offset=".09" stop-color="#ffd8b6"/>
+                  <stop offset=".4" stop-color="#ffdab7"/>
+                  <stop offset=".8" stop-color="#ffddbc"/>
+                  <stop offset="1" stop-color="#ffe1c0"/>
+                </linearGradient>
+                <radialGradient id="blush">
+                  <stop stop-color="#ff8559" stop-opacity=".72"/>
+                  <stop offset="1" stop-color="#ff8559" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="love" x2=".28" y2="1">
+                  <stop stop-color="#ff9d9a"/>
+                  <stop offset=".38" stop-color="#ff5273"/>
+                  <stop offset="1" stop-color="#df134d"/>
+                </linearGradient>
+                <clipPath id="blink">
+                  <path class="lid-mask" clip-rule="evenodd" d="M0 0Z"/>
+                </clipPath>
+                <clipPath id="lenses">
+                  <path d="M890 331Q885 301 909 272Q921 256 950 265Q1007 281 1012 311Q1015 344 979 369Q957 385 921 366Q895 353 890 331Z"/>
+                  <path d="M1069 397Q1067 360 1089 342Q1106 328 1146 341Q1201 359 1214 388Q1219 414 1181 445Q1160 463 1118 447Q1074 432 1069 397Z"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#lenses)">
+                <g transform="rotate(21 1030 357)">
+                  <g clip-path="url(#blink)">
+                    <ellipse cx="941" cy="359.5" rx="41" ry="49" fill="url(#lid-fur)"/>
+                    <ellipse cx="1120" cy="359" rx="44" ry="50" fill="url(#lid-fur)"/>
+                  </g>
+                  <g class="cheeks" opacity="0" fill="url(#blush)">
+                    <ellipse cx="917" cy="377" rx="28" ry="15"/>
+                    <ellipse cx="1149" cy="377" rx="28" ry="15"/>
+                  </g>
+                  <path class="lashes" fill="#280f11"/>
+                </g>
+              </g>
+              <g transform="translate(1209 201)">
+                <g class="love-heart">
+                  <path d="M0 43C-18 27 -57 3 -48 -25Q-35 -58 0 -32Q35 -58 48 -25C57 3 18 27 0 43Z" fill="url(#love)" stroke="#ffdcbb" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M-36 -16Q-34 -30 -22 -29" stroke="#fff6e9" stroke-width="9" stroke-linecap="round" fill="none"/>
+                </g>
+              </g>
+            </svg>
+            <span class="projector" aria-hidden="true"><i></i></span>
+            <img class="crystal-heart" src="/assets/illustrations/crystal-heart.webp" width="448" height="464" alt="" loading="lazy">
+            <svg class="projection" viewBox="0 0 1610 977" aria-hidden="true">
+              <defs>
+                <image id="lab-painting" href="/assets/banners/invention.webp?v=27" x="-344" width="1954" height="977"/>
+                <clipPath id="button-travel">
+                  <path d="M778 604H1006Q1021 652 1024 727L1071 732V778L1062 784V792C1045 815 863 815 845 792V777H778Z"/>
+                </clipPath>
+                <clipPath id="sleeve-fold"><rect x="778" y="604" width="260" height="58"/></clipPath>
+                <clipPath id="paw-and-cap"><rect x="778" y="660" width="300" height="156"/></clipPath>
+                <linearGradient id="hologram" x1="0" x2="0" y1="1" y2="0">
+                  <stop stop-color="currentColor" stop-opacity=".85"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                </linearGradient>
+                <radialGradient id="light-band">
+                  <stop stop-color="#fff"/>
+                  <stop offset=".37" stop-color="currentColor" stop-opacity=".84"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="cap-glow">
+                  <stop stop-color="#ffcf67"/>
+                  <stop offset=".65" stop-color="#ff651c" stop-opacity=".65"/>
+                  <stop offset="1" stop-color="#ff4d0e" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <g class="spark-cue" fill="none" stroke-linecap="round">
+                <ellipse cx="955" cy="780" rx="132" ry="52" fill="url(#cap-glow)"/>
+                <path d="M861 754C878 776 1030 777 1047 752" stroke="#ffde76" stroke-width="4"/>
+                <path class="spark-sweep" d="M861 754C878 776 1030 777 1047 752" stroke="#fffce4" stroke-width="6" pathLength="100"/>
+              </g>
+              <g class="button-press" clip-path="url(#button-travel)" opacity="0">
+                <g class="sleeve" clip-path="url(#sleeve-fold)"><use href="#lab-painting"/></g>
+                <g class="pressing-paw" clip-path="url(#paw-and-cap)"><use href="#lab-painting"/></g>
+              </g>
+              <g class="switch-light" opacity="0">
+                <ellipse cx="972" cy="852" rx="88" ry="30" fill="url(#light-band)"/>
+                <path d="M921 850Q973 853 1021 849" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+              </g>
+              <path class="cable" d="M820 824C796 811 795 846 767 854S714 823 682 829" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="27 110"/>
+              <g class="beam">
+                <path d="M504 766 378 456H811L668 766Z" fill="url(#hologram)"/>
+                <ellipse cx="584" cy="765" rx="146" ry="32" fill="url(#light-band)"/>
+              </g>
+            </svg>
+            <span class="spark-shade" aria-hidden="true"></span>
+            <div class="spark-result">
+              <span class="spark-reaction" aria-hidden="true" hidden></span>
+              <button type="button" class="button button-primary spark-retry" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+                </svg>
+                Retry level
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -335,6 +423,7 @@
         </div>
       </div>
     </footer>
+    <audio id="spark-music" src="/assets/sounds/8-bit-dembow.mp3" preload="none" loop></audio>
     <audio data-effect="heart" src="/assets/sounds/heart.mp3?v=7" preload="none"></audio>
     <audio data-effect="purr" src="/assets/sounds/purr.mp3?v=2" preload="none"></audio>
     <audio data-effect="servo" src="/assets/sounds/servo.mp3?v=3" preload="none"></audio>

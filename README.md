@@ -51,6 +51,20 @@ npm run check
 
 Keep source images, temporary exports, generated output, and private notes out of the repository root and the public `site/` directory. See `AGENTS.md` for placement and implementation conventions.
 
+## Lab games
+
+Each lab game temporarily replaces the page introduction with its title, controls and progress. Close the game to restore the original links. The Projects antenna starts Kiki’s Lab Dash and the Contact monitor starts Postmark Panic. On About, cycle through the signals and tap once more when Hamster appears to tune in to Channel 7. In Hamster’s Great Escape, rotate the tubes to connect his starting spot to the exit. Its board, level and score are stored locally in `kiki-circuit-v1`. If storage is unavailable, the game keeps progress for this visit.
+
+Postmark Panic has six stops per route. Deliver every letter at a stop to earn its stamp. A stop without a miss earns gold. The counter beside the volume button shows tries remaining across the whole route. The third miss clears that route’s stamps and returns the player to its first stop. After the first two stops, each pass gives you one try. Reduced motion keeps the slots fixed and allows repeated attempts within a pass.
+
+The first route teaches timing. Subsequent routes cycle through matching seals to two slots, matching three, and express runs. Completing a route changes the stop order and starts a fresh stamp collection. The browser saves the route number, stop, deliveries, attempts and current gold stamps in `kiki-mail-v1`.
+
+## Heart Attack
+
+Home’s red button and Heart Attack share the palettes and milestones in `site/scripts/heart-collection.js`. Each regular button press has an 8% chance of revealing a rare heart. A rare find is followed by a regular color. The first 14 game levels introduce all the regular hearts. Each win starts the next level after the reveal. The heart splits into 5 to 10 sections as difficulty increases. Rare hearts appear at levels 15, 25, 50, 75, 100 and 150, then cycle every 25 levels.
+
+The browser stores the names of discovered hearts and the highest cleared level in `kiki-hearts-v1` in local storage. Opening Heart Attack resumes at the next unfinished level. If storage is unavailable, progress lasts for the current page visit. No game progress is sent to a server.
+
 ## Lucky Hall Bingo
 
 The [game’s About page](https://luckyhallbingo.com/about/) blocks framing. The handler in `functions/projects/lucky-hall-bingo/[[path]].js` retrieves its main content, styles and game images on the server. It keeps the shared studio header and footer, filters the game markup, and resolves game links against the original site. A declarative shadow root isolates the game styles without client JavaScript.

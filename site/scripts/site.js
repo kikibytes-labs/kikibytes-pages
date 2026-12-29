@@ -129,6 +129,7 @@ function illustrationTarget(scene, className, label) {
 
   if (className === 'zap') introduce(button, 3500);
   else if (className === 'tune') introduce(button, 4400);
+  else if (className === 'spark-shot') introduce(button, 3600);
   else if (!['lamp', 'mail-tube', 'robot-ear', 'pet', 'trail-target', 'scan-target', 'wake-flies'].includes(className)) introduce(button);
   return button;
 }
@@ -151,10 +152,34 @@ function addIllustrationButton(scene, className, label, play) {
     hint.textContent = answer || prompt;
     reset = window.setTimeout(() => {
       button.classList.remove('is-playing');
-      hint.textContent = prompt;
+      if (!button.classList.contains('hamster-signal')) hint.textContent = prompt;
     }, 1200);
   });
   return button;
+}
+
+// Keep each game's instructions beside its monitor and the original intro
+// intact for exit, including links and any interactive controls.
+function monitorPanel(scene) {
+  const hero = scene.closest('.studio-hero');
+  const intro = hero.querySelector('.studio-copy');
+  const pageTitle = hero.getAttribute('aria-labelledby');
+  const panel = hero.querySelector('.monitor-panel');
+  const title = panel.querySelector('h2');
+  const guide = panel.querySelector('.game-guide');
+  const stats = panel.querySelector('.game-progress');
+
+  return (instructions, progress) => {
+    const playing = Boolean(instructions);
+    if (panel.hidden === playing) {
+      intro.hidden = playing;
+      panel.hidden = !playing;
+      hero.setAttribute('aria-labelledby', playing ? title.id : pageTitle);
+    }
+    if (!playing) return;
+    if (guide.textContent !== instructions) guide.textContent = instructions;
+    if (stats.textContent !== progress) stats.textContent = progress;
+  };
 }
 
 const studioHero = document.querySelector('.lab-scene');
@@ -265,6 +290,8 @@ if (studioHero && Element.prototype.animate) {
       return travel;
     }
 
+    const deliveryInterval = 30_000;
+    let automaticDeliveryAt = 0;
     let available = 0;
     let nextDelivery;
     let lastTap = -Infinity;
@@ -277,8 +304,9 @@ if (studioHero && Element.prototype.animate) {
       const y = mouth.top + mouth.height / 2 - layer.top;
       const drop = Math.max(innerHeight - layer.top - y, studioHero.clientHeight * .8) + 125;
       if (mouth.top < 0 || mouth.bottom > innerHeight || document.activeElement?.closest('form')) return;
-      nextDelivery = setTimeout(scatter, 11500);
       const now = performance.now();
+      automaticDeliveryAt = now + deliveryInterval;
+      nextDelivery = setTimeout(scatter, deliveryInterval);
       if (now - lastTap < 900) return;
       if (more) lastTap = now;
       // Each sheet clears the bend, crosses the opaque brass collar, then
@@ -342,9 +370,10 @@ if (studioHero && Element.prototype.animate) {
       for (const letter of stream.children) window.playSiteSound?.stop(letter);
     }
 
+    let specialDelivery = false;
     function scheduleMail() {
       clearTimeout(nextDelivery);
-      if (reducedMotionQuery.matches || document.hidden) {
+      if (studioHero.dataset.catch || reducedMotionQuery.matches || document.hidden) {
         silenceMail();
         available = 0;
         for (const layer of [stream, inlet, rear]) layer.replaceChildren();
@@ -352,7 +381,12 @@ if (studioHero && Element.prototype.animate) {
           layer.getAnimations().forEach(animation => animation.cancel());
         }
       } else {
-        nextDelivery = setTimeout(scatter, 230);
+        // Returning to the chute shouldn't restart the opening delivery.
+        const delay = specialDelivery ? 430 : Math.max(230, automaticDeliveryAt - performance.now());
+        nextDelivery = setTimeout(() => {
+          scatter(specialDelivery);
+          specialDelivery = false;
+        }, delay);
       }
     }
     reducedMotionQuery.addEventListener('change', scheduleMail);
@@ -372,6 +406,12 @@ if (studioHero && Element.prototype.animate) {
       else scatter(true);
       return 'Special delivery!';
     });
+
+    window.setupMailGame?.(studioHero, exited => {
+      specialDelivery = exited && !reducedMotionQuery.matches;
+      scheduleMail();
+    });
+
     // Only a new delivery can sound the stamp. Returning to an existing
     // postmark, restoring a URL or leaving the textarea should stay quiet.
     const postmark = document.querySelector('.contact-form .postmark');
@@ -493,19 +533,27 @@ function oscilloscope(parent) {
       ['Gold triangles', '#ffd54d', 'l16 -26 32 52 16 -26'.repeat(2)],
       ['Violet steps', '#c68aff', 'h8v-22h32v44h32v-44h32v22h24'],
       ['Mint ripples', '#63ffab', 'q8 -17 16 0t16 0q8 -49 16 0t16 0q8 -49 16 0t16 0q8 -17 16 0t16 0'],
-      ['Orange tabby', '#ffa144', 'h24l5 -39 21 13q14 -3 28 0l21 -13 5 39m-80 0c0 40 80 40 80 0m-59 -4v6m38 -6v6m-25 8q6 6 12 0m34 -10h24']
+      // Round ears, full cheeks and two front teeth. Return to the baseline
+      // at x=128 so the next copy joins the trace as it scrolls.
+      ['Hamster', '#ffb052', 'h21q0 -10 6 -16c-9 -21 11 -34 23 -16q14 -6 28 0c12 -18 32 -5 23 16q6 6 6 16' +
+        'c13 48 -99 48 -86 0m23 -7v6m40 -6v6m-24 5h8l-4 4z m-7 9q11 4 11 -5q0 9 11 5m-16 3v6h10v-6m38 -16h21']
     ];
     let index = 0;
     let pulse;
     reducedMotionQuery.addEventListener('change', () => pulse?.cancel());
     addIllustrationButton(parent, 'tune', 'Change the signal', button => {
       index = (index + 1) % signals.length;
-      window.playSiteSound?.('signal', [1, 1.12, .9, 1.2, .82, 1.32][index]);
+      const launch = index === 0 && window.openCircuit;
+      if (!launch) window.playSiteSound?.('signal', [1, 1.12, .9, 1.2, .82, 1.32][index]);
       const [name, color, path] = signals[index];
       trace.setAttribute('d', 'M0 50' + path.repeat(2));
       scope.setAttribute('color', color);
       button.setAttribute('aria-label', 'Change the signal. Now showing ' + name);
-      button.classList.toggle('tabby-signal', index === signals.length - 1);
+      button.classList.toggle('hamster-signal', index === signals.length - 1);
+      if (launch) {
+        launch();
+        return name;
+      }
       if (!reducedMotionQuery.matches) {
         sweep.currentTime = 0;
         pulse?.cancel();
@@ -513,51 +561,14 @@ function oscilloscope(parent) {
           { transform: 'scaleY(.2)' }, { transform: 'scaleY(1.12)' }, { transform: 'scaleY(1)' }
         ], { duration: 300, easing: 'ease-out' });
       }
+      if (index === signals.length - 1 && window.openCircuit) {
+        button.setAttribute('aria-label', 'Hamster! Tap once more to tune in to Channel 7.');
+        return 'One more time…';
+      }
       return name;
     });
   }
   return sweep;
-}
-
-// Keep bubbles inside the painted liquid as each vessel narrows toward its neck.
-function liquidBubbles(parent, viewBox, vessels) {
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const overlay = document.createElementNS(svgNS, 'svg');
-  overlay.classList.add('liquid');
-  overlay.setAttribute('viewBox', viewBox);
-  overlay.setAttribute('preserveAspectRatio', 'none');
-  overlay.setAttribute('aria-hidden', 'true');
-  const motions = [];
-  for (const [index, [cx, bottom, surface, baseWidth, topWidth, count, radius, color]] of vessels.entries()) {
-    for (let i = 0; i < count; i++) {
-      const bubble = document.createElementNS(svgNS, 'g');
-      const disc = document.createElementNS(svgNS, 'circle');
-      disc.dataset.vessel = index;
-      disc.setAttribute('r', '9');
-      disc.setAttribute('fill', color);
-      const shine = document.createElementNS(svgNS, 'path');
-      shine.setAttribute('d', 'M-6 -2Q-5 -6 0 -6');
-      bubble.append(disc, shine);
-      overlay.append(bubble);
-      const lane = Math.sin((i + cx) * 2.4);
-      const size = radius * (.065 + (i % 4) * .017);
-      const frames = [0, .18, .48, .78, 1].map(t => {
-        const drift = Math.sin(7 * t + i) * radius * .36;
-        const x = cx + lane * (baseWidth + t * (topWidth - baseWidth)) + drift;
-        const y = bottom + t * (surface - bottom);
-        return {
-          transform: 'translate(' + x + 'px,' + y + 'px) scale(' + size * (.53 + .64 * t) + ')',
-          opacity: t === 0 || t === 1 ? 0 : .94, offset: t
-        };
-      });
-      const duration = 1300 + (cx + 341 * i) % 910;
-      motions.push(bubble.animate(frames, {
-        duration, delay: -duration * ((i * .618 + cx * .027) % 1), iterations: Infinity
-      }));
-    }
-  }
-  parent.append(overlay);
-  return motions;
 }
 
 // Fireflies stay in the illustrated headers.
@@ -588,13 +599,6 @@ for (const scene of document.querySelectorAll('.studio-hero')) {
   const visitors = Array.from({ length: 4 }, () => layer.appendChild(document.createElement('i')));
   const lab = scene.querySelector('.lab-scene');
   if (lab && scene.closest('.about-page, .error-page')) ambient.push(oscilloscope(lab));
-  const distiller = lab?.querySelector('.distiller');
-  if (distiller) {
-    ambient.push(...liquidBubbles(distiller, '0 0 1774 887', [
-      [231, 413, 356, 32, 55, 10, 8, '#05d2da'],
-      [383, 556, 533, 23, 36, 5, 5, '#08c4d8']
-    ]));
-  }
   let visible = !('IntersectionObserver' in window);
   function updateDrift() {
     scene.classList.toggle('at-rest', !visible || document.hidden);
