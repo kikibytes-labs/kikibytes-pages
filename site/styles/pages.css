@@ -1801,6 +1801,9 @@ canvas.crystal-heart { opacity: .93; }
 }
 
 .studio-story {
+  /* The workbench painting extends above its section on wide screens. */
+  position: relative;
+  z-index: 1;
   align-items: center;
   display: grid;
   grid-template-columns: minmax(0,1fr) 34%;
@@ -1808,6 +1811,8 @@ canvas.crystal-heart { opacity: .93; }
 }
 .studio-story .prose { line-height: 1.6; }
 .studio-story h2 span { color: var(--color-accent); }
+.paw-approval { white-space: nowrap; }
+.paw-approval svg { margin-left: .12em; vertical-align: -.46em; rotate: 14deg; }
 .prototype { scroll-margin-block: 15vh; }
 .story-home:not([hidden]) { display: block; }
 .story-home img, .story-opener img { width: 100%; }
