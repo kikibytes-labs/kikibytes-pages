@@ -106,36 +106,49 @@
   }
   // Direction bits run clockwise from north. Two ports per tile keep the signal unambiguous.
   const turn = mask => ((mask << 1) & 15) | (mask >> 3);
-  const dx = [0, 1, 0, -1], dy = [-1, 0, 1, 0], banks = new Map();
+  const dx = [0, 1, 0, -1], dy = [-1, 0, 1, 0];
 
   function neighbor(i, d, w, h) {
     const x = i % w + dx[d], y = floor(i / w) + dy[d];
     return x < 0 || x >= w || y < 0 || y >= h ? -1 : y * w + x;
   }
 
-  function routes(w, h) {
-    const key = w * 10 + h;
-    if (banks.has(key))
-      return banks.get(key);
-    const all = [];
-    function walk(path, ports, entry) {
-      const i = path.at(-1);
-      if (i % w === w - 1)
-        all.push({ path, ports: [...ports, entry | 2], id: path.join('.') });
-      for (let d = 0; d < 4; d++) {
-        const k = neighbor(i, d, w, h);
-        if (k >= 0 && !path.includes(k))
-          walk([...path, k], [...ports, entry | (1 << d)], 1 << ((d + 2) % 4));
+  // Generate one walk, rather than caching every possible path through a grid.
+  // Share the search with the hint solver. On a real board, each tile allows
+  // only straight ahead or a left/right turn, regardless of its rotation.
+  function routes({ w, h, tiles, source, end }, length = 0, budget = Infinity) {
+    const path = [], ports = [], result = [];
+    const directions = [0, 1, 2, 3];
+    const orders = tiles ? null : Array.from({ length }, () => shuffledRound(directions));
+    function walk(i, entry) {
+      if (length && (--budget < 0 || w - i % w + path.length > length)) return;
+      path.push(i);
+      const fits = exit => !tiles || isLine(tiles[i]) === isLine(entry | exit);
+      const goal = tiles ? i === end : path.length === length;
+      if (goal && fits(2)) {
+        result.push({ path: path.slice(), ports: [...ports, entry | 2], id: path.join('.') });
+      }
+      if (!goal) {
+        for (const d of orders ? orders[path.length - 1] : directions) {
+          const k = neighbor(i, d, w, h);
+          if (k < 0 || path.includes(k) || (tiles && !tiles[k]) || !fits(1 << d)) continue;
+          ports.push(entry | (1 << d));
+          walk(k, 1 << ((d + 2) % 4));
+          ports.pop();
+          if (length && result.length) break;
+        }
+      }
+      path.pop();
+    }
+    if (tiles) {
+      if (tiles[source] && tiles[end]) walk(source, 8);
+    } else {
+      for (const row of shuffledRound(Array.from({ length: h }, (_, i) => i))) {
+        walk(row * w, 8);
+        if (result.length) break;
       }
     }
-    for (let j = 0; j < h; j++)
-      walk([j * w], [], 8);
-    banks.set(key, all);
-    return all;
-  }
-
-  function options(s) {
-    return routes(s.w, s.h).filter(r => r.path[0] === s.source && r.path.at(-1) === s.end && r.path.every((k, j) => isLine(s.tiles[k]) === isLine(r.ports[j])));
+    return result;
   }
 
   function isLine(m) { return m === 5 || m === 10; }
@@ -196,39 +209,66 @@
   }
 
   function generate(level) {
-    const w = level < 6 ? 4 : 5, h = level < 3 ? 2 : 3;
-    const len = [6, 7, 8, 9, 11, 10, 11, 12, 13, 14][level - 1] || pick([12, 13, 14, 15]);
-    const pool = routes(w, h).filter(r => r.path.length === len);
-    const fresh = pool.filter(r => !campaign.recent.includes(r.id));
-    const r = pick(fresh.length ? fresh : pool);
-    campaign.recent = [r.id, ...campaign.recent].slice(0, 16);
-    const s = { w, h, source: r.path[0], end: r.path.at(-1), moves: 0 };
+    const expert = level >= 10;
+    const w = level < 6 ? 4 : level < 10 ? 5 : level < 19 ? 6 : 7;
+    const h = level < 3 ? 2 : level < 13 ? 3 : 4;
+    const count = expert ? min(28, level + 6) : w * h;
+    // Grow by one playable tile per Expert level. Once the TV is full,
+    // trade a few route tiles for convincing dead ends and tighter bends.
+    const len = expert ? count - (level <= 22 ? 2 : pick([2, 3, 4, 5]))
+      : [6, 7, 8, 9, 11, 10, 11, 12, 13][level - 1];
     const target = min(len, level + 2 + floor(level / 3));
-    for (let attempt = 0; attempt < 24; attempt++) {
-      s.tiles = Array.from({ length: w * h }, () => pick([3, 6, 9, 12, 5, 10]));
+    const bendGoal = expert ? floor(len * (level > 22 ? .62 : .5)) : 0;
+    let best, bestId, bestRank = -Infinity;
+    for (let attempt = 0; attempt < 16; attempt++) {
+      // Retry a new walk instead of exhaustively searching a bad start.
+      // Leave the last attempt unrestricted if no board has been found.
+      const [r] = routes({ w, h }, len, attempt === 15 && !best ? Infinity : 1800);
+      if (!r) continue;
+      const s = { w, h, source: r.path[0], end: r.path.at(-1), moves: 0 };
+      s.tiles = Array(w * h).fill(0);
       r.path.forEach((k, j) => s.tiles[k] = r.ports[j]);
-      const available = r.path.slice(level <= 2 ? 1 : 0);
-      for (let i = 0; i < target; i++) {
-        const k = available.splice(floor(random() * available.length), 1)[0];
+      const spare = shuffledRound(s.tiles.map((_, k) => k).filter(k => !s.tiles[k]));
+      for (const k of spare.slice(0, count - len))
+        s.tiles[k] = pick([3, 6, 9, 12, 5, 10]);
+      const available = shuffledRound(r.path.slice(level <= 2 ? 1 : 0));
+      for (const k of available.slice(0, target)) {
         const spins = isLine(s.tiles[k]) || level === 1 ? 1 : pick(level <= 3 ? [1, 1, 2] : [1, 2, 3]);
         for (let n = spins; n < 4; n++)
           s.tiles[k] = turn(s.tiles[k]);
       }
-      s.paths = options(s);
+      s.paths = routes(s);
       s.par = bestRoute(s).cost;
-      if (s.par >= target && s.par < Infinity)
-        break;
+      const shortest = min(...s.paths.map(option => option.path.length));
+      const bends = r.ports.filter(mask => !isLine(mask)).length;
+      const rank = min(0, s.par - target) + min(0, shortest - len) * 2 +
+        min(0, bends - bendGoal) - (campaign.recent.includes(r.id) ? 20 : 0);
+      if (rank > bestRank) {
+        bestRank = rank;
+        best = s;
+        bestId = r.id;
+      }
+      if (rank === 0) break;
     }
-    return s;
+    campaign.recent = [bestId, ...campaign.recent].slice(0, 16);
+    return best;
   }
 
   function board() {
     let s = campaign.current;
+    // Upgrade untouched Expert boards, but let players finish a started puzzle.
+    if (campaign.level >= 10 && s?.w === 5 && s.moves === 0) s = null;
     if (s) {
-      if (![4, 5].includes(s.w) || ![2, 3].includes(s.h) || !Array.isArray(s.tiles) || s.tiles.length !== s.w * s.h || !s.tiles.every(v => [3, 6, 9, 12, 5, 10].includes(v)) || !Number.isSafeInteger(s.moves) || !Number.isSafeInteger(s.par))
+      const validSize = (s.w === 4 && s.h === 2) || ([4, 5, 6].includes(s.w) && s.h === 3) ||
+        ([6, 7].includes(s.w) && s.h === 4);
+      if (!validSize || !Array.isArray(s.tiles) || s.tiles.length !== s.w * s.h ||
+          !s.tiles.every(v => [0, 3, 6, 9, 12, 5, 10].includes(v)) ||
+          !Number.isInteger(s.source) || s.source % s.w !== 0 ||
+          !Number.isInteger(s.end) || s.end % s.w !== s.w - 1 ||
+          !Number.isSafeInteger(s.moves) || !Number.isSafeInteger(s.par))
         s = null;
       if (s) {
-        s.paths = options(s);
+        s.paths = routes(s);
         if (!s.paths.length || s.moves < 0 || s.par < 1 || s.par > s.tiles.length * 3 || flow(s).complete)
           s = null;
       }
@@ -236,10 +276,10 @@
     if (!s)
       s = generate(campaign.level);
     save(s);
-    const size = s.h === 2 ? 38 : 30;
+    const size = s.h === 2 ? 38 : s.h === 4 ? 22 : s.w === 6 ? 26 : 30;
     const a = flow(s);
     // Count turns from entry. Keep lifetime moves on this board for scoring.
-    return { ...s, turns: 0, size, tubeWidth: s.h === 2 ? 20 : 16, x: (192 - s.w * size) / 2, y: 15 + floor((92 - s.h * size) / 2), flow: a, focus: bestRoute(s).next,
+    return { ...s, turns: 0, size, tubeWidth: 2 * round(size * .27), x: (192 - s.w * size) / 2, y: 15 + floor((92 - s.h * size) / 2), flow: a, focus: bestRoute(s).next,
       spin: s.tiles.map(() => 0), power: 0, hint: -1, hintUntil: 0, reach: a.path.length, level: campaign.level };
   }
 
@@ -253,7 +293,7 @@
   }
 
   function rotate(s, k) {
-    if (k < 0 || k >= s.tiles.length || s.power)
+    if (!s.tiles[k] || s.power)
       return;
     const prev = s.flow.path;
     s.tiles[k] = turn(s.tiles[k]);
@@ -498,7 +538,14 @@
     terminals(s, s.power);
     const steps = s.flow.path;
     for (let k = 0; k < s.tiles.length; k++) {
-      const [x, y] = slot(s, k), step = steps.findIndex(it => it.k === k);
+      const [x, y] = slot(s, k);
+      if (!s.tiles[k]) {
+        // Recessed rivets fill unused sockets without looking tappable.
+        box(x - 4, y - 4, 8, 8, '#11274a', '#20365b');
+        rect(x - 2, y - 1, 4, 2, '#040e26');
+        continue;
+      }
+      const step = steps.findIndex(it => it.k === k);
       const lit = step >= 0 && s.reach > step;
       const cue = s.hint === k && age < s.hintUntil;
       const selected = cue || (!s.power && (keyboard ? s.focus : hover) === k);
@@ -741,7 +788,8 @@
     event.preventDefault();
     clearTitle();
     keyboard = true;
-    const k = neighbor(state.focus, dir, state.w, state.h);
+    let k = neighbor(state.focus, dir, state.w, state.h);
+    while (k >= 0 && !state.tiles[k]) k = neighbor(k, dir, state.w, state.h);
     if (k >= 0)
       state.focus = k;
     update();

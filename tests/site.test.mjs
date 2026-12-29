@@ -106,6 +106,59 @@ test('Returning visitors skip migration and bare browser links preserve their ro
   assert.equal(visit('http://localhost:8000/', {}), null);
 });
 
+function escapePuzzles() {
+  const shared = read(resolve(siteRoot, 'scripts/site.js'));
+  const game = read(resolve(siteRoot, 'scripts/circuit.js'));
+  // Exercise the actual generator, save format and hint solver without the canvas.
+  const source = [
+    shared.slice(shared.indexOf('function shuffledRound('), shared.indexOf('function playOnceInView(')),
+    game.slice(game.indexOf('  const { sin'), game.indexOf('  const cyan')),
+    game.slice(game.indexOf('  const turn = mask'), game.indexOf('  function slot(')),
+    '({ generate, bestRoute, flow, turn, resume(level, current) { campaign = { level, score: 0, current, recent: [] }; return board(); } })'
+  ].join('\n');
+  const math = Object.create(Math);
+  let seed = 6789;
+  math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+  return runInNewContext(source, { Math: math, localStorage: { setItem() {} }, window: { dispatchEvent() {} }, Event });
+}
+
+test('Hamster adds a playable tile each Expert level and hints solve the boards at par', () => {
+  const game = escapePuzzles();
+  for (const level of [...Array.from({ length: 24 }, (_, i) => i + 1), 50, 250, 1000]) {
+    const s = game.resume(level, null);
+    const tiles = level < 3 ? 8 : level < 6 ? 12 : level < 10 ? 15 : Math.min(28, level + 6);
+    assert.equal(s.tiles.filter(Boolean).length, tiles);
+    assert.ok(s.x >= 16 && s.y >= 15 && s.y + s.h * s.size <= 108);
+    assert.equal(s.turns, 0);
+    assert.ok(s.par > 0 && s.par <= 3 * tiles);
+    assert.equal(s.flow.complete, false);
+    if (level >= 10) assert.ok(s.paths.every(route => route.path.length >= tiles - (level <= 22 ? 2 : 5)));
+    for (let left = s.par; left > 0; left--) {
+      const hint = game.bestRoute(s);
+      assert.equal(hint.cost, left);
+      assert.ok(s.tiles[hint.next]);
+      s.tiles[hint.next] = game.turn(s.tiles[hint.next]);
+    }
+    assert.equal(game.flow(s).complete, true);
+  }
+});
+
+test('Started Expert puzzles survive the change in board size', () => {
+  const game = escapePuzzles();
+  for (const level of [9, 10, 13, 22]) {
+    const s = game.generate(level);
+    const k = game.bestRoute(s).next;
+    s.tiles[k] = game.turn(s.tiles[k]);
+    s.moves++;
+    const saved = { ...s, paths: undefined };
+    const resumed = game.resume(Math.max(10, level), saved);
+    assert.deepEqual([...resumed.tiles], [...s.tiles]);
+    assert.equal(resumed.moves, 1);
+    assert.equal(game.bestRoute(resumed).cost, s.par - 1);
+    if (level === 9) assert.equal(game.resume(10, { ...saved, moves: 0 }).w, 6);
+  }
+});
+
 test('Postmark Panic requires both edges of the seal inside the gold rails', () => {
   const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
   const fits = runInNewContext(script + '\nmailFits');
