@@ -367,9 +367,9 @@
       ctx.stroke();
     };
     stroke(width + 2, '#05152f');
-    stroke(width, lit ? '#74ffcb' : '#8abff1');
-    stroke(width - 3, lit ? '#117e78' : '#396293');
-    stroke(width - 6, lit ? '#094951' : '#1b355f');
+    stroke(width, lit ? '#81faff' : '#689deb');
+    stroke(width - 3, lit ? '#149ef5' : '#255fb1');
+    stroke(width - 6, lit ? '#104ab6' : '#122f68');
     // Follow the inside wall of the bend, keeping the center transparent.
     const highlight = (point, other) => {
       const ax = point[0] - x, ay = point[1] - y;
@@ -382,15 +382,15 @@
     ctx.beginPath();
     ctx.moveTo(a[0] + ax, a[1] + ay);
     ctx.quadraticCurveTo(x + (ax + bx) * scale, y + (ay + by) * scale, b[0] + bx, b[1] + by);
-    stroke(width > 20 ? 2 : 1, lit ? '#98ffdaaa' : '#98d6ffaa');
-    // Short silver collars at the open ends show which way each tube runs.
+    stroke(width > 20 ? 2 : 1, lit ? '#e1feffda' : '#9bcbffaa');
+    // Brass mailroom collars at the open ends show which way each tube runs.
     for (const [u, v] of [a, b]) {
       const angle = Math.atan2(y - v, x - u);
       ctx.save();
       ctx.translate(u, v);
       ctx.rotate(angle);
-      rect(0, -width / 2 - 1, 3, width + 2, lit ? '#36c79e' : '#638fbe');
-      rect(1, -width / 2, 1, width, lit ? '#bcffe4' : '#c3e9ff');
+      rect(0, -width / 2 - 1, 3, width + 2, lit ? '#ee9532' : '#ac6027');
+      rect(1, -width / 2, 1, width, lit ? '#ffec98' : '#ffb745');
       ctx.restore();
     }
   }
@@ -416,7 +416,7 @@
     const door = 192 - x;
     tube(x, start, [1, start], [s.x, start], s.tubeWidth, true);
     tube(door, end, [192 - s.x, end], [191, end], s.tubeWidth, open);
-    box(door - 8, end - 11, 16, 22, open ? '#085151' : '#602e28', open ? lime : gold);
+    box(door - 8, end - 11, 16, 22, open ? '#0b458b' : '#602e28', open ? cyan : gold);
     box(door - 6, end - 9, 12, 18, navy);
     if (!open) {
       rect(door - 4, end - 1, 7, 3, gold);
@@ -549,11 +549,11 @@
       const lit = step >= 0 && s.reach > step;
       const cue = s.hint === k && age < s.hintUntil;
       const selected = cue || (!s.power && (keyboard ? s.focus : hover) === k);
-      const border = selected ? gold : lit ? '#2caf96' : '#39598b';
-      const face = lit ? '#0a3c48' : '#152b51';
+      const border = selected ? gold : lit ? '#20cbff' : '#39598b';
+      const face = lit ? '#0a386f' : '#152b51';
       box(x - r + 1, y - r + 1, s.size - 2, s.size - 2, face, border);
-      rect(x - r + 3, y - r + 2, s.size - 6, 1, lit ? '#196362' : '#233d6a');
-      rect(x - r + 3, y + r - 3, s.size - 6, 1, lit ? '#092b3b' : '#0e1d40');
+      rect(x - r + 3, y - r + 2, s.size - 6, 1, lit ? '#185da2' : '#233d6a');
+      rect(x - r + 3, y + r - 3, s.size - 6, 1, lit ? '#0b2450' : '#0e1d40');
       if (selected) {
         for (let u of [-1, 1])
           for (let v of [-1, 1]) {
@@ -614,7 +614,7 @@
   function update() {
     const s = state;
     const level = 'Level ' + s.level + ' · ' + difficulty(s.level).name;
-    let guide = 'Tap a tube to turn it and lead Hamster to the gold exit.';
+    let guide = 'Turn the mail tubes to guide Hamster to the gold exit.';
     let progress = campaign.score + ' points';
     let secondary = turnCount(s);
     let label = phase === 'tuning' ? 'Channel 7. Start Hamster’s Great Escape' : 'Start Hamster’s Great Escape';
@@ -623,7 +623,7 @@
       const ports = ['up', 'right', 'down', 'left'].filter((_, i) => s.tiles[s.focus] & (1 << i));
       label = 'Arrow keys select a tile. Space turns it. Row ' + (floor(s.focus / s.w) + 1) + ', column ' + (s.focus % s.w + 1) + '. Tube opens ' + ports.join(' and ') + '.';
       if (s.hint >= 0)
-        guide = 'Turn the gold tile ' + ['', 'once', 'twice', 'three times'][bestRoute(s).count] + '. Then follow the green tubes.';
+        guide = 'Turn the gold tile ' + ['', 'once', 'twice', 'three times'][bestRoute(s).count] + '. Follow the glowing blue tubes.';
       if (s.power)
         guide = 'Route complete! Run, Hamster, run!';
     } else if (phase === 'won') {
@@ -633,8 +633,8 @@
       label = 'Continue to level ' + campaign.level;
     } else
       guide = s.introHint
-        ? 'Start with Hamster. Connected tubes turn green.'
-        : 'Tap Start, then turn the tubes to help Hamster escape.';
+        ? 'Start with Hamster. Connected tubes light up blue.'
+        : 'Hamster’s back in the mail tubes! Turn them to help him escape.';
     showInfo(guide, progress);
     detail.textContent = secondary;
     detail.classList.toggle('total', phase === 'won');

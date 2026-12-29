@@ -1,10 +1,6 @@
 // The Home monitor and the notebook share one set of clues. Each lead comes
 // from the hamster. Lolo connects it to a control in the illustrations.
 const labClues = (() => {
-  const delivery = {
-    route: '/contact/', mood: 'bashful',
-    message: 'Tap the mail chute on Contact for a special delivery. Then tap the glowing envelope to see who stamped it.'
-  };
   const clues = [
     {
       id: 'scan-target', route: '/projects/', mood: 'scanner', label: 'Scan Kiki',
@@ -27,13 +23,14 @@ const labClues = (() => {
       message: 'Tap the flask on About to start a reaction. Keep tapping to keep the burner hot.'
     },
     {
-      ...delivery, id: 'mail-tube', label: 'Send the mail',
+      id: 'mail-tube', route: '/contact/', mood: 'bashful', label: 'Send the mail',
       sketch: 'mail',
       lead: 'I sent Kiki a letter. Why’s the tube rattling?',
       question: 'Which button did you press?',
       detail: 'The one marked Send All.',
-      reply: 'Tap the open tube above Kiki. I’ll catch the letters!',
-      verdict: 'That’s the last one. Wait, there’s one behind your ear!'
+      reply: 'Tap the open tube above Kiki. I’ll catch the letters. You catch Hamster!',
+      verdict: 'So that’s what “Send All” means!',
+      message: 'Tap the mail tube on Contact. I’ll catch the letters. You catch Hamster!'
     },
     {
       id: 'mail-monitor', route: '/contact/', mood: 'postage', label: 'Postmark Panic',
@@ -90,10 +87,10 @@ const labClues = (() => {
       sketch: 'bolt',
       lead: 'Lolo? Can you see me on Channel 7?',
       question: 'How did you get inside the TV?',
-      detail: 'I took a shortcut through the tubes.',
+      detail: 'I took a shortcut through the mail tubes.',
       reply: 'Tap the blue wave on About until Hamster appears. Tap once more to help him out!',
       verdict: 'Those tubes need a few turns!',
-      message: 'Hamster took a wrong turn in the lab tubes! On About, tap the blue wave until you see his face. One more tap tunes in to Channel 7.'
+      message: 'Hamster took a wrong turn in the mail tubes! On About, tap the blue wave until you see his face. One more tap tunes in to Channel 7.'
     },
     {
       id: 'zap', route: '/', mood: 'shock', label: 'Test the wire',
@@ -136,7 +133,7 @@ const labClues = (() => {
       message: 'A game hides inside the robot on Projects. Tap the red antenna to start, then tap the visor to jump.'
     },
     {
-      ...delivery, id: 'envelope', label: 'Find the stamp',
+      id: 'envelope', route: '/contact/', label: 'Find the stamp',
       sketch: 'mail',
       lead: 'Someone signed my letter for me.',
       question: 'What’s on the envelope?',
@@ -177,7 +174,8 @@ const labClues = (() => {
   ].map(clue => ({ ...clue, url: clue.route + '#find-' + clue.id }));
 
   const count = document.querySelector('[data-expression-count]');
-  if (count) count.textContent = new Set(['happy', ...clues.map(clue => clue.mood)]).size;
+  const homeClues = clues.filter(clue => clue.message);
+  if (count) count.textContent = new Set(['happy', ...homeClues.map(clue => clue.mood)]).size;
 
   const storageKey = 'lab-discoveries';
   const solved = new Set();
@@ -204,10 +202,7 @@ const labClues = (() => {
     }
   }
   function homeRound(previous) {
-    // The chute and stamp share a face. The monitor has its own clue.
-    const mailTarget = solved.has('mail-tube') && !solved.has('envelope') ? 'envelope' : 'mail-tube';
-    const tips = clues.filter(clue => clue.mood !== delivery.mood || clue.id === mailTarget);
-    return shuffledRound(tips, previous);
+    return shuffledRound(homeClues, previous);
   }
   function openCases(previous) {
     const unsolved = clues.filter(clue => !solved.has(clue.id));

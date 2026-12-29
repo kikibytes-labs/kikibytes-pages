@@ -2476,6 +2476,14 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   height: auto;
   filter: drop-shadow(0 3px 4px #0108204d);
 }
+.mail-stream .flying-hamster {
+  width: clamp(76px, 12.6vw, 166px);
+  filter: drop-shadow(0 4px 4px #01082070);
+}
+.flight-head {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+}
 .tube-flash {
   position: absolute;
   left: 32.8%;

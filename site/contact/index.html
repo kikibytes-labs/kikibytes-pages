@@ -33,14 +33,14 @@
     <link rel="stylesheet" href="/styles/tokens.css?v=2">
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/components.css?v=69">
-    <link rel="stylesheet" href="/styles/pages.css?v=226">
+    <link rel="stylesheet" href="/styles/pages.css?v=241">
     <script src="/scripts/sounds.js?v=19" defer></script>
     <script src="/scripts/pixel-type.js?v=4" defer></script>
     <script src="/scripts/mail-game.js?v=26" defer></script>
-    <script src="/scripts/site.js?v=84" defer></script>
+    <script src="/scripts/site.js?v=87" defer></script>
     <script src="/scripts/liquid.js?v=1" defer></script>
     <script src="/scripts/bench.js?v=16" defer></script>
-    <script src="/scripts/clues.js?v=27" defer></script>
+    <script src="/scripts/clues.js?v=30" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
   </head>
   <body id="top">
@@ -165,6 +165,22 @@
                   <path d="M1378 0H1436V150H1378Z M724 503Q737 461 800 461H1162L1188 497H800Q790 497 788 503Z"/>
                   <path d="M1774 284H1731Q1680 284 1680 345H1705Q1705 309 1731 309H1774Z M1680 375H1705V483Q1696 468 1680 460Z M1680 566Q1697 560 1705 541V612H1680Z"/>
                 </clipPath>
+                <linearGradient id="hamster-coat" x2=".35" y2="1">
+                  <stop stop-color="#ffe499"/>
+                  <stop offset=".5" stop-color="#ffab46"/>
+                  <stop offset="1" stop-color="#d9602a"/>
+                </linearGradient>
+                <g id="outstretched-paw">
+                  <path d="M6-13Q-15-13-38-33L-51-12Q-29 12-2 14" fill="url(#hamster-coat)"/>
+                  <path d="M-36-31C-43-42-58-46-65-35C-75-21-59-6-46-10Q-34-15-36-31Z" fill="#ffe1ad" stroke-width="5"/>
+                  <path d="M-58-36l5 5m-12 3 7 4" stroke="#ea9477" stroke-width="4"/>
+                </g>
+                <g id="kicking-foot">
+                  <ellipse cy="10" rx="20" ry="25" fill="#ed8636" stroke="none"/>
+                  <ellipse cy="22" rx="18" ry="23" fill="#ffe1ad" stroke-width="5"/>
+                  <ellipse cy="27" rx="9" ry="10" stroke="none" fill="#ff9e8b"/>
+                  <path d="M-8 13h.1M0 10h.1M8 13h.1" stroke="#f58375" stroke-width="5"/>
+                </g>
                 <g id="mail-paper">
                   <path fill="#ffae3a" d="M-49-35h98v7h7v56h-7v7h-98v-7h-7v-56h7Z"/>
                   <path fill="#fff2c3" d="M-49-28h98v56h-98Z"/>
@@ -332,6 +348,31 @@
                 <path class="mail-edge" d="M811 335L1001 284 1042 390 858 443Z" fill="none" stroke="#fff8d2" stroke-width="5" stroke-linejoin="round"/>
               </g>
             </svg>
+            <template id="flying-hamster">
+              <svg class="flying-hamster" viewBox="995 455 260 260" aria-hidden="true" stroke="#60233a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <g transform="translate(2250 0) scale(-1 1)">
+                  <g transform="translate(1079 603)">
+                    <use class="flight-paw" href="#outstretched-paw"/>
+                  </g>
+                  <g transform="translate(1171 603) scale(-1 1)">
+                    <use class="flight-paw" href="#outstretched-paw"/>
+                  </g>
+                  <ellipse cx="1125" cy="615" rx="62" ry="55" fill="url(#hamster-coat)"/>
+                  <ellipse cx="1121" cy="624" rx="43" ry="38" fill="#fff1ce" stroke="none"/>
+                  <g transform="translate(1089 633) rotate(28)">
+                    <use class="flight-foot" href="#kicking-foot"/>
+                  </g>
+                  <g transform="translate(1161 633) rotate(-28)">
+                    <use class="flight-foot" href="#kicking-foot"/>
+                  </g>
+                  <g class="flight-head">
+                    <use href="/assets/illustrations/hamster.svg#face" fill="url(#hamster-coat)"/>
+                    <use href="/assets/illustrations/hamster.svg#eyes" class="mechanic-eyes"/>
+                    <use href="/assets/illustrations/hamster.svg#grin" class="mechanic-grin"/>
+                  </g>
+                </g>
+              </svg>
+            </template>
             <template id="stationery">
               <svg viewBox="803 96 226 157"><use href="#painted-mail" clip-path="url(#paw-seal)"/></svg>
               <svg viewBox="1165 66 157 107"><use href="#painted-mail" clip-path="url(#plain-fold)"/></svg>

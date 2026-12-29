@@ -25,7 +25,16 @@
     bliss: ['c      c', 'cc    cc', ' cccccc ', '  cccc  '],
     shades: ['ccccccccccc', 'cb  ww  w c', 'cb ww  w  c', 'cbww  w   c', ' b   w   b ', '  bbbbbbb  ']
   };
-  const bashfulEye = ['  cccc  ', ' cwwccc ', 'cwwwwccc', 'ccwwcccc', 'cccccccc', 'ccccccwc', ' bccwwb ', '  bbbb  '];
+  const hamsterEye = [
+    '  cccc  ',
+    ' cww  c ',
+    'cwww   c',
+    'cw     c',
+    'c      c',
+    'b    w b',
+    ' bbtthb ',
+    '  bbbb  '
+  ];
   const lens = ['  ccccc  ', ' cc   cc ', 'cw      c', 'c       c', 'c       c', 'b       b', ' bb   bb ', '  bbbbb  '];
   function sprite(target, rows, x, y, scale = 1) {
     rows.forEach((row, dy) => {
@@ -200,7 +209,7 @@
         ctx.fillStyle = colors.c;
         ctx.fillRect(x - 5, 14, 10, 2);
       } else if (mood === 'bashful') {
-        sprite(ctx, bashfulEye, center - 8, 4, 2);
+        sprite(ctx, hamsterEye, center - 8, 4, 2);
       } else if (mood === 'excited' || (mood === 'wink' && x === 48)) {
         sprite(ctx, ['  yyy  ', ' yy yy ', 'yy   yy', 'y     y'], x - 7, 9, 2);
       } else {
@@ -229,7 +238,16 @@
     } else if (mood === 'dizzy') {
       sprite(ctx, [' vv   vv ', 'v  v v  v', '    v    '], 23, 23, 2);
     } else {
-      if (mood === 'bashful') sprite(ctx, ['ppp', ' p '], 29, 17, 2);
+      if (mood === 'bashful') {
+        sprite(ctx, ['ppp', ' p '], 29, 17, 2);
+        sprite(ctx, [
+          'wwww  wwww',
+          'wwww  wwww',
+          'wwww  wwww',
+          'wwww  wwww',
+          ' hhh  hhh '
+        ], 27, 27);
+      }
       sprite(ctx, ['c   c   c', 'cc ccc cc', ' ccc ccc '], 23, 21, 2);
       if (mood === 'excited' || mood === 'wink') sprite(ctx, ['ppp', ' p '], 29, 27, 2);
     }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1024 467 202 165">
+  <g id="face">
+    <circle cx="1073" cy="506" r="22" fill="#f59b45"/>
+    <circle cx="1073" cy="506" r="13" fill="#ff9087" stroke="none"/>
+    <path d="M1054 533C1062 481 1153 475 1181 520C1189 537 1204 540 1201 565C1198 596 1153 603 1119 601C1071 598 1024 578 1054 533Z"/>
+    <path d="M1050 545C1074 558 1074 536 1095 542C1113 547 1107 577 1198 561C1199 604 1080 613 1050 573Q1042 560 1050 545Z" fill="#fff3d3" stroke="none"/>
+    <circle cx="1169" cy="506" r="23" fill="#ffb458"/>
+    <circle cx="1170" cy="506" r="13" fill="#ff8984" stroke="none"/>
+    <path d="M1081 509Q1094 498 1111 498" stroke="#ffeeb5" fill="none"/>
+    <g stroke="none">
+      <ellipse cx="1059" cy="551" rx="8" ry="5" fill="#ff8279"/>
+      <ellipse cx="1146" cy="555" rx="14" ry="8" fill="#ff8279"/>
+      <path d="M1081 546Q1088 541 1097 546Q1096 552 1088 555Q1082 552 1081 546Z" fill="#592139"/>
+    </g>
+    <path d="M1079 560Q1084 564 1089 555Q1095 568 1106 559" fill="none" stroke-width="4"/>
+  </g>
+  <g id="eyes" stroke="none" fill="#281b39">
+    <ellipse cx="1068" cy="535" rx="7" ry="10"/>
+    <ellipse cx="1127" cy="537" rx="10" ry="12"/>
+    <circle cx="1066" cy="531" r="3" fill="white"/>
+    <circle cx="1124" cy="533" r="4" fill="white"/>
+  </g>
+  <path id="grin" d="M1060 539q8-15 17 0M1116 540q10-17 22 0" fill="none" stroke="#281b39" stroke-width="6"/>
+</svg>

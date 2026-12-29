@@ -417,7 +417,8 @@ if (studioHero && Element.prototype.animate) {
     function inTube(pipe, route, model, width, delay, duration) {
       const carrier = document.createElementNS(pipe.namespaceURI, 'g');
       const paper = model.cloneNode(true);
-      const height = width * .69;
+      const view = model.viewBox.baseVal;
+      const height = width * view.height / view.width;
       paper.setAttribute('x', -width / 2);
       paper.setAttribute('y', -height / 2);
       paper.setAttribute('width', width);
@@ -432,24 +433,87 @@ if (studioHero && Element.prototype.animate) {
       return travel;
     }
 
+    // Start the kicks at the nozzle so the wait behind the letters never eats the animation.
+    function paddle(hamster, delay, duration) {
+      const timing = { delay, duration, fill: 'backwards' };
+      hamster.querySelectorAll('.flight-paw').forEach((paw, i) => {
+        paw.animate({ transform: ['rotate(-32deg)', 'rotate(21deg)'] }, {
+          ...timing, duration: duration / 7, iterations: 7,
+          direction: i ? 'alternate-reverse' : 'alternate', easing: 'ease-in-out'
+        });
+      });
+      hamster.querySelectorAll('.flight-foot').forEach((foot, i) => {
+        foot.animate({ transform: ['translateY(-5px) rotate(-13deg)', 'translateY(6px) rotate(12deg)'] }, {
+          ...timing, duration: duration / 9, iterations: 9,
+          direction: i ? 'alternate' : 'alternate-reverse', easing: 'ease-in-out'
+        });
+      });
+      hamster.querySelector('.flight-head').animate({
+        transform: ['rotate(9deg)', 'rotate(-7deg)', 'rotate(5deg)', 'rotate(-4deg)', 'rotate(6deg)'],
+        easing: 'ease-in-out'
+      }, timing);
+      const smile = { offset: [0, .23, .59, 1], easing: 'step-end' };
+      hamster.querySelector('.mechanic-eyes').animate({ ...smile, opacity: [1, 0, 1, 1] }, timing);
+      hamster.querySelector('.mechanic-grin').animate({ ...smile, opacity: [0, 1, 0, 0] }, timing);
+    }
+
+    // Hamster follows the last envelope through the same glass bend and collar.
+    function deliverHamster(x, y, drop, delay, transit, collar) {
+      const hamster = studioHero.querySelector('#flying-hamster').content.firstElementChild.cloneNode(true);
+      stream.append(hamster);
+      const width = hamster.getBoundingClientRect().width;
+      const right = Math.min(studioHero.clientHeight * .58, stream.clientWidth - x - width * .55);
+      const still = reducedMotionQuery.matches;
+      const duration = still ? 1800 : 2100;
+      const release = still ? 0 : delay + transit + collar;
+      const frames = still ? Array(2).fill({
+        transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%, 28%)'
+      }) : Array.from({ length: 41 }, (_, i) => {
+        const t = i / 40;
+        const launch = 1 - (1 - t) ** 4;
+        const left = x + right * (.55 * launch + .45 * t);
+        const top = y + width * (.88 * launch - .3 * Math.sin(t * Math.PI)) + drop * t ** 3;
+        const tilt = -30 + 44 * launch - 18 * Math.sin(t * Math.PI * 2);
+        const scale = .29 + .71 * (1 - (1 - t) ** 10) + .05 * Math.sin(t * Math.PI);
+        return {
+          transform: 'translate(' + left + 'px,' + top + 'px) translate(-50%,-50%) rotate(' + tilt + 'deg) scale(' + scale + ')',
+          opacity: Math.min(1, t * 18)
+        };
+      });
+      if (!still) {
+        inTube(inlet, bend, hamster, 95, delay, transit);
+        paddle(hamster, release, duration);
+      }
+      const flight = hamster.animate(frames, { duration, delay: release, fill: 'backwards' });
+      flight.onfinish = flight.oncancel = () => hamster.remove();
+    }
+
     const deliveryInterval = 30_000;
     let automaticDeliveryAt = 0;
     let available = 0;
     let nextDelivery;
     let lastTap = -Infinity;
-    function scatter(more = false) {
+    function scatter(more = false, withHamster = false) {
       clearTimeout(nextDelivery);
-      if (reducedMotionQuery.matches || document.hidden) return;
+      if (document.hidden) return;
       const mouth = flash.getBoundingClientRect();
       const layer = stream.getBoundingClientRect();
       const x = mouth.left + mouth.width / 2 - layer.left;
       const y = mouth.top + mouth.height / 2 - layer.top;
       const drop = Math.max(innerHeight - layer.top - y, studioHero.clientHeight * .8) + 125;
       if (mouth.top < 0 || mouth.bottom > innerHeight || document.activeElement?.closest('form')) return;
+      if (reducedMotionQuery.matches) {
+        if (withHamster) {
+          stream.replaceChildren();
+          window.playSiteSound?.('mail-air');
+          deliverHamster(x, y, drop);
+        }
+        return;
+      }
       const now = performance.now();
       automaticDeliveryAt = now + deliveryInterval;
       nextDelivery = setTimeout(scatter, deliveryInterval);
-      if (now - lastTap < 900) return;
+      if (now - lastTap < 900 || stream.querySelector('.flying-hamster')) return;
       if (more) lastTap = now;
       // Each sheet clears the bend, crosses the opaque brass collar, then
       // leaves the nozzle. Queue extra mail behind any sheets still in the pipe.
@@ -460,7 +524,8 @@ if (studioHero && Element.prototype.animate) {
       const transit = 510;
       const collar = 55;
       const release = wait + transit + collar;
-      available = now + wait + batch.length * interval;
+      const afterLetters = wait + batch.length * interval + 80;
+      available = now + (withHamster ? afterLetters + transit : wait + batch.length * interval);
       window.playSiteSound?.('mail-air', 1, wait / 1000);
       inTube(rear, sorterPipe, stationery[0], 61, 0, 710);
       inTube(rear, consolePipe, stationery[2], 59, 80, 1550);
@@ -505,6 +570,7 @@ if (studioHero && Element.prototype.animate) {
         });
         flight.onfinish = flight.oncancel = () => letter.remove();
       });
+      if (withHamster) deliverHamster(x, y, drop, afterLetters, transit, collar);
     }
 
     function silenceMail() {
@@ -544,8 +610,7 @@ if (studioHero && Element.prototype.animate) {
     } else scheduleMail();
 
     addIllustrationButton(studioHero, 'mail-tube', 'More mail', () => {
-      if (reducedMotionQuery.matches) window.playSiteSound?.('mail-air');
-      else scatter(true);
+      scatter(true, true);
       return 'Special delivery!';
     });
 
