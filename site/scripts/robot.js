@@ -869,8 +869,6 @@
   const pickupKeys = Object.keys(pickups);
   const durations = { fish: 6, warp: 5, ghost: 4, star: 4, feather: 8 };
   const powerGuide = document.getElementById('dash-powers');
-  const powerIntro = powerGuide.querySelector('#powers-intro');
-  const standardIntro = powerIntro.textContent;
   const viewPowers = stage.closest('.studio-hero').querySelector('.dash-view');
   let powers, pickupDeck, lastPickup, notice, secondJump;
 
@@ -888,10 +886,11 @@
     pen.fillStyle = glow;
     pen.fillRect(0, 0, 46, 46);
     const rows = power.art;
+    const colors = power.palette ?? pickupColors;
     rows.forEach((row, i) => {
       for (let j = 0; j < row.length; j++) {
         if (row[j] === ' ') continue;
-        pen.fillStyle = pickupColors[row[j]];
+        pen.fillStyle = colors[row[j]];
         pen.fillRect(23 - rows[0].length + j * 2, 23 - rows.length + i * 2, 2, 2);
       }
     });
@@ -901,12 +900,14 @@
 
   viewPowers.addEventListener('click', () => {
     pause();
-    powerIntro.textContent = reducedMotionQuery.matches
-      ? 'These pickups appear in timed runs. In reduced motion, each tap clears one obstacle safely.'
-      : standardIntro;
     const list = powerGuide.querySelector('ul');
     if (!list.childElementCount) {
-      for (const power of Object.values(pickups)) {
+      // Bolts charge the shield separately from the randomized power-up deck.
+      const chargeBolt = {
+        name: 'Bolt', description: 'Collect three bolts to earn a shield.',
+        art: bolt, palette: equipmentColors, color: '#ffcf32'
+      };
+      for (const power of [chargeBolt, ...Object.values(pickups)]) {
         const row = document.createElement('li');
         const copy = document.createElement('span');
         const title = document.createElement('strong');
