@@ -1186,6 +1186,25 @@ canvas.crystal-heart { opacity: .93; }
 }
 .robot-stage.is-open ~ .fireflies { opacity: 0; }
 .robot-stage.is-open .play-target { visibility: hidden; }
+.dash-powers { width: min(94vw, 44rem); }
+.dash-powers[open] { display: flex; flex-direction: column; }
+.dash-powers p { margin: .3rem auto 1rem; max-width: 36ch; font-size: .95rem; line-height: 1.4; }
+.dash-powers ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem 1.25rem;
+  overflow-y: auto;
+  text-align: left;
+  font: 400 .9rem/1.35 var(--font-sans);
+}
+.dash-powers li { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; gap: .5rem; }
+.dash-powers strong { display: block; color: var(--color-ink); font: 600 1.15rem/1.3 var(--font-display); }
+.dash-powers canvas { width: 100%; margin: 0; image-rendering: pixelated; }
+@media (max-width: 700px) {
+  .dash-view { margin-inline: auto; }
+}
+@media (max-width: 600px) {
+  .dash-powers ul { grid-template-columns: 1fr; }
+}
 /* The arcs pivot on the electrode. The needle turns on the brass pin. */
 .power-coil {
   position: absolute;

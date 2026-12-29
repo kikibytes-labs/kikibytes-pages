@@ -31,13 +31,13 @@
     <link rel="stylesheet" href="/styles/tokens.css?v=2">
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/components.css?v=69">
-    <link rel="stylesheet" href="/styles/pages.css?v=225">
+    <link rel="stylesheet" href="/styles/pages.css?v=237">
     <script src="/scripts/sounds.js?v=17" defer></script>
     <script src="/scripts/site.js?v=84" defer></script>
     <script src="/scripts/liquid.js?v=1" defer></script>
     <script src="/scripts/bench.js?v=16" defer></script>
     <script src="/scripts/pixel-type.js" defer></script>
-    <script src="/scripts/robot.js?v=62" defer></script>
+    <script src="/scripts/robot.js?v=66" defer></script>
     <script src="/scripts/clues.js?v=27" defer></script>
     <script src="/scripts/catalog.js?v=4" defer></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;06c2ec3d3f924d6f934940b80e9b656f&quot;}"></script>
@@ -84,8 +84,17 @@
               <span class="game-progress"></span>
               <span class="game-progress dash-best"></span>
             </div>
+            <button class="spark-view dash-view" type="button" aria-haspopup="dialog" aria-controls="dash-powers">View power-ups</button>
           </div>
         </div>
+        <dialog class="spark-collection dash-powers" id="dash-powers" aria-labelledby="powers-title" aria-describedby="powers-intro">
+          <form method="dialog">
+            <button type="submit" aria-label="Close power-ups">×</button>
+          </form>
+          <h2 id="powers-title">Lab Dash <span>power-ups</span></h2>
+          <p id="powers-intro">Jump for glowing power-ups. Collect three bolts to earn a shield.</p>
+          <ul></ul>
+        </dialog>
         <div class="robot-stage" id="find-robot">
           <div class="lab-scene" id="lab-dash">
             <img class="studio-scene" src="/assets/banners/robot.webp?v=18" width="1774" height="887" alt="The KikiBytes tabby on a ladder finishing a friendly robot" fetchpriority="high">

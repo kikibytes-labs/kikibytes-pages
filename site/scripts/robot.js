@@ -355,7 +355,7 @@
   let phase = 'closed';
   let face;
   let distance, jump, score, speed, hurdles, cleared, bonusTime;
-  let charge, nextBolt, sixSeven, celebrated, landingTime;
+  let charge, nextDrop, boltsDue, sixSeven, celebrated, landingTime;
   let hamsterStart, hamsterJump, followDelay, turboStart;
   let rooms, lineup, deck, lastObstacle, opening, sections, moves;
   const bestKey = 'kiki-lab-dash-best';
@@ -482,6 +482,14 @@
         rect(runner - 1 - trail, top + 18 + i * 4, trail, 2, color);
       });
     }
+    ctx.save();
+    if (powers.ghost) ctx.globalAlpha = .5;
+    if (powers.fish) {
+      const pivot = lift > .5 ? top : baseline;
+      ctx.translate(runner + 16, pivot);
+      ctx.scale(.625, .625);
+      ctx.translate(-runner - 16, -pivot);
+    }
     if(lift > 0 && !jump) {
       ctx.save();
       ctx.translate(runner+16,top+16);
@@ -492,6 +500,7 @@
     rect(runner + (stride ? 11 : 7), baseline - 3, 6, 3, fur.w);
     rect(runner + (height || stride ? 18 : 21), baseline - 4, 6, 4, fur.w);
     if(lift > 0 && !jump)ctx.restore();
+    ctx.restore();
   }
 
   const equipmentColors = {
@@ -752,6 +761,354 @@
     { draw: drawCell, height: 28 }
   ];
 
+  const pickupColors = {
+    P: '#e29dff', V: '#b25bff', I: '#7b40e8', w: '#fffce7', p: '#ffd3ef',
+    n: '#1c1747', l: '#cfacff', v: '#9862fc', h: '#c0fffe', c: '#58dfff',
+    t: '#52ffdf', b: '#4581ff', s: '#137eae', Q: '#ffc698', U: '#ffab54',
+    O: '#ff8833', T: '#ff701e', Z: '#e4581b', m: '#ff75c8', 9: '#ffffff',
+    5: '#bcff98', 6: '#62fa76', 7: '#0ac35f', 8: '#047955', r: '#fa4856',
+    a: '#fff596', o: '#ff9024', y: '#ffcf31', e: '#c5ff71', 1: '#ff8dd8',
+    2: '#ffd1ef', 3: '#ff458f', 4: '#d7236d', A: '#ff9184', R: '#ff5a6c',
+    F: '#de2862'
+  };
+  const pickups = {
+    fish: {
+      name: 'Tiny Fish', color: '#b676ff', description: 'Shrink for 6 seconds and slip past tight spots.',
+      art: [
+        '     PPV      ', '    PVVVI     ', '  wPPpPPVV  P ',
+        ' pPPpwpVVVIPV ', 'pPnVVwPVVVPVV ', 'PVVVVwPVVVIVI ',
+        ' VVVPwpVIIIVI ', '  IVVPIII   I ', '     II       '
+      ]
+    },
+    warp: {
+      name: 'Time Warp', color: '#be97ff', description: 'Slow obstacles for 5 seconds while Kiki keeps her speed.',
+      art: [
+        'wwllllllllw', ' vvvvvvvvv ', ' wh     hc ',
+        ' cctttttcb ', '  cctttcb  ', '   cctcb   ',
+        '    ctb    ', '   cctcb   ', '  cc t cb  ',
+        ' cc ttt cb ', ' ctttttttb ', ' wllllllll ',
+        'vvvvvvvvvvv'
+      ]
+    },
+    double: {
+      name: 'Double Up', color: '#48fbe9', description: 'Double the points for your next 5 obstacles.',
+      art: [
+        '        hhhh ', '       httttt', '       tt  tt',
+        'h   h      tt', ' t t      tt ', '  t      tt  ',
+        ' t t    tt   ', 't   t  tttttt', '       ssssss'
+      ]
+    },
+    paw: {
+      name: 'Paw Print', color: '#ff7622', description: 'Collect 5 bonus coins instantly.',
+      announcement: 'Paw Print +5 coins',
+      art: [
+        '   ww   QQ   ', '  QUOO QUOO  ', '  UOOT OOTT  ',
+        'QQ TT   ZZ QU', 'OOO  QQQ  UOO', 'OTT QUOOO OTT',
+        ' Z QUOOOOO Z ', '  QUOOOOOOO  ', '  UOOOOOOOT  ',
+        '  OTTTTTTTZ  ', '   ZZ   ZZ   '
+      ]
+    },
+    ghost: {
+      name: 'Ghost Mode', color: '#8aabff', description: 'Pass through obstacles for 4 seconds.',
+      art: [
+        '    wwww    ', '  wwhhhhc   ', ' whhhhhhhc  ',
+        ' whhhnhhnc  ', ' whhhnhhnc  ', ' whhhhhhhc  ',
+        ' whhmhhhhmc ', ' chhhhhhhc  ', ' chhhhhhhcc ',
+        'chhccchchhcb', 'ccb bcb bccb', 'b    b    b '
+      ]
+    },
+    mystery: {
+      name: 'Mystery Box', color: '#4cff6a', description: 'Get a surprise power-up.',
+      art: [
+        '  955555555  ', ' 96666666665 ', '5677999997768',
+        '5679977799768', '5677777799768', '5677777997768',
+        '5677779977768', '5677777777768', '5677779977768',
+        '5677779977768', ' 67777777778 ', '  888888888  '
+      ]
+    },
+    star: {
+      name: 'Rainbow Star', color: '#ff84b3', description: 'Take unlimited hits for 4 seconds.',
+      announcement: 'Rainbow Star Dash!',
+      art: [
+        '      w      ', '     wmp     ', '     mmm     ',
+        '    wrrrr    ', 'wwaaooooooooo', ' wayyyyyyyyy ',
+        '  weeeeeeee  ', '   ttttttt   ', '  hcccccccb  ',
+        '  cbbb bbbb  ', '  vvl   vvv  ', '  l       v  '
+      ]
+    },
+    heart: {
+      name: 'Nine Lives', color: '#ff54a4', description: 'Block one hit without losing your shield.',
+      art: [
+        ' 1         1 ', ' 12       21 ', ' 122     221 ',
+        ' 12211 11221 ', ' 12ww1112131 ', '12ww133133131',
+        '12w1333333334', ' 11333333334 ', '  133333334  ',
+        '   3333334   ', '    33334    ', '     334     ',
+        '      4      '
+      ]
+    },
+    feather: {
+      name: 'Feather', color: '#ff6472', description: 'Tap again in midair to double jump for 8 seconds.',
+      art: [
+        '        wwQQQ', '      wQQQAAR', '     wQAAAaRR',
+        '    QAAARaRR ', '   QAAARaR   ', '   AA RaRRRF ',
+        '  QAARaRRRF  ', '  ARRaRR     ', '  RRaRRRF    ',
+        '  RaRRF      ', '  aFF        ', ' ay          ',
+        'y            '
+      ]
+    },
+    crown: {
+      name: 'Royal Crown', color: '#ffca22', description: 'Turn the next 3 obstacles into bonus coins.',
+      art: [
+        '      w      ', '     way     ', 'w    ayo    a',
+        'ay  aayyo  ay', 'ayyayyyyyoayo', 'ayyaayyyyyyyo',
+        ' ayyayyyaayo ', ' ayyyrmryyyo ', ' ayyyraryyyo ',
+        ' ooooooooooo ', ' waayyyyyyyo ', '  ooooooooo  '
+      ]
+    }
+  };
+  const pickupKeys = Object.keys(pickups);
+  const durations = { fish: 6, warp: 5, ghost: 4, star: 4, feather: 8 };
+  const powerGuide = document.getElementById('dash-powers');
+  const powerIntro = powerGuide.querySelector('#powers-intro');
+  const standardIntro = powerIntro.textContent;
+  const viewPowers = stage.closest('.studio-hero').querySelector('.dash-view');
+  let powers, pickupDeck, lastPickup, notice, secondJump;
+
+  // Share a single pixel-perfect rendering between the track and the guide.
+  function pickupImage(power) {
+    if (power.image) return power.image;
+    const image = document.createElement('canvas');
+    image.width = image.height = 46;
+    image.setAttribute('aria-hidden', 'true');
+    const pen = image.getContext('2d');
+    const glow = pen.createRadialGradient(23, 23, 3, 23, 23, 23);
+    glow.addColorStop(0, power.color + 'aa');
+    glow.addColorStop(.6, power.color + '44');
+    glow.addColorStop(1, power.color + '00');
+    pen.fillStyle = glow;
+    pen.fillRect(0, 0, 46, 46);
+    const rows = power.art;
+    rows.forEach((row, i) => {
+      for (let j = 0; j < row.length; j++) {
+        if (row[j] === ' ') continue;
+        pen.fillStyle = pickupColors[row[j]];
+        pen.fillRect(23 - rows[0].length + j * 2, 23 - rows.length + i * 2, 2, 2);
+      }
+    });
+    power.image = image;
+    return image;
+  }
+
+  viewPowers.addEventListener('click', () => {
+    pause();
+    powerIntro.textContent = reducedMotionQuery.matches
+      ? 'These pickups appear in timed runs. In reduced motion, each tap clears one obstacle safely.'
+      : standardIntro;
+    const list = powerGuide.querySelector('ul');
+    if (!list.childElementCount) {
+      for (const power of Object.values(pickups)) {
+        const row = document.createElement('li');
+        const copy = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = power.name;
+        copy.append(title, power.description);
+        row.append(pickupImage(power), copy);
+        list.append(row);
+      }
+    }
+    powerGuide.showModal();
+    list.scrollTop = 0;
+  });
+  powerGuide.addEventListener('click', event => {
+    if (event.target !== powerGuide) return;
+    const box = powerGuide.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) powerGuide.close();
+  });
+  powerGuide.addEventListener('close', () => {
+    if (phase !== 'closed') viewPowers.focus({ preventScroll: true });
+  });
+
+  function available(key) {
+    return !powers[key] && (key !== 'feather' || score < 490);
+  }
+  function dropInterval() {
+    return charge === 3 ? 6 + Math.floor(Math.random() * 3) : 3 + Math.floor(Math.random() * 2);
+  }
+  function nextPickup() {
+    // The sequence advances on appearance, even when the player misses a bolt.
+    if (charge < 3 && boltsDue) {
+      boltsDue--;
+      return 'bolt';
+    }
+    boltsDue = 2;
+    // Deal each design once before reshuffling. Don't offer a second stored hit.
+    pickupDeck = pickupDeck.filter(available);
+    if (!pickupDeck.length) pickupDeck = shuffle(pickupKeys.filter(available), lastPickup);
+    lastPickup = pickupDeck.shift();
+    return lastPickup;
+  }
+  function drawPickup(key, x, baseline) {
+    if (key === 'bolt') return drawBolt(x, baseline);
+    const pulse = Math.sin(distance / 17);
+    const y = baseline + Math.round(pulse * 2);
+    const power = pickups[key];
+    ctx.drawImage(pickupImage(power), Math.round(x) - 23, y - 23);
+    for (const side of [-1, 1]) {
+      const size = 2 + Math.round(side * pulse);
+      rect(x + side * 17 - size, y - side * 6, size * 2 + 1, 1, power.color);
+      rect(x + side * 17, y - side * 6 - size, 1, size * 2 + 1, '#fffce7');
+    }
+  }
+  const noticeDuration = 1.25;
+  function announce(key, message, mystery = false) {
+    notice = { key, message, mystery, time: noticeDuration, visibility: 1 };
+    status.textContent = message;
+  }
+  function collect(item) {
+    let key = item.pickup;
+    item.pickup = null;
+    if (key === 'bolt') {
+      charge = Math.min(3, charge + 1);
+      bonusTime = .48;
+      status.textContent = addScore(2);
+      if (charge === 3) announce('bolt', 'Shield ready!');
+      window.playSiteSound?.('dash-point', 1.5);
+      return;
+    }
+    const mystery = key === 'mystery';
+    if (mystery) {
+      const choices = pickupKeys.filter(k => k !== 'mystery' && available(k));
+      key = choices[Math.floor(Math.random() * choices.length)];
+    }
+    if (key === 'paw') addScore(5);
+    else if (key === 'double') powers.double = 5;
+    else if (key === 'crown') powers.crown = 3;
+    else if (key === 'heart') powers.heart = 1;
+    else powers[key] = durations[key];
+    const power = pickups[key];
+    announce(key, power.announcement ?? power.name + '!', mystery);
+    updateDashInfo();
+    status.textContent = (mystery ? 'Mystery Box! ' : '') + power.name + '. ' + power.description;
+    melody(key === 'paw' ? [784, 1175] : [659, 988, 1319]);
+  }
+  function absorbHit(item) {
+    if (powers.ghost) {
+      item.phased = true;
+      return true;
+    }
+    if (!powers.star) {
+      if (powers.heart) {
+        powers.heart = 0;
+        announce('heart', 'Hit saved!');
+      } else if (charge === 3) {
+        charge = 0;
+        announce('bolt', 'Shield used!');
+      } else return false;
+    }
+    item.broken = true;
+    window.playSiteSound?.('dash-point', powers.star ? 1.25 : .65);
+    return true;
+  }
+  function turnToCoin(item) {
+    if (!powers.crown || item.coin || item.broken) return;
+    powers.crown--;
+    item.coin = true;
+  }
+  const coin = [
+    '  lll  ', ' wlyly ', 'llyoyyo', 'lyooyyo', 'lyyoyyo',
+    'lyyoyyo', 'lyoooyo', ' yylyo ', '  ooo  '
+  ];
+  function drawCoin(x, y) {
+    sprite(coin, x - 7, y - 9);
+    const shine = Math.round(Math.sin(distance / 32) * 5);
+    rect(x + shine, y - 5, 1, 10, '#fffad99c');
+  }
+  function takeCoin(item) {
+    item.taken = true;
+    addScore(1);
+    announce('crown', 'Coin +1');
+    window.playSiteSound?.('dash-point', 1.7);
+  }
+  function advancePowers(dt) {
+    if (notice) {
+      notice.time -= dt;
+      if (notice.time <= 0) notice = null;
+    }
+    for (const key in durations) {
+      if (powers[key]) powers[key] = Math.max(0, powers[key] - dt);
+    }
+  }
+  function revealMystery(power) {
+    const text = power.name.toUpperCase();
+    const half = 22 + text.length * 6 - (text.includes(' ') ? 2 : 0);
+    const elapsed = noticeDuration - notice.time;
+    const enter = Math.min(1, elapsed / .12);
+    // Clear the view as the next hazard approaches, without pausing the run.
+    const next = flight ? flight.objects.find(item => item.x > pilotX + 22) :
+      hurdles.find(item => !item.broken && item.x > runner + 27);
+    const ahead = next ? next.x + (flight ? 0 : turboOffset()) : Infinity;
+    const visibility = Math.max(0, Math.min(notice.visibility, (ahead - 139) / 48, notice.time / .25));
+    notice.visibility = visibility;
+    if (!visibility) return;
+    ctx.save();
+    ctx.translate(120, 64 + Math.round(7 * (1 - enter) ** 2 - 5 * (1 - visibility)));
+    ctx.globalAlpha = enter * visibility;
+    rect(-half + 3, -17, half * 2 - 6, 34, power.color);
+    rect(-half, -14, half * 2, 28, power.color);
+    rect(-half + 4, -16, half * 2 - 8, 32, '#111435');
+    rect(-half + 1, -13, half * 2 - 2, 26, '#111435');
+    ctx.drawImage(pickupImage(power), -half - 5, -23);
+    label(text, -half + 36, -7, 2, '#fff9e7');
+    for (const side of [-1, 1]) {
+      const x = side * (half + 3 + 5 * enter);
+      const y = -side * 11;
+      rect(x - 3, y, 7, 1, power.color);
+      rect(x, y - 3, 1, 7, '#fffce7');
+    }
+    ctx.restore();
+  }
+  function drawPowers() {
+    if (notice?.mystery) revealMystery(pickups[notice.key]);
+    if (notice && (!notice.mystery || notice.key === 'star' || notice.key === 'paw')) {
+      const text = notice.message.toUpperCase();
+      const x = 120 - text.length * 3;
+      rect(x - 5, 114, 250 - 2 * x, 14, '#101333');
+      label(text, x, 117, 1, pickups[notice.key]?.color || '#6dffde');
+      return;
+    }
+    const active = pickupKeys.filter(key => powers[key]);
+    if (!active.length) return;
+    const start = 120 - active.length * 18;
+    rect(start, 114, active.length * 36, 16, '#111333');
+    active.forEach((key, i) => {
+      const x = start + i * 36;
+      const power = pickups[key];
+      ctx.drawImage(pickupImage(power), x, 111, 22, 22);
+      if (key !== 'heart') label(String(Math.ceil(powers[key])), x + 22, 118, 1, '#fff9eb');
+      if (durations[key]) rect(x + 4, 129, Math.ceil(26 * powers[key] / durations[key]), 1, power.color);
+    });
+  }
+
+  function drawShield(x, y) {
+    if (charge !== 3 && !powers.star && !powers.heart) return;
+    const radius = powers.fish ? 16 : 23;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = '#53ffd91f';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = powers.heart ? '#ff79c9' : '#6dffde';
+    if (!powers.star) ctx.stroke();
+    else rainbow.forEach((color, i) => {
+      const angle = distance / 38 + i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, angle, angle + Math.PI / 3 + .04);
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    });
+  }
+
   const bolt = [
     '   llw', '  lly ', ' lly  ', ' lyyyy',
     'yylyy ', '  yo  ', ' yo   ', ' o    '
@@ -882,6 +1239,7 @@
     if (n === 500) {
       // Give the player a clear stretch before the first switch.
       rushLeft = 0;
+      powers.feather = 0;
       nextZap = cleared + 4;
       hop.setAttribute('aria-label', 'Flip gravity');
     }
@@ -1247,14 +1605,15 @@
   function startFlight() {
     const y = reducedMotionQuery.matches ? 78 : ground - jumpHeight() - 16;
     flight = {
-      y, hamster: y, lolo: y, direction: 0, nextGap: 1008,
+      y, hamster: y, lolo: y, direction: 0, nextGap: 1008, obstacleTime: 0,
       objects: reducedMotionQuery.matches ? [spaceObject(174, 96)] :
         [spaceObject(398, 92, asteroid), spaceObject(535, 58, satellite)]
     };
-    nextBolt = cleared + 4;
+    nextDrop = cleared + 4;
   }
-  function advanceFlight(dt) {
+  function advanceFlight(dt, obstacleDt) {
     distance += dt * turboSpeed;
+    flight.obstacleTime += obstacleDt;
     const speed = Math.min(126, 98 + (score - 1000) * .65);
     // Hover until the first tap, then coast at either edge until reversed.
     const target = flight.direction ? flight.y + flight.direction * dt * 96 :
@@ -1265,27 +1624,20 @@
     flight.lolo += (flight.hamster - flight.lolo) * dt * 7;
     const objects = flight.objects;
     for (const item of objects) {
-      item.x -= dt * speed;
-      item.y = item.lane + Math.sin(age() * 2.4 + item.phase) * (item.pair ? 2 : 5);
+      item.x -= obstacleDt * speed;
+      item.y = item.lane + Math.sin(flight.obstacleTime * 2.4 + item.phase) * (item.pair ? 2 : 5);
       if (item.passed) continue;
       const dx = item.x - pilotX;
-      if (item.bolt && Math.hypot(dx, flight.y - item.bolt) < 16) {
-        item.bolt = 0;
-        charge++;
-        status.textContent = addScore(2);
-        window.playSiteSound?.('dash-point', 1.5);
-      }
+      if (dx > 0) turnToCoin(item);
+      if (item.pickup && Math.hypot(dx, flight.y - item.pickupY) < 16) collect(item);
       const dy = Math.abs(flight.y - item.y);
       const nearest = item.pair ? Math.min(dy, Math.abs(flight.y - item.y - 80)) : dy;
-      if (Math.hypot(dx, nearest) < 20) {
-        if (charge < 3) {
-          window.playSiteSound?.('dash-over');
-          setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
-          return;
-        }
-        charge = 0;
-        item.broken = true;
-        window.playSiteSound?.('dash-point', .65);
+      if (item.coin) {
+        if (!item.taken && Math.hypot(dx, dy) < 20) takeCoin(item);
+      } else if (!item.phased && Math.hypot(dx, nearest) < (powers.fish ? 14 : 20) && !absorbHit(item)) {
+        window.playSiteSound?.('dash-over');
+        setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
+        return;
       }
       if (item.broken || dx < -20) {
         item.passed = true;
@@ -1299,16 +1651,17 @@
       const side = last.lane < 80 ? 1 : -1;
       const lane = 79 + side * (Math.random() < .8 ? 1 : -1) * (9 + Math.random() * 17);
       const item = spaceObject(last.x + speed * (1.05 + Math.random() * .34), lane);
-      // Occasional pairs leave a wide central passage. A bolt marks the gap.
+      // Keep the middle open for the player and any scheduled pickup.
       if (score >= flight.nextGap) {
         item.pair = true;
         item.lane = item.y = 39;
         item.x += 26;
         flight.nextGap = score + 6 + Math.floor(Math.random() * 5);
       }
-      if ((item.pair || cleared >= nextBolt) && charge < 3) {
-        item.bolt = item.pair ? 79 : lane < 80 ? 106 : 51;
-        nextBolt = cleared + 5;
+      if (cleared >= nextDrop) {
+        item.pickup = nextPickup();
+        item.pickupY = item.pair ? 79 : lane < 80 ? 106 : 51;
+        nextDrop = cleared + dropInterval();
       }
       objects.push(item);
     }
@@ -1322,6 +1675,12 @@
       ctx.save();
       if (item.passed) ctx.globalAlpha = Math.max(0, (item.x - 30) / 48);
       const x = Math.round(item.x), y = Math.round(item.y);
+      if (item.pickup) drawPickup(item.pickup, x, item.pickupY);
+      if (item.coin) {
+        if (!item.taken) drawCoin(x, y);
+        ctx.restore();
+        continue;
+      }
       if (item.art === asteroid) {
         for (let i = 0; i < 5; i++) {
           const tail = (distance / 4 + i * 8) % 21;
@@ -1330,7 +1689,6 @@
       }
       sprite(item.art, x - item.art[0].length, y - item.art.length);
       if (item.pair) sprite(satellite, x - 15, y + 70);
-      if (item.bolt) drawBolt(x, item.bolt);
       ctx.restore();
     }
     const y = Math.round(flight.y);
@@ -1346,9 +1704,17 @@
     rect(45, hamsterY + 10, 23, 4, suit.a);
     rect(47, hamsterY + 10, 19, 2, suit.c);
     rect(46, hamsterY - 10, 6, 2, '#fff');
+    ctx.save();
+    if (powers.ghost) ctx.globalAlpha = .5;
+    if (powers.fish) {
+      ctx.translate(pilotX, y);
+      ctx.scale(.625, .625);
+      ctx.translate(-pilotX, -y);
+    }
     sprite(astronaut, pilotX - 20, y - 15, suit);
     crown(pilotX - 7, y - 22);
-    if (charge === 3) ring(pilotX, y, 22, '#6dffde', 2);
+    ctx.restore();
+    drawShield(pilotX, y);
     if (!flight.direction && !reducedMotionQuery.matches && age() < 3.2) {
       rect(47, 113, 146, 14, '#111039');
       label('TAP TO RISE THEN TO DIVE', 53, 116, 1, '#affaff');
@@ -1387,6 +1753,11 @@
     for (const item of items) {
       if (item.broken) continue;
       const x = Math.round(item.x) + offset;
+      if (item.pickup) drawPickup(item.pickup, x + item.span / 2 + 8, item.pickup === 'bolt' ? 37 : 46);
+      if (item.coin) {
+        if (!item.taken) drawCoin(x + item.span / 2 + 8, ground - 15);
+        continue;
+      }
       if (item.overhead) rect(x - 3, ground - 2, 22, 2, '#0909219e');
       if(score>=loloScore){
         const glow = item.overhead?'#ff447e55':'#b958ee65';
@@ -1398,7 +1769,6 @@
       }
       item.draw(x - 2, ground - item.height, beat);
       if (item.partner) item.partner.draw(x + item.span - 2, ground - item.partner.height, beat);
-      if (item.bolt) drawBolt(x + item.offset + 8);
     }
     if (bonusTime > 0) {
       const y = 33 + bonusTime * 26;
@@ -1408,7 +1778,16 @@
     }
   }
   function jumpHeight(remaining) {
-    if (remaining === undefined) return jump ? jumpHeight(jump) : lift * 42;
+    if (remaining === undefined) {
+      if (!jump) return lift * 42;
+      if (secondJump !== null) {
+        // Continue from the current height, with the apex below the score.
+        const t = jump / jumpTime;
+        const rise = Math.sqrt(49 - secondJump) + 7;
+        return 49 - (7 - rise * t) ** 2;
+      }
+      return jumpHeight(jump);
+    }
     const t = remaining / jumpTime;
     return 45 * 4 * t * (1 - t);
   }
@@ -1453,15 +1832,7 @@
     ctx.translate(offset, 0);
     const height = Math.round(jumpHeight());
     tabby(height);
-    if (charge === 3) {
-      ctx.beginPath();
-      ctx.arc(runner + 17, ground - height - 16, 23, 0, 2 * Math.PI);
-      ctx.fillStyle = '#53ffd91f';
-      ctx.fill();
-      ctx.strokeStyle = '#6dffde';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+    drawShield(runner + 17, ground - height - (powers.fish ? (lift > .5 ? 22 : 10) : 16));
     if (score >= companionScore) drawHamster(offset);
     ctx.restore();
     if (score >= loloScore) lolo();
@@ -1485,13 +1856,11 @@
           rect(120+Math.cos(a)*(83+age()*25),48+Math.sin(a)*(17+age()*24),3,3,rainbow[i%6]);
         }
       }
-      rect(40, 11, 4, 14, '#ffbe49');
-      rect(35, 16, 14, 4, '#ffbe49');
-      rect(38, 14, 8, 8, '#fff88e');
+      drawCoin(41, 18);
       label(String(score).padStart(2, '0'), 53, 11, 2, '#fff5ce');
       if (!reducedMotionQuery.matches) {
         for (let i = 0; i < 3; i++) {
-          rect((wide?102:91) + 7 * i, 12, 5, 12, i < charge ? (charge === 3 ? '#6dffde' : '#ffe46c') : '#414677');
+          rect((wide?102:91) + 7 * i, 12, 5, 12, i < charge ? '#59ff91' : '#414677');
         }
       }
       const turboIntro = reducedMotionQuery.matches ? score === turboScore : distance - turboStart < turboRampDistance;
@@ -1504,6 +1873,7 @@
         } else label('BEST ' + best, 115, 11, 2, '#7cecff');
       }
     }
+    if (phase === 'running' && !celebrating) drawPowers();
     if (celebrating) {
       const progress = 1 - sixSeven / revealTime;
       ctx.save();
@@ -1557,8 +1927,7 @@
       moves = sections.shift().slice();
     }
     let move = moves.shift();
-    // Reserve the gap before it comes into view. Avoid bonus bolts and
-    // pairs that could skip the milestone or trigger it ahead of the gap.
+    // Reserve the gap before it comes into view and keep the last hurdle single.
     const milestone = milestones.find(target => target > score) ?? Infinity;
     const remaining = milestone - score - (previous.partner ? 2 : 1);
     if ((milestone===150 && remaining<=0) || rushLeft>0) move='single';
@@ -1592,15 +1961,17 @@
       item.partner = equipment();
       item.span = 26;
     }
-    if ((remaining > 5 || remaining <= 0) && index >= nextBolt && charge < 3 && !reducedMotionQuery.matches) {
-      item.bolt = true;
-      item.offset = item.span / 2;
-      nextBolt = index + 4 + Math.floor(Math.random() * 3);
+    if (index >= nextDrop && !reducedMotionQuery.matches && !rushLeft) {
+      item.pickup = nextPickup();
+      nextDrop = index + dropInterval();
     }
     return item;
   }
   function reset() {
     flight = null;
+    powers = {};
+    pickupDeck = [];
+    lastPickup = notice = secondJump = null;
     eventScore=0;eventAt=-10000;zap=null;nextZap=0;
     rushLeft=rocket=lift=hamsterLift=loloLift=0;
     pulseAt=-200;impact=null;nextRush=Infinity;inverted=false;
@@ -1615,16 +1986,26 @@
     sections = shuffle(courses, opening);
     opening = sections[0];
     moves = [];
-    nextBolt = 3 + Math.floor(Math.random() * 3);
+    boltsDue = 0;
+    nextDrop = 3 + Math.floor(Math.random() * 2);
     const first = { x: 89 + Math.random() * 15, span: 0, ...equipment() };
     hurdles = [first, challenge(1, first)];
   }
   function addScore(points) {
-    const joined = score < companionScore && score + points >= companionScore;
-    const turbo = score < turboScore && score + points >= turboScore;
+    // A bonus can cross a milestone after its approach has already been laid
+    // out. Keep the next obstacle out of the landing and celebration window.
+    const crossed = milestones.find(n => score < n && score + points >= n);
+    if (crossed && crossed !== 1000 && !reducedMotionQuery.matches) {
+      const gap = crossed === 67 ? 3 : crossed === 150 ? 2.63 : crossed <= turboScore ? 2 : 3.26;
+      const minimum = runner + (crossed < turboScore ? cruiseSpeed : turboSpeed) * gap;
+      const next = hurdles.find(item => !item.cleared && item.x > runner + 27);
+      if (next && next.x < minimum) next.x = minimum;
+    }
+    const joined = crossed === companionScore;
+    const turbo = crossed === turboScore;
     if (joined) hamsterStart = distance;
     if (turbo) turboStart = distance;
-    const unlock = stops.find(n => score < n && score + points >= n);
+    const unlock = stops.includes(crossed) ? crossed : null;
     score += points;
     if (unlock) unlockLevel(unlock);
     if (score > best) {
@@ -1644,6 +2025,11 @@
     return 'Score ' + score + '.' + message;
   }
   function point(points = 1) {
+    if (powers.double) {
+      const extra = Math.min(powers.double, points);
+      powers.double -= extra;
+      points += extra;
+    }
     const message = addScore(points);
     cleared++;
     pulseAt=distance;
@@ -1689,7 +2075,7 @@
   }
   function updateDashInfo() {
     const step = reducedMotionQuery.matches;
-    let guide = 'Jump over equipment and slimes. Stay low under drones and claws. Three bolts earn a shield.';
+    let guide = 'Jump for power-ups. Stay low under drones. Three bolts earn a shield.';
     if (phase === 'ready') {
       guide = step ? 'Tap or press Space to clear one obstacle at a time.' :
         'Tap the screen or press Space to jump. Stay low when a drone flies by.';
@@ -1698,6 +2084,8 @@
     } else {
       const milestone = stops.findLastIndex(n => score >= n);
       if (milestone >= 0) guide = extras[milestone][1];
+      if (charge === 3 && milestone < 0) guide = 'Shield ready! Jump for power-ups and stay low under drones and claws.';
+      if (powers.feather) guide = 'Tap again or press Space in midair to double jump.';
       if (step) guide = 'Tap or press Space to clear the next obstacle.';
     }
     showDashInfo(guide, 'Score ' + score);
@@ -1735,8 +2123,13 @@
       if (!reducedMotionQuery.matches || sixSeven) frame = requestAnimationFrame(tick);
       return;
     }
+    const hadFeather = powers.feather;
+    // Only hazards and their attached pickups use the slower clock.
+    const obstacleDt = dt - .34 * Math.min(dt, powers.warp || 0);
+    advancePowers(dt);
+    if (hadFeather && !powers.feather) updateDashInfo();
     if (flight) {
-      advanceFlight(dt);
+      advanceFlight(dt, obstacleDt);
       if (phase !== 'running') return;
       draw();
       frame = requestAnimationFrame(tick);
@@ -1757,8 +2150,8 @@
     }
     if (rushLeft && (rocket > 0 || (age() > 1.19 && !jump && !hamsterJump))) rocket=Math.min(1,rocket+dt*2);
     if (!rushLeft && rocket && (!impact || distance-impact.at>54)) rocket=Math.max(0,rocket-dt*1.8);
-    const step = speed * dt;
-    distance += step;
+    const step = speed * obstacleDt;
+    distance += speed * dt;
     // Echo each takeoff one body length later, even on back-to-back jumps.
     // Only Kiki's height is used for collisions and pickups.
     hamsterJump = Math.max(0, hamsterJump - dt);
@@ -1769,6 +2162,8 @@
     bonusTime = Math.max(0, bonusTime - dt);
     for (const item of hurdles) {
       if (item.cleared || item.broken) continue;
+      if (item.x > runner + 27 && !rushLeft) turnToCoin(item);
+      if (item.coin) continue;
       if (rushLeft && item.x<=139 && item.x>60) {
         item.broken=true;
         impact={x:item.x+8+turboOffset(),y:ground-item.height+8,at:distance};
@@ -1777,7 +2172,7 @@
         if (!rushLeft) nextRush=cleared+12;
         continue;
       }
-      if(!rushLeft && score>=loloScore && cleared>=nextZap && item.x+turboOffset()<203 && item.x>100 && !item.bolt){
+      if(!rushLeft && score>=loloScore && cleared>=nextZap && item.x+turboOffset()<203 && item.x>100 && !item.pickup){
         zap={x:item.x+8+turboOffset(),y:ground-item.height+8,at:distance};
         item.broken=true;nextZap=cleared+4;
         melody([1320,784,392]);
@@ -1786,6 +2181,10 @@
     const height = jumpHeight();
     // Leave a little room around the tail, ears and feet.
     function hits(x, obstacle, span = 0) {
+      if (powers.fish) {
+        if (x >= runner + 23 || x + span + 15 <= runner + 12) return false;
+        return obstacle.overhead ? height > 24 : height < obstacle.height - 5;
+      }
       if (x >= runner + 27 || x + span + 15 <= runner + 9) return false;
       return obstacle.overhead ? height > 12 : height < obstacle.height - 3;
     }
@@ -1798,25 +2197,23 @@
         }
         continue;
       }
-      if (hits(item.x, item, item.partner ? 0 : item.span) ||
-          (item.partner && hits(item.x + item.span, item.partner))) {
-        if (charge === 3) {
-          charge = 0;
-          item.broken = true;
-          status.textContent = 'Shield used!';
-          window.playSiteSound?.('dash-point', .65);
-          continue;
+      const dx = item.x + item.span / 2 + 8 - (runner + 19);
+      if (item.coin) {
+        if (!item.taken && Math.abs(dx) < 16 && height < 24) takeCoin(item);
+      } else if (!item.phased && (hits(item.x, item, item.partner ? 0 : item.span) ||
+          (item.partner && hits(item.x + item.span, item.partner)))) {
+        if (!absorbHit(item)) {
+          window.playSiteSound?.('dash-over');
+          setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
+          return;
         }
-        window.playSiteSound?.('dash-over');
-        setPhase('over', 'Game over. Score ' + score + '. Best ' + best + '. Tap to play again.');
-        return;
+        if (item.broken) continue;
       }
-      if (item.bolt && Math.abs(item.x + item.offset + 8 - (runner + 19)) < 10 && height >= (flipMode()?40:43)) {
-        charge = Math.min(3, charge + 1);
-        item.bolt = false;
-        bonusTime = .48;
-        status.textContent = addScore(2);
-        window.playSiteSound?.('dash-point', 1.5);
+      if (item.pickup && Math.abs(dx) < 11 && height >= (flipMode() ? 40 : 42)) collect(item);
+      // A slowed pair or slime can take longer than a jump to pass. Once Kiki
+      // clears its midpoint, let her land without clipping its trailing edge.
+      if (powers.warp && !item.overhead && dx <= 0 && height >= Math.max(item.height, item.partner?.height || 0) - 3) {
+        item.phased = true;
       }
       const end = item.x + item.span;
       if (!item.cleared && end + 15 <= runner + 9) {
@@ -1879,11 +2276,15 @@
       return;
     }
     if (rushLeft && !reducedMotionQuery.matches) return;
-    if (jump > 0 || (!celebrated && score >= 67)) return;
+    if (!celebrated && score >= 67) return;
+    if (jump > 0) {
+      if (!powers.feather || secondJump !== null) return;
+      secondJump = jumpHeight();
+    } else secondJump = null;
     // An early tap still jumps immediately. Let the opening cue finish on its own.
     if (!intro) {
       if (phase === 'ready' || phase === 'over') window.playSiteSound?.('dash-start', 1, .11);
-      else window.playSiteSound?.('dash-jump');
+      else window.playSiteSound?.('dash-jump', secondJump === null ? 1 : 1.35);
     }
     if (reducedMotionQuery.matches) {
       // Untimed mode advances one hurdle at a time with no scrolling.
