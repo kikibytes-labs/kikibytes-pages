@@ -3,23 +3,23 @@
 function createHeartCollection() {
   const colors = [
     // Name, hue at the crown and base, highlight color for the projector.
-    ['Aqua', 201, 170, '#46fff5'],
-    ['Mint', 173, 137, '#5affc7'],
-    ['Amethyst', 282, 255, '#c894ff'],
     ['Amber', 14, 46, '#ffc33a'],
-    ['Lime', 142, 79, '#baff4b'],
+    ['Mint', 163, 134, '#79ffbb'],
     ['Lemon', 66, 54, '#fff565'],
+    ['Aqua', 173, 190, '#39f9ec'],
+    ['Lime', 142, 79, '#baff4b'],
+    ['Amethyst', 278, 256, '#bc8aff'],
     ['Sapphire', 246, 200, '#6fbbff'],
-    ['Bubblegum', 287, 343, '#ff83ed'],
-    ['Glacier', 187, 221, '#a3faff'],
+    ['Bubblegum', 341, 321, '#ff89bc'],
+    ['Glacier', 194, 222, '#c3ecff'],
     ['Sunset', 325, 402, '#ff9657'],
-    ['Nebula', 225, 316, '#c892ff'],
+    ['Nebula', 195, 342, '#ef79e1'],
     ['Ruby', 355, 369, '#ff5957'],
     ['Aurora', 153, 262, '#73f5ff'],
     ['Rainbow', 0, 300, '#fff4d5']
   ];
   const rare = [
-    ['Overdrive', 186, 246, '#61e3ff', 15],
+    ['Overdrive', 219, 247, '#7eafff', 15],
     ['Holographic', 210, 295, '#d9adff', 25],
     ['Golden', 46, 42, '#ffdc7e', 50],
     ['Cosmic', 236, 308, '#bc99ff', 75],
@@ -41,6 +41,9 @@ function createHeartCollection() {
         if (data.found.includes('Peach')) found.add('Amethyst');
         if (data.found.includes('Strawberry')) found.add('Lemon');
         for (const [name] of all) if (data.found.includes(name)) found.add(name);
+        // Keep the old rewards and credit the new ones for levels already cleared.
+        if (cleared >= 1 && found.has('Aqua')) found.add('Amber');
+        if (cleared >= 3 && found.has('Amethyst')) found.add('Lemon');
       }
     } catch { /* Keep playing in memory when storage is unavailable. */ }
   }
@@ -83,9 +86,26 @@ function createHeartCollection() {
     };
   }
 
+  // Vary the face brightness separately from the hue so the bevels stay visible.
+  // Each pair offsets the projected light at the crown and the tip.
+  const fades = {
+    Mint: [1.2, -.2], Aqua: [.12, -.82], Amethyst: [.94, -.68],
+    Bubblegum: [1.5, -.14], Glacier: [1.72, -.16], Nebula: [-.55, .26]
+  };
+  function warmth([name], block) {
+    const fade = fades[name];
+    if (!fade || block.row == null) return block.warmth;
+    return block.warmth + fade[0] + (fade[1] - fade[0]) * block.row / 5;
+  }
+
+  const voltage = [2, 2, 1, 2, 3, 2, 2];
   function hue([name, crown, base], { col = 3, row }) {
-    const mix = row == null ? 1 : name === 'Rainbow' ? (col + row * .65) / 8 : row / 5;
+    if (row == null) return base;
+    if (name === 'Overdrive' && row === voltage[col]) return 53;
+    let mix = row / 5;
+    if (name === 'Rainbow') mix = (col + row * .65) / 8;
+    if (name === 'Nebula') mix = Math.max(0, Math.min(1, mix + (col - 3) * .105));
     return crown + (base - crown) * mix + (col - 3) * 2;
   }
-  return { colors, rare, all, found, record, restore, stageFor, levelHeart, hue, get cleared() { return cleared; } };
+  return { colors, rare, all, found, record, restore, stageFor, levelHeart, hue, warmth, get cleared() { return cleared; } };
 }

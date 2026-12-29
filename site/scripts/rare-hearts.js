@@ -1,10 +1,11 @@
 // Render on a separate layer so glass, reflections and trails never mask Kiki or Lolo.
 // The same projector coordinates work for Home, milestone wins and collection thumbnails.
-function rareHeartRenderer(canvas, [name, , , highlight], geometry, brush, { thumbnail = false } = {}) {
+function rareHeartRenderer(canvas, palette, geometry, brush, { thumbnail = false } = {}) {
+  const [name, , , highlight] = palette;
   const ctx = canvas.getContext('2d');
   const res = canvas.width / 515;
   ctx.setTransform(res, 0, 0, res, -347 * res, -219 * res);
-  const { cube, gradient } = brush(ctx);
+  const { cube, gradient, hue: blockHue } = brush(ctx);
   const blocks = name === 'Supernova' ? geometry.map(({ row, col, shape }) => ({ row, col, shape })) : geometry;
 
   function poly(pts, fill, stroke, width = 1) {
@@ -1115,13 +1116,21 @@ function rareHeartRenderer(canvas, [name, , , highlight], geometry, brush, { thu
           continue;
         }
       }
-      const [x, y, w, h] = shape, f = r / 5, m = c + r * .62, phase = t * 1.95 + m;
+      const [x, y, w, h] = shape, m = c + r * .62, phase = t * 1.95 + m;
       let hue, light = warmth, shine = 0;
       if (name === 'Overdrive') {
         const p = (t + .43) % 3.45;
         const e = Math.exp(-(((p - .64 - .128 * c) / .20) ** 2)) + Math.exp(-(((p - 2.19 - .085 * Math.abs(r - 2)) / .23) ** 2));
-        hue = 189 + 64 * f + Math.sin(phase) * 8 - e * 20;
-        shine = .93 * e;
+        hue = blockHue(palette, b);
+        // Keep the gold pulse saturated while the surrounding blue cubes flash.
+        if (hue > 180) {
+          hue += Math.sin(phase) * 6 - e * 22;
+          light -= .5;
+          shine = .59 * e;
+        } else {
+          light = .22;
+          shine = .34 * e;
+        }
         ctx.save();
         ctx.translate(0, -7 * e);
       }

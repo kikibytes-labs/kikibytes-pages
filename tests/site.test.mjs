@@ -342,17 +342,18 @@ test('Home discoveries and From Lolo, With Love progress survive reloads without
   home.record(home.levelHeart(15));
   const restored = openHearts(storage);
   assert.equal(restored.cleared, 1);
-  assert.deepEqual([...restored.found].sort(), ['Aqua', 'Golden', 'Overdrive']);
+  assert.deepEqual([...restored.found].sort(), ['Amber', 'Golden', 'Overdrive']);
   assert.match(read(resolve(siteRoot, 'privacy/index.html')), /highest completed level in From Lolo, With Love/);
 });
 
-test('Amethyst and Lemon preserve unlocks across old and merged heart collections', () => {
+test('The new heart order preserves unlocks across old and merged collections', () => {
   let save = JSON.stringify({ cleared: 6, found: ['Peach', 'Amber', 'Strawberry', 'Ruby'] });
   const storage = { getItem: () => save, setItem: (_, value) => { save = value; } };
   const hearts = openHearts(storage);
-  assert.equal(hearts.levelHeart(3)[0], 'Amethyst');
-  assert.equal(hearts.levelHeart(4)[0], 'Amber');
-  assert.equal(hearts.levelHeart(6)[0], 'Lemon');
+  assert.equal(hearts.levelHeart(1)[0], 'Amber');
+  assert.equal(hearts.levelHeart(3)[0], 'Lemon');
+  assert.equal(hearts.levelHeart(4)[0], 'Aqua');
+  assert.equal(hearts.levelHeart(6)[0], 'Amethyst');
   assert.equal(hearts.levelHeart(12)[0], 'Ruby');
   assert.equal(hearts.cleared, 6);
   assert.deepEqual([...hearts.found].sort(), ['Amber', 'Amethyst', 'Lemon', 'Ruby']);
@@ -362,6 +363,12 @@ test('Amethyst and Lemon preserve unlocks across old and merged heart collection
   updated.found.push('Peach', 'Strawberry');
   save = JSON.stringify(updated);
   assert.equal(openHearts(storage).found.size, 5);
+  save = JSON.stringify({ cleared: 3, found: ['Aqua', 'Mint', 'Amethyst'] });
+  const previous = openHearts(storage);
+  assert.equal(previous.cleared, 3);
+  assert.deepEqual([...previous.found].sort(), ['Amber', 'Amethyst', 'Aqua', 'Lemon', 'Mint']);
+  save = JSON.stringify({ cleared: 0, found: ['Amethyst', 'Aqua'] });
+  assert.deepEqual([...openHearts(storage).found].sort(), ['Amethyst', 'Aqua']);
 });
 
 test('Invalid or disabled storage leaves From Lolo, With Love playable', () => {
@@ -374,7 +381,7 @@ test('Invalid or disabled storage leaves From Lolo, With Love playable', () => {
     assert.equal(hearts.found.size, 0);
     hearts.record(hearts.levelHeart(1), 1);
     assert.equal(hearts.cleared, 1);
-    assert.ok(hearts.found.has('Aqua'));
+    assert.ok(hearts.found.has('Amber'));
   }
 });
 

@@ -122,15 +122,15 @@
       ctx.fill();
       ctx.restore();
     }
-    return { cube, gradient, drift: drawDrift.bind(null, ctx, cube) };
+    return { cube, gradient, hue: collection.hue, drift: drawDrift.bind(null, ctx, cube) };
   }
   const { cube, gradient, drift } = brush(ctx);
 
   // A single wave from the projector lifts the cubes, reveals their inside
   // edges and lights them as they settle. Keep the crown and point in frame.
   const smooth = value => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(1, value)));
-  function drawDrift(ctx, cube, pixel, time, hue, amount) {
-    const { row, col = 3, shape: [x, y, w, h, depth, lift], warmth } = pixel;
+  function drawDrift(ctx, cube, pixel, time, hue, amount, warmth) {
+    const { row, col = 3, shape: [x, y, w, h, depth, lift] } = pixel;
     const spark = row == null;
     const delay = spark ? sparks.indexOf(pixel) * 145 : 425 + (5 - row) * 160 + col * 64;
     const age = time - delay;
@@ -171,12 +171,13 @@
   function paint(elapsed = Infinity, driftTime = 0, amount = 1) {
     ctx.clearRect(384, 288, 448, 464);
     for (const pixel of pixels) {
-      const { shape, warmth, start = 0 } = pixel;
+      const { shape, start = 0 } = pixel;
       const age = elapsed - start;
       if (age >= 0) pixel.palette = current;
       const hue = collection.hue(pixel.palette, pixel);
+      const warmth = collection.warmth(pixel.palette, pixel);
       const glint = age < 0 ? 0 : Math.max(0, 1 - age / 112) ** 2;
-      if (driftTime) drift(pixel, driftTime, hue, amount);
+      if (driftTime) drift(pixel, driftTime, hue, amount, warmth);
       else cube(...shape, hue, warmth, glint);
     }
     const core = ctx.createRadialGradient(604, 508, 4, 604, 508, 124);

@@ -142,6 +142,7 @@ function setupSparkShot({
     prize = null;
     round = index;
     stage = collection.stageFor(index + 1);
+    blocks.forEach((b, i) => { b.warmth = collection.warmth(stage.palette, originalBlocks[i]); });
     const options = layouts.filter(pattern => pattern[0][0] !== layout?.[0].col);
     const pattern = options[Math.floor(Math.random() * options.length)];
     // Beyond the tutorial, vary both the route and the height of each shot.
@@ -324,8 +325,9 @@ function setupSparkShot({
       pen.clearRect(380, 282, 451, 381);
       for (const b of originalBlocks) {
         const hue = collection.hue(palette, b);
-        if (idle) cube(...b.shape, hue, b.warmth, 0);
-        else drift(b, time, hue, .85);
+        const warmth = collection.warmth(palette, b);
+        if (idle) cube(...b.shape, hue, warmth, 0);
+        else drift(b, time, hue, .85, warmth);
       }
     }
     draw(0, still.matches);
