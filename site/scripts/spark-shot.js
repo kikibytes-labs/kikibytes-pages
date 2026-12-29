@@ -6,7 +6,7 @@ function setupSparkShot({
   const panel = hero.querySelector('.spark-panel');
   if (!panel) return;
   const launch = illustrationTarget(scene, 'spark-shot', 'Follow your heart');
-  launch.setAttribute('aria-label', 'Follow your heart. Play Heart Attack');
+  launch.setAttribute('aria-label', 'Follow your heart. Play From Lolo, With Love');
   const exit = hero.querySelector('.spark-exit');
   const music = window.playSiteSound?.gameMusic?.(scene,
     document.getElementById('spark-music'), hero.querySelector('.spark-mute'));
@@ -1101,7 +1101,8 @@ function setupSparkShot({
   }
 
   launch.addEventListener('click', open);
-  openNotebookGame('heart-attack', open);
+  openNotebookGame('from-lolo-with-love', open);
+  openNotebookGame('heart-attack', open); // Keep links saved before the rename working.
   exit.addEventListener('click', () => close());
   retry.addEventListener('click', event => startLevel(round, !event.detail));
   fire.addEventListener('pointerdown', event => {

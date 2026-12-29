@@ -1,9 +1,9 @@
 export const games = {
-  dash: 'Kiki’s Lab Dash', heart: 'Heart Attack', escape: 'Hamster’s Great Escape', mail: 'Postmark Panic'
+  dash: 'Kiki’s Lab Dash', heart: 'From Lolo, With Love', escape: 'Hamster’s Great Escape', mail: 'Postmark Panic'
 };
 export const clues = {
   'scan-target': 'Scan Kiki', flask: 'Heat the flask', 'mail-tube': 'Send the mail',
-  'mail-monitor': 'Postmark Panic', experiment: 'Try the button', 'spark-shot': 'Play Heart Attack',
+  'mail-monitor': 'Postmark Panic', experiment: 'Try the button', 'spark-shot': 'Play From Lolo, With Love',
   'robot-ear': 'See inside', pet: 'Pet Kiki', tune: 'Tune the TV', zap: 'Test the wire',
   mix: 'Mix the colors', lamp: 'Lights out', robot: 'Play Lab Dash', envelope: 'Find the stamp',
   'wake-flies': 'Find fireflies', 'skyline-trigger': 'Visit Skitch', 'lucky-seven': 'Paint Lucky'

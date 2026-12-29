@@ -1,14 +1,14 @@
-// One collection for Kiki's button and Heart Attack. The first fourteen levels
+// One collection for Kiki's button and From Lolo, With Love. The first fourteen levels
 // introduce the regular hearts. The fifth field marks a rare heart's debut.
 function createHeartCollection() {
   const colors = [
     // Name, hue at the crown and base, highlight color for the projector.
     ['Aqua', 201, 170, '#46fff5'],
     ['Mint', 173, 137, '#5affc7'],
-    ['Peach', 5, 46, '#ffac68'],
+    ['Amethyst', 282, 255, '#c894ff'],
     ['Amber', 14, 46, '#ffc33a'],
     ['Lime', 142, 79, '#baff4b'],
-    ['Strawberry', 332, 357, '#ff639d'],
+    ['Lemon', 66, 54, '#fff565'],
     ['Sapphire', 246, 200, '#6fbbff'],
     ['Bubblegum', 287, 343, '#ff83ed'],
     ['Glacier', 187, 221, '#a3faff'],
@@ -37,6 +37,9 @@ function createHeartCollection() {
         cleared = Math.max(cleared, data.cleared);
       }
       if (Array.isArray(data?.found)) {
+        // Preserve unlocks from before the palette changes, including merged saves.
+        if (data.found.includes('Peach')) found.add('Amethyst');
+        if (data.found.includes('Strawberry')) found.add('Lemon');
         for (const [name] of all) if (data.found.includes(name)) found.add(name);
       }
     } catch { /* Keep playing in memory when storage is unavailable. */ }

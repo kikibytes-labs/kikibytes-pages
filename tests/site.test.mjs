@@ -42,7 +42,7 @@ function openHearts(localStorage) {
 
 test('Every lab game has a hidden introduction, progress, and an accessible exit', () => {
   for (const [route, name, exit] of [
-    ['', 'Heart Attack', 'spark-exit'],
+    ['', 'From Lolo, With Love', 'spark-exit'],
     ['about', 'Hamster’s Great Escape', 'leave-circuit'],
     ['projects', 'Kiki’s Lab Dash', 'leave-arcade'],
     ['contact', 'Postmark Panic', 'leave-mail']
@@ -303,7 +303,7 @@ test('Postmark Panic resumes partial deliveries and keeps serving new routes', (
   assert.equal(route.caught, 1);
 });
 
-test('Heart Attack introduces every color, awards rare milestones and continues past Supernova', () => {
+test('From Lolo, With Love introduces every color, awards rare milestones and continues past Supernova', () => {
   const hearts = openHearts({ getItem: () => null });
   const expected = new Map([
     [15, 'Overdrive'], [25, 'Holographic'], [50, 'Golden'], [75, 'Cosmic'],
@@ -331,7 +331,7 @@ test('Heart Attack introduces every color, awards rare milestones and continues 
   assert.equal(new Set(Array.from(hearts.all, entry => entry[0])).size, 20);
 });
 
-test('Home discoveries and Heart Attack progress survive reloads without overwriting each other', () => {
+test('Home discoveries and From Lolo, With Love progress survive reloads without overwriting each other', () => {
   const store = new Map();
   const storage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
   const home = openHearts(storage);
@@ -343,10 +343,28 @@ test('Home discoveries and Heart Attack progress survive reloads without overwri
   const restored = openHearts(storage);
   assert.equal(restored.cleared, 1);
   assert.deepEqual([...restored.found].sort(), ['Aqua', 'Golden', 'Overdrive']);
-  assert.match(read(resolve(siteRoot, 'privacy/index.html')), /highest completed level in Heart Attack/);
+  assert.match(read(resolve(siteRoot, 'privacy/index.html')), /highest completed level in From Lolo, With Love/);
 });
 
-test('Invalid or disabled storage leaves Heart Attack playable', () => {
+test('Amethyst and Lemon preserve unlocks across old and merged heart collections', () => {
+  let save = JSON.stringify({ cleared: 6, found: ['Peach', 'Amber', 'Strawberry', 'Ruby'] });
+  const storage = { getItem: () => save, setItem: (_, value) => { save = value; } };
+  const hearts = openHearts(storage);
+  assert.equal(hearts.levelHeart(3)[0], 'Amethyst');
+  assert.equal(hearts.levelHeart(4)[0], 'Amber');
+  assert.equal(hearts.levelHeart(6)[0], 'Lemon');
+  assert.equal(hearts.levelHeart(12)[0], 'Ruby');
+  assert.equal(hearts.cleared, 6);
+  assert.deepEqual([...hearts.found].sort(), ['Amber', 'Amethyst', 'Lemon', 'Ruby']);
+  hearts.record(hearts.levelHeart(7), 7);
+  const updated = JSON.parse(save);
+  assert.deepEqual(updated.found.sort(), ['Amber', 'Amethyst', 'Lemon', 'Ruby', 'Sapphire']);
+  updated.found.push('Peach', 'Strawberry');
+  save = JSON.stringify(updated);
+  assert.equal(openHearts(storage).found.size, 5);
+});
+
+test('Invalid or disabled storage leaves From Lolo, With Love playable', () => {
   for (const data of ['bad json', '{"cleared":-2,"found":["unknown"]}', '{"cleared":1.5}']) {
     const hearts = openHearts({
       getItem: () => data,

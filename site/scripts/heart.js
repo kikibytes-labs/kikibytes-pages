@@ -45,8 +45,8 @@
   const pixels = [...blocks, ...sparks];
   // Separate neighboring gradients, including across shuffled rounds.
   const families = [
-    ['Aqua', 'Glacier', 'Mint'], ['Strawberry', 'Ruby', 'Bubblegum'],
-    ['Peach', 'Amber', 'Sunset'], ['Sapphire', 'Nebula', 'Aurora']
+    ['Aqua', 'Glacier', 'Mint'], ['Ruby', 'Bubblegum'], ['Lime', 'Lemon'],
+    ['Amber', 'Sunset'], ['Amethyst', 'Sapphire', 'Nebula', 'Aurora']
   ];
   const family = ([name]) => families.find(group => group.includes(name)) || name;
   const center = blocks.find(b => b.row === 2 && b.col === 3);
@@ -391,7 +391,7 @@
     return cue;
   }
 
-  // Allocate the extra canvas only for a rare find. Home and Heart Attack
+  // Allocate the extra canvas only for a rare find. Home and From Lolo, With Love
   // take turns using it, and the closing game always restores the Home heart.
   let layer, snapshot, special, entered, lastDraw;
   function rareDrawing(palette) {

@@ -56,14 +56,14 @@ const labClues = (() => {
       message: 'I hid six special hearts in Kiki’s projector. Keep pressing the red button. Can you find the one with a tiny planet?'
     },
     {
-      id: 'spark-shot', route: '/', mood: 'spark', label: 'Play Heart Attack',
+      id: 'spark-shot', route: '/', mood: 'spark', label: 'Play From Lolo, With Love',
       sketch: 'heart',
       lead: 'Kiki left me a blueprint for a heart.',
       question: 'Where are the pieces?',
       detail: 'I can build them out of light!',
       reply: 'Tap the glowing heart. When my spark turns green, press Kiki’s red button.',
       verdict: 'Five good shots and a little teamwork.',
-      message: 'Tap the glowing heart to play Heart Attack with me. When my spark turns green, press Kiki’s red button!'
+      message: 'Tap the glowing heart to play From Lolo, With Love. When my spark turns green, press Kiki’s red button!'
     },
     {
       id: 'robot-ear', route: '/projects/', mood: 'wink', label: 'See inside',

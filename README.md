@@ -63,11 +63,11 @@ Postmark Panic has six stops per route. Deliver every letter at a stop to earn i
 
 The first route teaches timing. Subsequent routes cycle through matching seals to two slots, matching three, and express runs. Completing a route changes the stop order and starts a fresh stamp collection. The browser saves the route number, stop, deliveries, attempts and current gold stamps in `kiki-mail-v1`.
 
-## Heart Attack
+## From Lolo, With Love
 
-Home’s red button and Heart Attack share the palettes and milestones in `site/scripts/heart-collection.js`. Each regular button press has an 8% chance of revealing a rare heart. A rare find is followed by a regular color. The first 14 game levels introduce all the regular hearts. Each win starts the next level after the reveal. The heart splits into 5 to 10 sections as difficulty increases. Rare hearts appear at levels 15, 25, 50, 75, 100 and 150, then cycle every 25 levels.
+Home’s red button and From Lolo, With Love share the palettes and milestones in `site/scripts/heart-collection.js`. Each regular button press has an 8% chance of revealing a rare heart. A rare find is followed by a regular color. The first 14 game levels introduce all the regular hearts. Each win starts the next level after the reveal. The heart splits into 5 to 10 sections as difficulty increases. Rare hearts appear at levels 15, 25, 50, 75, 100 and 150, then cycle every 25 levels.
 
-The browser stores the names of discovered hearts and the highest cleared level in `kiki-hearts-v1` in local storage. Opening Heart Attack resumes at the next unfinished level. If storage is unavailable, progress lasts for the current page visit. The studio report counts newly cleared levels and first-time rare finds separately from the local save.
+The browser stores the names of discovered hearts and the highest cleared level in `kiki-hearts-v1` in local storage. Opening From Lolo, With Love resumes at the next unfinished level. If storage is unavailable, progress lasts for the current page visit. The studio report counts newly cleared levels and first-time rare finds separately from the local save.
 
 ## Private game report
 
@@ -89,7 +89,7 @@ curl -i http://localhost:8787/api/lab-events \
 ### Reading the numbers
 
 - The first game opened in a tab starts a play session. Two boolean flags in session and local storage count whether that browser has played before. Sessions can include repeat visitors, automated play and studio testing. They cannot identify unique people.
-- Lab Dash counts runs that reach game over, including zeroes. Milestones are cumulative within a run. Heart Attack counts cleared levels, Hamster’s Great Escape records cumulative scores after each escape and Postmark Panic measures successful letters divided by attempts. Clues and rare hearts count new discoveries in a browser save. Reloading a save does not backfill past results.
+- Lab Dash counts runs that reach game over, including zeroes. Milestones are cumulative within a run. From Lolo, With Love counts cleared levels, Hamster’s Great Escape records cumulative scores after each escape and Postmark Panic measures successful letters divided by attempts. Clues and rare hearts count new discoveries in a browser save. Reloading a save does not backfill past results.
 - Each activity batch contains only allowlisted counters and integers. The browser sends up to 32 events after 15 seconds, when full or when leaving the page. No polling or retries. Browser Global Privacy Control and Do Not Track signals disable game reporting. Play and saving continue if reporting fails.
 - D1 stores the count, total and peak per metric and UTC day. New batches prune days outside the 90-day window. The Worker limits accepted batches per edge location to reduce write spikes. Browser reports are best-effort, unverified and unsuitable for prizes. No names, IPs, visitor identifiers or full save files are stored in the report.
 
