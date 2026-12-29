@@ -77,62 +77,7 @@ function syncLabProgress(keys) {
   document.body.append(frame);
 }
 
-function setupLabProgress() {
-  const keys = ['lab-discoveries', 'kiki-hearts-v1', 'kiki-lab-dash-best', 'kiki-circuit-v1', 'kiki-mail-v1'];
-  syncLabProgress(keys);
-  const panel = document.getElementById('saved-progress');
-  if (!panel) return;
-  const message = panel.querySelector('p');
-  const scores = panel.querySelector('dl');
-  function refresh() {
-    if (!panel.open) return;
-    scores.replaceChildren();
-    function row(name, value) {
-      const label = document.createElement('dt');
-      const result = document.createElement('dd');
-      label.textContent = name;
-      result.textContent = value;
-      scores.append(label, result);
-    }
-    let unreadable = false;
-    function readRecord(value) {
-      try {
-        return JSON.parse(value);
-      } catch {
-        unreadable = true;
-        return null;
-      }
-    }
-    try {
-      const [clues, hearts, dash, escape, mail] = keys.map(key => localStorage.getItem(key));
-      const set = new Set((clues || sessionStorage.getItem(keys[0]) || '').split(',').filter(Boolean));
-      const collection = readRecord(hearts);
-      const puzzle = readRecord(escape);
-      const route = readRecord(mail);
-      if (set.size) row('Lab secrets', set.size + ' found');
-      if (collection?.found?.length) row('Hearts', collection.found.length + ' collected');
-      if (collection?.cleared) row('Heart Attack', 'Level ' + (collection.cleared + 1));
-      if (Number(dash) > 0) row('Kiki’s Lab Dash', 'Best ' + dash);
-      if (puzzle) row('Hamster’s Great Escape', 'Level ' + puzzle.level + ' · ' + puzzle.score + ' pts');
-      if (route) row('Postmark Panic', 'Route ' + (route.lap || 1) + ', stop ' + (route.index + 1));
-      message.textContent = scores.childElementCount
-        ? 'Saved in this browser.'
-        : 'No progress saved in this browser yet.';
-      if (unreadable) message.textContent = 'Some saves couldn’t be read.';
-    } catch {
-      message.textContent = 'Some saves couldn’t be read. Check that this browser allows site storage.';
-    }
-  }
-
-  panel.hidden = false;
-  panel.addEventListener('toggle', refresh);
-  window.addEventListener('pageshow', refresh);
-  window.addEventListener('storage', refresh);
-  window.addEventListener('lab-progress', refresh);
-  window.addEventListener('lab-restored', refresh);
-  if (location.hash === '#saved-progress') panel.open = true;
-}
-setupLabProgress();
+syncLabProgress(['lab-discoveries', 'kiki-hearts-v1', 'kiki-lab-dash-best', 'kiki-circuit-v1', 'kiki-mail-v1']);
 
 const menuToggle = document.querySelector('.menu-toggle');
 const siteMenu = document.querySelector('#site-menu');

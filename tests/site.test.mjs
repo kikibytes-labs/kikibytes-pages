@@ -717,7 +717,7 @@ test('The storage frame only loads the local save helper and stays out of search
   const html = read(storageFrame);
   assertBalancedMarkup(storageFrame, html);
   assert.match(html, /<meta name="robots" content="noindex">/);
-  assert.deepEqual(htmlReferences(html).map(item => item.value), ['/scripts/lab-storage.js?v=1', '/#saved-progress']);
+  assert.deepEqual(htmlReferences(html).map(item => item.value), ['/scripts/lab-storage.js?v=1', '/']);
   const headers = read(resolve(siteRoot, '_headers'));
   assert.ok(headers.includes("frame-ancestors 'none'; frame-src https://kikibytes.com/lab-storage/ https://www.kikibytes.com/lab-storage/;"));
   assert.ok(headers.includes("/lab-storage/\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors https://kikibytes.com https://www.kikibytes.com;"));

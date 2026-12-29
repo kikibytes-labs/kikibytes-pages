@@ -53,7 +53,7 @@ Keep source images, temporary exports, generated output, and private notes out o
 
 ## Lab games
 
-On Home, expand Saved progress under Lolo to see this browser’s records. Browser visits use `https://www.kikibytes.com`. The first visit checks the other hostname for earlier saves through a hidden, same-site storage document. Only the five game records pass between these two origins via browser messages. The `lab-imported-v1` flag skips the check after success. Older standalone installations on the bare hostname stay in their app window and use the helper to keep progress available on www. No cross-device account or server storage is involved.
+Browser visits use `https://www.kikibytes.com`. The first visit checks the other hostname for earlier saves through a hidden, same-site storage document. Only the five game records pass between these two origins via browser messages. The `lab-imported-v1` flag skips the check after success. Older standalone installations on the bare hostname stay in their app window and use the helper to keep progress available on www. No cross-device account or server storage is involved.
 
 Hamster’s turn counter starts at zero on entry and on each new level. The saved board keeps its full move count for scoring.
 

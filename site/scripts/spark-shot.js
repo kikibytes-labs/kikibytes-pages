@@ -335,7 +335,6 @@ function setupSparkShot({
     collection.restore();
     shelf.querySelector('.collection-tally strong').textContent = collection.found.size + '/' + collection.all.length;
     const grid = shelf.querySelector('ul');
-    shelf.querySelector('p').hidden = collection.cleared > 0;
     if ('IntersectionObserver' in window) {
       visiblePreviews = new IntersectionObserver(entries => {
         for (const entry of entries) {
