@@ -277,10 +277,13 @@ const labClues = (() => {
       if (!handoff) hopAway();
       dismiss();
     }
+    // A restored tab may have missed a discovery made on another page.
+    refresh();
     if (solved.has(id)) return;
     solved.add(id);
     try {
       localStorage.setItem(storageKey, [...solved].join(','));
+      window.dispatchEvent(new Event('lab-progress'));
       sessionStorage.removeItem(storageKey);
     } catch { /* In memory only. */ }
     refresh();
@@ -289,6 +292,8 @@ const labClues = (() => {
   window.addEventListener('storage', event => {
     if (event.key === storageKey) refresh();
   });
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('lab-restored', refresh);
 
   // Only the actual discovery counts. Hints, automatic mail and the other
   // robot expressions should never check off a secret.

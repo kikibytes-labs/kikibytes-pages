@@ -1,6 +1,139 @@
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
+// Ordinary visits converge on www. Only the initial import and older installed
+// apps on the bare host need a connection to the other origin.
+function syncLabProgress(keys) {
+  const primary = 'https://www.kikibytes.com';
+  const alternate = 'https://kikibytes.com';
+  if (![primary, alternate].includes(location.origin) || window !== top) return;
+  const canonical = location.origin === primary;
+  const redirect = !canonical && matchMedia('(display-mode: browser)').matches;
+  const marker = 'lab-imported-v1';
+  const installed = !canonical && !redirect;
+  function goHome() {
+    const url = new URL(location.href);
+    url.hostname = 'www.kikibytes.com';
+    location.replace(url.href);
+  }
+  function snapshot() {
+    const records = keys.map(key => localStorage.getItem(key));
+    records[0] ||= sessionStorage.getItem(keys[0]);
+    return records;
+  }
+  try {
+    const imported = localStorage.getItem(marker) === '1';
+    if (canonical && imported) return;
+    if (redirect && (imported || !snapshot().some(Boolean))) return goHome();
+  } catch { return; }
+
+  const peer = canonical ? alternate : primary;
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  frame.title = 'KikiBytes game saves';
+  frame.referrerPolicy = 'no-referrer';
+  frame.src = peer + '/lab-storage/';
+  let pending;
+  function send() {
+    if (pending) return;
+    try {
+      pending = snapshot();
+      frame.contentWindow.postMessage({ labSaves: pending }, peer);
+    } catch { /* Keep the local copy when browser storage is unavailable. */ }
+  }
+  function receive(event) {
+    if (event.origin !== peer || event.source !== frame.contentWindow || !pending) return;
+    const merged = event.data?.labMerged;
+    if (!Array.isArray(merged) || merged.length !== keys.length ||
+        !merged.every(value => value === null || typeof value === 'string')) return;
+    try {
+      const local = snapshot();
+      const sent = pending;
+      pending = null;
+      if (local.some((value, i) => value !== sent[i])) return send();
+      const changed = [];
+      merged.forEach((value, i) => {
+        if (!value || value === local[i]) return;
+        localStorage.setItem(keys[i], value);
+        changed.push(keys[i]);
+      });
+      localStorage.setItem(marker, '1');
+      if (changed.length) window.dispatchEvent(new CustomEvent('lab-restored', { detail: changed }));
+      if (redirect) goHome();
+    } catch { /* Retry on a later visit. Never clear existing saves. */ }
+    if (!installed) {
+      window.removeEventListener('message', receive);
+      frame.remove();
+    }
+  }
+  window.addEventListener('message', receive);
+  frame.addEventListener('load', () => {
+    send();
+    if (!installed) return;
+    // Leaving the scope of an older installed app would open a separate tab.
+    window.addEventListener('lab-progress', send);
+    window.addEventListener('pageshow', event => { if (event.persisted) send(); });
+  }, { once: true });
+  document.body.append(frame);
+}
+
+function setupLabProgress() {
+  const keys = ['lab-discoveries', 'kiki-hearts-v1', 'kiki-lab-dash-best', 'kiki-circuit-v1', 'kiki-mail-v1'];
+  syncLabProgress(keys);
+  const panel = document.getElementById('saved-progress');
+  if (!panel) return;
+  const message = panel.querySelector('p');
+  const scores = panel.querySelector('dl');
+  function refresh() {
+    if (!panel.open) return;
+    scores.replaceChildren();
+    function row(name, value) {
+      const label = document.createElement('dt');
+      const result = document.createElement('dd');
+      label.textContent = name;
+      result.textContent = value;
+      scores.append(label, result);
+    }
+    let unreadable = false;
+    function readRecord(value) {
+      try {
+        return JSON.parse(value);
+      } catch {
+        unreadable = true;
+        return null;
+      }
+    }
+    try {
+      const [clues, hearts, dash, escape, mail] = keys.map(key => localStorage.getItem(key));
+      const set = new Set((clues || sessionStorage.getItem(keys[0]) || '').split(',').filter(Boolean));
+      const collection = readRecord(hearts);
+      const puzzle = readRecord(escape);
+      const route = readRecord(mail);
+      if (set.size) row('Lab secrets', set.size + ' found');
+      if (collection?.found?.length) row('Hearts', collection.found.length + ' collected');
+      if (collection?.cleared) row('Heart Attack', 'Level ' + (collection.cleared + 1));
+      if (Number(dash) > 0) row('Kiki’s Lab Dash', 'Best ' + dash);
+      if (puzzle) row('Hamster’s Great Escape', 'Level ' + puzzle.level + ' · ' + puzzle.score + ' pts');
+      if (route) row('Postmark Panic', 'Route ' + (route.lap || 1) + ', stop ' + (route.index + 1));
+      message.textContent = scores.childElementCount
+        ? 'Saved in this browser.'
+        : 'No progress saved in this browser yet.';
+      if (unreadable) message.textContent = 'Some saves couldn’t be read.';
+    } catch {
+      message.textContent = 'Some saves couldn’t be read. Check that this browser allows site storage.';
+    }
+  }
+
+  panel.hidden = false;
+  panel.addEventListener('toggle', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', refresh);
+  window.addEventListener('lab-progress', refresh);
+  window.addEventListener('lab-restored', refresh);
+  if (location.hash === '#saved-progress') panel.open = true;
+}
+setupLabProgress();
+
 const menuToggle = document.querySelector('.menu-toggle');
 const siteMenu = document.querySelector('#site-menu');
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');

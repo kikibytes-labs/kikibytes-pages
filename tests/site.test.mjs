@@ -61,6 +61,51 @@ test('Every lab game has a hidden introduction, progress, and an accessible exit
   }
 });
 
+test('Lab saves combine collectibles and keep entire games with the most progress', () => {
+  const source = read(resolve(siteRoot, 'scripts/lab-storage.js'));
+  const merge = runInNewContext(source + '\nmergeLabRecords', { window: null, parent: null });
+  const first = ['pet,lamp', '{"found":["Mint","Aqua"],"cleared":2}', '54',
+    '{"level":3,"score":225,"current":{"moves":2},"recent":[]}', '{"lap":1,"index":4,"tries":1,"caught":1}'];
+  const second = ['lamp,tune', '{"found":["Mint","Cosmic"],"cleared":6}', '23',
+    '{"level":4,"score":345,"current":{"moves":1},"recent":[]}', '{"lap":1,"index":2,"tries":0,"caught":0}'];
+  const merged = merge(first, second);
+  assert.deepEqual([...merged], ['lamp,pet,tune', '{"cleared":6,"found":["Aqua","Cosmic","Mint"]}', '54', second[3], first[4]]);
+  assert.deepEqual([...merge(second, first)], [...merged]);
+  assert.deepEqual([...merge(merged, first)], [...merged]);
+  const reset = '{"lap":1,"restarts":1,"index":0,"tries":0,"caught":0}';
+  assert.equal(merge(first, [null, null, null, 'bad', reset])[4], reset);
+  assert.equal(merge(first, [null, null, null, 'bad', reset])[3], first[3]);
+});
+
+test('Returning visitors skip migration and bare browser links preserve their route', () => {
+  const code = read(resolve(siteRoot, 'scripts/site.js'));
+  const setup = code.slice(code.indexOf('function syncLabProgress('), code.indexOf('const menuToggle'));
+  function visit(url, saved, browser = true) {
+    const location = new URL(url);
+    const storage = { getItem: key => saved[key] || null };
+    const window = { addEventListener() {} };
+    let result = null;
+    location.replace = href => { result = href; };
+    runInNewContext(setup, {
+      location, URL, window, top: window,
+      document: {
+        getElementById: () => null, createElement: () => ({ addEventListener() {} }),
+        body: { append: frame => { result = frame.src; } }
+      },
+      matchMedia: () => ({ matches: browser }), localStorage: storage, sessionStorage: storage
+    });
+    return result;
+  }
+  const original = 'https://kikibytes.com/about/?ref=search#find-flask';
+  const primary = 'https://www.kikibytes.com/';
+  assert.equal(visit(original, {}), primary + 'about/?ref=search#find-flask');
+  assert.equal(visit(primary, {}), 'https://kikibytes.com/lab-storage/');
+  assert.equal(visit(primary, { 'lab-imported-v1': '1' }), null);
+  assert.equal(visit(original, { 'lab-discoveries': 'pet' }), primary + 'lab-storage/');
+  assert.equal(visit(original, {}, false), primary + 'lab-storage/');
+  assert.equal(visit('http://localhost:8000/', {}), null);
+});
+
 test('Postmark Panic requires both edges of the seal inside the gold rails', () => {
   const script = read(resolve(siteRoot, 'scripts/mail-game.js'));
   const fits = runInNewContext(script + '\nmailFits');
@@ -315,7 +360,9 @@ test('Invalid or disabled storage leaves Heart Attack playable', () => {
   }
 });
 
-const pages = filesWithExtension(siteRoot, '.html');
+// The isolated storage document has no navigation, analytics or visible UI.
+const storageFrame = resolve(siteRoot, 'lab-storage/index.html');
+const pages = filesWithExtension(siteRoot, '.html').filter(file => file !== storageFrame);
 const stylesheets = filesWithExtension(siteRoot, '.css');
 const scripts = filesWithExtension(siteRoot, '.js');
 const assetRoot = resolve(siteRoot, 'assets');
@@ -666,8 +713,18 @@ test('public routes expose consistent search and social metadata', () => {
   }
 });
 
+test('The storage frame only loads the local save helper and stays out of search', () => {
+  const html = read(storageFrame);
+  assertBalancedMarkup(storageFrame, html);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.deepEqual(htmlReferences(html).map(item => item.value), ['/scripts/lab-storage.js?v=1', '/#saved-progress']);
+  const headers = read(resolve(siteRoot, '_headers'));
+  assert.ok(headers.includes("frame-ancestors 'none'; frame-src https://kikibytes.com/lab-storage/ https://www.kikibytes.com/lab-storage/;"));
+  assert.ok(headers.includes("/lab-storage/\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors https://kikibytes.com https://www.kikibytes.com;"));
+});
+
 test('all local HTML and CSS references stay inside site/ and resolve', () => {
-  for (const page of pages) {
+  for (const page of [...pages, storageFrame]) {
     for (const { value } of htmlReferences(read(page))) {
       assertLocalReferenceResolves(page, value);
     }
@@ -949,6 +1006,19 @@ test('legal pages stay aligned with the current website and its data flows', () 
 
 test('the repository contains no duplicate, orphaned, or misplaced public assets', () => {
   const referencedAssets = new Set();
+
+  const manifest = resolve(siteRoot, 'site.webmanifest');
+  const { icons } = JSON.parse(read(manifest));
+  for (const size of [192, 512]) {
+    const icon = icons.find(item => item.sizes === size + 'x' + size);
+    assert.ok(icon?.purpose.includes('maskable'), 'Android needs a maskable ' + size + 'px icon');
+    const target = localTarget(manifest, icon.src);
+    const data = readFileSync(target);
+    assert.equal(data.subarray(1, 4).toString(), 'PNG');
+    assert.equal(data.readUInt32BE(16), size);
+    assert.equal(data.readUInt32BE(20), size);
+    referencedAssets.add(target);
+  }
 
   for (const page of pages) {
     for (const { value } of htmlReferences(read(page))) {

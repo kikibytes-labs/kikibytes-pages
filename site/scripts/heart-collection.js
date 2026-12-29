@@ -50,6 +50,7 @@ function createHeartCollection() {
     cleared = Math.max(cleared, level);
     try {
       localStorage.setItem(key, JSON.stringify({ cleared, found: [...found] }));
+      globalThis.dispatchEvent?.(new Event('lab-progress'));
     } catch { /* This visit still keeps its progress. */ }
   }
 

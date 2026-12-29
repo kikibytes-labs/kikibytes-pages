@@ -369,6 +369,10 @@
   window.addEventListener('storage', event => {
     if (event.key === bestKey) readBest();
   });
+  window.addEventListener('lab-restored', () => {
+    readBest();
+    if (phase !== 'closed') updateDashInfo();
+  });
   let frame, lastTime;
 
   let pixelScale = 1;
@@ -1625,7 +1629,10 @@
     if (unlock) unlockLevel(unlock);
     if (score > best) {
       best = score;
-      try { localStorage.setItem(bestKey, String(best)); } catch { /* Keep playing offline. */ }
+      try {
+        localStorage.setItem(bestKey, String(best));
+        window.dispatchEvent(new Event('lab-progress'));
+      } catch { /* Keep playing offline. */ }
     }
     updateDashInfo();
     if (unlock) {

@@ -53,6 +53,10 @@ Keep source images, temporary exports, generated output, and private notes out o
 
 ## Lab games
 
+On Home, expand Saved progress under Lolo to see this browser’s records. Browser visits use `https://www.kikibytes.com`. The first visit checks the other hostname for earlier saves through a hidden, same-site storage document. Only the five game records pass between these two origins via browser messages. The `lab-imported-v1` flag skips the check after success. Older standalone installations on the bare hostname stay in their app window and use the helper to keep progress available on www. No cross-device account or server storage is involved.
+
+Hamster’s turn counter starts at zero on entry and on each new level. The saved board keeps its full move count for scoring.
+
 Each lab game temporarily replaces the page introduction with its title, controls and progress. Close the game to restore the original links. The Projects antenna starts Kiki’s Lab Dash and the Contact monitor starts Postmark Panic. On About, cycle through the signals and tap once more when Hamster appears to tune in to Channel 7. In Hamster’s Great Escape, rotate the tubes to connect his starting spot to the exit. Its board, level and score are stored locally in `kiki-circuit-v1`. If storage is unavailable, the game keeps progress for this visit.
 
 Postmark Panic has six stops per route. Deliver every letter at a stop to earn its stamp. A stop without a miss earns gold. Each miss costs one try and each successful delivery restores one, up to three. Running out of tries clears that route’s stamps and returns the player to its first stop. After the first two stops, each pass gives you one try. Reduced motion keeps the slots fixed and allows repeated attempts within a pass.

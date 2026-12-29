@@ -634,7 +634,22 @@ canvas.crystal-heart { opacity: .93; }
 }
 .assistant-actions button { font-weight: 700; font-size: 1rem; }
 .assistant-actions .button { padding: .6rem 1.1rem; }
+.lab-saves { font-size: .94rem; color: var(--color-muted); }
+.lab-saves summary { padding-block: .6rem; font-weight: 700; }
+.lab-saves p { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.lab-saves dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .32rem .8rem;
+  max-width: 22rem;
+  margin: .6rem 0;
+  text-align: left;
+  color: var(--color-copy);
+}
+.lab-saves dl:empty { display: none; }
+.lab-saves dd { margin: 0; color: #69fff3; font-weight: 700; text-align: right; }
 @media (max-width: 740px) {
+  .lab-saves dl { margin-inline: auto; }
   .assistant {
     grid-template-columns: minmax(0,1fr);
     gap: .9rem;

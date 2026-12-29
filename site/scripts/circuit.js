@@ -178,17 +178,19 @@
   }
   const storeKey = 'kiki-circuit-v1';
   let campaign = { score: 0, level: 1, recent: [], current: null };
-  try {
-    const data = JSON.parse(localStorage.getItem(storeKey));
-    if (data && Number.isSafeInteger(data.level) && data.level > 0 && Number.isSafeInteger(data.score) && data.score >= 0 && Array.isArray(data.recent))
-      campaign = data;
+  function restoreCampaign() {
+    try {
+      const data = JSON.parse(localStorage.getItem(storeKey));
+      if (data && Number.isSafeInteger(data.level) && data.level > 0 && Number.isSafeInteger(data.score) && data.score >= 0 && Array.isArray(data.recent))
+        campaign = data;
+    } catch { /* Keep the in-memory campaign. */ }
   }
-  catch { /* Start a fresh board if local data is unavailable. */ }
 
   function save(s) {
     campaign.current = s ? { w: s.w, h: s.h, tiles: s.tiles, source: s.source, end: s.end, moves: s.moves, par: s.par } : null;
     try {
       localStorage.setItem(storeKey, JSON.stringify(campaign));
+      window.dispatchEvent(new Event('lab-progress'));
     }
     catch { /* Continue in memory. */ }
   }
@@ -236,7 +238,8 @@
     save(s);
     const size = s.h === 2 ? 38 : 30;
     const a = flow(s);
-    return { ...s, size, tubeWidth: s.h === 2 ? 20 : 16, x: (192 - s.w * size) / 2, y: 15 + floor((92 - s.h * size) / 2), flow: a, focus: bestRoute(s).next,
+    // Count turns from entry. Keep lifetime moves on this board for scoring.
+    return { ...s, turns: 0, size, tubeWidth: s.h === 2 ? 20 : 16, x: (192 - s.w * size) / 2, y: 15 + floor((92 - s.h * size) / 2), flow: a, focus: bestRoute(s).next,
       spin: s.tiles.map(() => 0), power: 0, hint: -1, hintUntil: 0, reach: a.path.length, level: campaign.level };
   }
 
@@ -254,6 +257,7 @@
       return;
     const prev = s.flow.path;
     s.tiles[k] = turn(s.tiles[k]);
+    s.turns++;
     s.moves++;
     s.hint = -1;
     s.focus = k;
@@ -436,9 +440,13 @@
     text(name.toUpperCase(), 96, 76, 2, navy);
   }
 
+  function turnCount(s) {
+    return s.turns + (s.turns === 1 ? ' turn' : ' turns');
+  }
+
   function roundHud(s) {
     const { name, accent } = difficulty(s.level);
-    const fields = ['LEVEL ' + s.level, name.toUpperCase(), s.moves + (s.moves === 1 ? ' TURN' : ' TURNS'), campaign.score + ' PTS'];
+    const fields = ['LEVEL ' + s.level, name.toUpperCase(), turnCount(s).toUpperCase(), campaign.score + ' PTS'];
     const inks = [gold, accent, '#93caff', current];
     const width = word => word.length * 6 - 1 - (word.includes(' ') ? 2 : 0);
     // Reserve the corners of the glass for music and exit.
@@ -447,7 +455,7 @@
     if (available() < 12)
       fields[3] = String(campaign.score);
     if (available() < 12)
-      fields[2] = s.moves + 'T';
+      fields[2] = s.turns + 'T';
     if (available() < 12)
       fields[0] = 'LV ' + s.level;
     const gap = available() / 3;
@@ -558,7 +566,7 @@
     const level = 'Level ' + s.level + ' · ' + difficulty(s.level).name;
     let guide = 'Tap a tube to turn it and lead Hamster to the gold exit.';
     let progress = campaign.score + ' points';
-    let secondary = '';
+    let secondary = turnCount(s);
     let label = phase === 'tuning' ? 'Channel 7. Start Hamster’s Great Escape' : 'Start Hamster’s Great Escape';
     hint.disabled = !!s.power;
     if (phase === 'play') {
@@ -568,8 +576,6 @@
         guide = 'Turn the gold tile ' + ['', 'once', 'twice', 'three times'][bestRoute(s).count] + '. Then follow the green tubes.';
       if (s.power)
         guide = 'Route complete! Run, Hamster, run!';
-      else
-        secondary = s.moves + (s.moves === 1 ? ' turn' : ' turns');
     } else if (phase === 'won') {
       guide = s.moves === s.par ? 'Perfect escape! Every turn counted.' : 'He made it! Get ready for level ' + campaign.level + '.';
       progress = '+' + s.earned + ' points';
@@ -658,6 +664,7 @@
   }
 
   window.openCircuit = () => {
+    restoreCampaign();
     openingLevel = campaign.level;
     state = board();
     phase = 'tuning';
@@ -669,6 +676,15 @@
     update();
     glass.focus({ preventScroll: true });
   };
+
+  window.addEventListener('lab-restored', event => {
+    if (phase === 'closed' || !event.detail.includes(storeKey)) return;
+    restoreCampaign();
+    openingLevel = campaign.level;
+    state = board();
+    if (phase === 'won') phase = 'play';
+    update();
+  });
 
   function close() {
     if (phase === 'closed')

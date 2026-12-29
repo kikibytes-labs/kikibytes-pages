@@ -38,7 +38,7 @@ function createMailRoute() {
   const limit = 3;
   // Unrecovered misses are saved across stops. The separate per-stop
   // attempt count still records every miss for gold stamps.
-  let misses = 0;
+  let misses = 0, restarts = 0;
   let lap = 1, levels = itinerary(lap), index = 0, caught = 0, tries = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -50,6 +50,7 @@ function createMailRoute() {
       lap = savedLap;
       levels = route;
       ({ index, caught, tries } = saved);
+      if (Number.isSafeInteger(saved.restarts) && saved.restarts >= 0) restarts = saved.restarts;
       if (Number.isInteger(saved.misses) && saved.misses >= 0 && saved.misses < limit) {
         misses = saved.misses;
       }
@@ -77,6 +78,8 @@ function createMailRoute() {
       index = 0;
       misses = 0;
       if (complete) lap++;
+      // A real restart must supersede the old, further-along stop.
+      restarts = complete ? 0 : restarts + 1;
       levels = itinerary(lap);
     }
     if (delivered || failed) {
@@ -85,7 +88,8 @@ function createMailRoute() {
     }
     try {
       const gold = levels.filter(stop => stop.gold).map(stop => stop.stamp);
-      localStorage.setItem(key, JSON.stringify({ lap, index, caught, tries, misses, gold }));
+      localStorage.setItem(key, JSON.stringify({ lap, restarts, index, caught, tries, misses, gold }));
+      globalThis.dispatchEvent?.(new Event('lab-progress'));
     } catch { /* Keep the current delivery in memory. */ }
     return { attempts, state: failed ? 'failed' : !success ? 'miss' : complete ? 'win' : delivered ? 'delivered' : 'caught' };
   }
@@ -144,7 +148,15 @@ function mailFits(envelope, slot) {
 function setupMailGame(scene, schedule) {
   const monitor = scene.querySelector('.mail-monitor');
   if (!monitor) return;
-  const route = createMailRoute();
+  let route = createMailRoute();
+  window.addEventListener('lab-restored', event => {
+    if (!event.detail.includes('kiki-mail-v1')) return;
+    route = createMailRoute();
+    if (scene.dataset.catch) {
+      stopMotion();
+      show('intro');
+    }
+  });
   const info = monitorPanel(scene);
   const leave = scene.querySelector('.leave-mail');
   const mute = scene.querySelector('.mail-mute');
