@@ -251,6 +251,16 @@ function addIllustrationButton(scene, className, label, play) {
   return button;
 }
 
+// Consume notebook shortcuts once. Opening a game doesn't count as finding
+// its hidden control, and reloading after exit should show the regular page.
+function openNotebookGame(name, open) {
+  const url = new URL(location.href);
+  if (url.searchParams.get('play') !== name) return;
+  url.searchParams.delete('play');
+  history.replaceState(history.state, '', url);
+  open();
+}
+
 // Keep each game's instructions beside its monitor and the original intro
 // intact for exit, including links and any interactive controls.
 function monitorPanel(scene) {

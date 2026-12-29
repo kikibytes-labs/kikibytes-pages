@@ -2009,6 +2009,7 @@
     music?.pause();
   });
   window.addEventListener('pageshow', syncMusic);
+  openNotebookGame('lab-dash', openGame);
   reducedMotionQuery.addEventListener('change', () => {
     if (phase === 'running' || phase === 'paused') {
       reset();

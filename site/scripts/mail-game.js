@@ -517,15 +517,22 @@ function setupMailGame(scene, schedule) {
       recordPress();
     }
   });
+  function openGame() {
+    monitor.querySelector('.play-hint').getAnimations().forEach(animation => animation.cancel());
+    leave.hidden = mute.hidden = false;
+    show('intro');
+    schedule(false);
+    const lastNote = mailGameSound('intro');
+    music?.setVolume(.15, lastNote);
+  }
+  openNotebookGame('postmark-panic', () => {
+    openGame();
+    monitor.focus({ preventScroll: true });
+  });
   monitor.addEventListener('click', event => {
     const state = scene.dataset.catch;
     if (!state) {
-      monitor.querySelector('.play-hint').getAnimations().forEach(animation => animation.cancel());
-      leave.hidden = mute.hidden = false;
-      show('intro');
-      schedule(false);
-      const lastNote = mailGameSound('intro');
-      music?.setVolume(.15, lastNote);
+      openGame();
     } else if (state === 'round') {
       // A tap to skip the pause can finish just after the automatic launch.
       if (press || !event.detail) catchLetter();

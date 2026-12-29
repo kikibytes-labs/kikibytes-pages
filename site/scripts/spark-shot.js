@@ -211,7 +211,7 @@ function setupSparkShot({
     if (!still.matches) entrance = { image: rememberFrame(), start: performance.now() };
     hero.classList.add('spark-open');
     hero.setAttribute('aria-labelledby', title.id);
-    startLevel(collection.cleared, !event.detail);
+    startLevel(collection.cleared, !event?.detail);
     if (hero.getBoundingClientRect().top < (document.querySelector('.site-header')?.offsetHeight ?? 0)) {
       hero.scrollIntoView({ block: 'start', behavior: still.matches ? 'instant' : 'smooth' });
     }
@@ -1099,6 +1099,7 @@ function setupSparkShot({
   }
 
   launch.addEventListener('click', open);
+  openNotebookGame('heart-attack', open);
   exit.addEventListener('click', () => close());
   retry.addEventListener('click', event => startLevel(round, !event.detail));
   fire.addEventListener('pointerdown', event => {

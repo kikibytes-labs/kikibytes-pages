@@ -2008,6 +2008,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 .story-copy em { font: 550 1.13em/1.25 var(--font-display); color: #95421f; }
 .story-copy .story-home {
   color: #114f97;
+  text-wrap: balance;
   font: 600 1.14em/1.3 var(--font-display);
   margin-top: .7em;
   text-decoration: underline;
@@ -2020,7 +2021,6 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   border: 0;
   padding: 0;
   text-align: left;
-  text-wrap: balance;
 }
 .story-flyleaf svg { width: 38%; transform: rotate(-8deg); }
 .story-rings {
@@ -2156,7 +2156,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
     border: 0;
   }
   .story-art { height: min(56cqw,27dvh); flex: 0 0 auto; margin-block: auto; }
-  .story-layout:has(.story-escape) .story-art { flex-shrink: 1; min-height: 5rem; grid-template-rows: 100%; }
+  .story-layout:has(.story-home) .story-art { flex-shrink: 1; min-height: 5rem; grid-template-rows: 100%; }
   .story-copy {
     display: block;
     height: auto;
