@@ -23,9 +23,8 @@
   const { sin, cos, PI, round, abs, random, floor, min, max } = Math;
   const clamp = (v, lo, hi) => max(lo, min(hi, v));
   const pick = a => a[floor(random() * a.length)];
-  const cyan = '#60f5ff', gold = '#ffbf4e', lime = '#65ffb4', violet = '#c398ff', white = '#fff8df', navy = '#040e26';
-  const current = '#44ffb1';
-  const colors = [cyan, gold, lime, violet];
+  const cyan = '#60f5ff', gold = '#ffbf4e', blue = '#50c5ff', violet = '#c398ff', white = '#fff8df', navy = '#040e26';
+  const colors = [cyan, gold, blue, violet];
   const paw = ['..y.y..','..y.y..','y.....y','y..y..y','..yyy..','.yyyyy.','.yyyyy.','..y.y..'];
   const fur = { o: '#ffac40', s: '#dc622d', p: '#ffa499', b: '#261639', w: '#fff8dc', l: '#ffdb79' };
   const hamster = [
@@ -400,7 +399,7 @@
     tube(96, y, [40, y], [152, y], 39, true);
     for (let i = 0; i < 3; i++) {
       const x = 60 - (t * 56 + i * 17) % 49;
-      rect(x, 19 + 6 * i, 10, 2, i === 1 ? lime : cyan);
+      rect(x, 19 + 6 * i, 10, 2, i === 1 ? blue : cyan);
     }
     runner(96 + sin(t * 3) * 6, y + 1, t, 3);
     for (let i = 0; i < 3; i++) {
@@ -448,7 +447,7 @@
   }
 
   const ranks = [
-    { name: 'Easy', accent: lime },
+    { name: 'Easy', accent: blue },
     { name: 'Medium', accent: cyan },
     { name: 'Hard', accent: '#ff8370' },
     { name: 'Expert', accent: '#df9aff' }
@@ -490,7 +489,7 @@
   function roundHud(s) {
     const { name, accent } = difficulty(s.level);
     const fields = ['LEVEL ' + s.level, name.toUpperCase(), turnCount(s).toUpperCase(), campaign.score + ' PTS'];
-    const inks = [gold, accent, '#93caff', current];
+    const inks = [gold, accent, '#93caff', blue];
     const width = word => word.length * 6 - 1 - (word.includes(' ') ? 2 : 0);
     // Reserve the corners of the glass for music and exit.
     const inset = 21;
@@ -607,8 +606,8 @@
     }
     runner(96, 24 - 4 * abs(sin(t * 6)), 0, 3);
     text('HE’S FREE!', 96, 46, 2, white);
-    text('+' + state.earned + ' PTS', 96, 65, 2, current);
-    text(state.moves === state.par ? 'PERFECT ESCAPE!' : 'ESCAPE COMPLETE', 96, 90, 1, lime);
+    text('+' + state.earned + ' PTS', 96, 65, 2, blue);
+    text(state.moves === state.par ? 'PERFECT ESCAPE!' : 'ESCAPE COMPLETE', 96, 90, 1, cyan);
   }
 
   function update() {
@@ -677,8 +676,8 @@
       stars(t);
       titleRun(t);
       text('HAMSTER’S', 96, 48, 2);
-      text('GREAT ESCAPE', 96, 65, 2, lime);
-      box(55, 86, 82, 15, lime);
+      text('GREAT ESCAPE', 96, 65, 2, blue);
+      box(55, 86, 82, 15, blue);
       text('▶ START', 96, 90, 1, navy);
     } else if (phase === 'won') {
       circuitWin(t);

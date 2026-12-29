@@ -1154,7 +1154,7 @@ canvas.crystal-heart { opacity: .93; }
 .circuit-hint:disabled { opacity: .6; cursor: default; }
 .circuit-stats { gap: .25rem .75rem; }
 .circuit-stats .game-progress:first-child,
-.circuit-stats .game-progress.total { color: #44ffb1; }
+.circuit-stats .game-progress.total { color: #50c5ff; }
 @media (min-width: 701px) and (max-width: 820px) {
   .about-page .monitor-panel { width: 40%; }
   .monitor-panel .game-instructions .game-guide { font-size: clamp(.875rem, 1.94vw, 1rem); }
