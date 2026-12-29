@@ -1939,14 +1939,37 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   object-fit: contain;
   mix-blend-mode: multiply;
 }
+.story-investigation {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90%;
+  margin-right: 5%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+.story-investigation .story-drawing { flex: none; mix-blend-mode: normal; }
+.story-investigation img {
+  width: min(74%, 86cqh);
+  height: auto;
+  translate: 0 -3%;
+  /* End the drawing at Lolo’s wheels, above the trail of paw prints. */
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 77% 70%, 59% 74%, 39% 78%, 0 78%);
+  z-index: 1;
+}
 .story-art .story-heart {
-  width: auto;
+  /* Keep the cover crop proportional even on short phone screens. */
+  width: min(54%, 61cqh);
+  margin-left: max(-28%, -32cqh);
+  height: auto;
+  max-height: 100%;
   aspect-ratio: 312 / 388;
   overflow: hidden;
   filter: brightness(1.16) contrast(1.36) saturate(.84);
-  transform: rotate(-3deg);
-  /* Frame the original projector sketch on the cover's right-hand page. */
-  clip-path: polygon(1% 0,100% 0,100% 55%,88% 67%,97% 86%,84% 98%,17% 100%,17% 82%,12% 65%,12% 45%,1% 40%);
+  transform: translateY(22%) rotate(16deg);
+  /* Leave the cover's blue arrow clear of Lolo's magnifying glass. */
+  clip-path: polygon(1% 0,100% 0,100% 55%,88% 67%,97% 86%,84% 98%,17% 100%,17% 72%,35% 66%,36% 43%,1% 40%);
   mask-image: radial-gradient(ellipse 61% 63%, black 72%, transparent 98%);
 }
 .story-pages {
@@ -2009,6 +2032,13 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   margin: .24em 0 .45em;
 }
 .story-copy p { margin: 0; }
+@media (min-width: 721px) and (min-height: 531px) {
+  .story-layout:has(.story-investigation) .story-copy {
+    font-size: clamp(.92rem, 2.23cqw, 1.18rem);
+    line-height: 1.36;
+    padding-bottom: 12%;
+  }
+}
 .story-copy p + p { margin-top: .8em; }
 .story-copy em { font: 550 1.13em/1.25 var(--font-display); color: #95421f; }
 .story-copy .story-home {

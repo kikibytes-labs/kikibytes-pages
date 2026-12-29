@@ -1,4 +1,4 @@
-// The illustrated notebook remains a working clue link without the reader.
+// The illustrated cover links to Lolo’s game without the reader.
 (() => {
   const cover = document.querySelector('.prototype');
   const dialog = document.querySelector('.lolo-story');
@@ -15,20 +15,17 @@
   const close = book.querySelector('.story-close');
   const escape = book.querySelector('.story-escape');
   const rings = pages.querySelector('.story-rings');
-  const clue = cover.querySelector('.story-home');
+  const coverLink = cover.querySelector('.story-home');
   const opener = document.createElement('button');
   opener.type = 'button';
   opener.className = 'story-opener';
   opener.setAttribute('aria-haspopup', 'dialog');
   const title = document.createElement('span');
   title.textContent = 'Meet the lab crew';
-  const thumbnail = clue.querySelector('img');
+  const thumbnail = coverLink.querySelector('img');
   thumbnail.alt = '';
   opener.append(thumbnail, title);
-  cover.append(opener);
-  clue.removeAttribute('aria-label');
-  clue.textContent = 'Follow Lolo’s clue →';
-  pages.querySelector('.story-clue').append(clue);
+  coverLink.replaceWith(opener);
   for (let i = 0; i < 8; i++) rings.append(document.createElement('i'));
 
   const still = reducedMotionQuery;
@@ -195,10 +192,6 @@
     const left = event.clientX < box.left + box.width*.45;
     if (page && left) read(page-1);
     else if (page < spreads.length-1) read(page+1);
-  });
-  clue.addEventListener('click', () => {
-    dialog.close();
-    finish();
   });
   window.addEventListener('resize', () => { if (turning) finish(); });
   still.addEventListener('change', () => { if (turning) finish(); });
