@@ -1809,7 +1809,7 @@ canvas.crystal-heart { opacity: .93; }
 .studio-story .prose { line-height: 1.6; }
 .studio-story h2 span { color: var(--color-accent); }
 .prototype { scroll-margin-block: 15vh; }
-.story-home { display: block; }
+.story-home:not([hidden]) { display: block; }
 .story-home img, .story-opener img { width: 100%; }
 .story-opener {
   display: block;
@@ -2015,6 +2015,13 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   text-underline-offset: .16em;
 }
 .story-copy .story-home:hover { color: #803911; }
+.story-escape {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  text-wrap: balance;
+}
 .story-flyleaf svg { width: 38%; transform: rotate(-8deg); }
 .story-rings {
   position: absolute;
@@ -2149,6 +2156,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
     border: 0;
   }
   .story-art { height: min(56cqw,27dvh); flex: 0 0 auto; margin-block: auto; }
+  .story-layout:has(.story-escape) .story-art { flex-shrink: 1; min-height: 5rem; grid-template-rows: 100%; }
   .story-copy {
     display: block;
     height: auto;

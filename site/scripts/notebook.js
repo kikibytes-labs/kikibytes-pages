@@ -13,6 +13,7 @@
   const back = pages.querySelector('.story-back');
   const counter = pages.querySelector('.story-count');
   const close = book.querySelector('.story-close');
+  const escape = book.querySelector('.story-escape');
   const rings = pages.querySelector('.story-rings');
   const clue = cover.querySelector('.story-home');
   const opener = document.createElement('button');
@@ -125,6 +126,7 @@
     else end();
   }
   function openStory(index) {
+    escape.hidden = !window.openCircuit;
     // Start loading the other drawings only once the reader opens.
     dialog.showModal();
     for (const drawing of pages.querySelectorAll('.story-drawing')) drawing.loading = 'eager';
@@ -132,6 +134,16 @@
     next.focus({ preventScroll:true });
   }
   opener.addEventListener('click', () => openStory(0));
+  escape.addEventListener('click', () => {
+    if (closing) return;
+    dialog.addEventListener('close', () => {
+      const stage = document.querySelector('.circuit-stage');
+      if (!stage.classList.contains('playing')) window.openCircuit();
+      else stage.querySelector('.circuit-board').focus({ preventScroll: true });
+      stage.closest('.studio-hero').scrollIntoView({ block: 'center' });
+    }, { once: true });
+    shut();
+  });
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
       if (closing) return;
