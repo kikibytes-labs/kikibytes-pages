@@ -1693,8 +1693,6 @@
     if (phase === 'ready') {
       guide = step ? 'Tap or press Space to clear one obstacle at a time.' :
         'Tap the screen or press Space to jump. Stay low when a drone flies by.';
-    } else if (phase === 'paused') {
-      guide = 'Tap the screen or press Space to resume your run.';
     } else if (phase === 'over') {
       guide = 'Tap the screen or press Space for another lap.';
     } else {

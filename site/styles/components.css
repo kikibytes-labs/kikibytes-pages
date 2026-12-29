@@ -884,7 +884,7 @@
   outline-offset: 2px;
 }
 @media (hover: hover) {
-  .play-target:hover .play-hint { opacity: 1; }
+  .play-target:hover:where(:not(.hint-dismissed)) .play-hint { opacity: 1; }
 }
 
 /* The lighting tracks the fold on the paper and the sheet underneath. */

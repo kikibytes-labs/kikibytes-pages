@@ -273,19 +273,34 @@ function addIllustrationButton(scene, className, label, play) {
 
   let reset;
   let prompt = label;
+  // Let feedback fade with its text intact. Restore the prompt on a fresh visit.
+  function restorePrompt() {
+    if (!button.classList.contains('hint-dismissed')) return;
+    hint.textContent = prompt;
+    button.classList.remove('hint-dismissed');
+  }
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') restorePrompt();
+  });
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) restorePrompt();
+  });
   button.addEventListener('click', (event) => {
     const bounds = button.getBoundingClientRect();
     const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
     const y = event.detail ? event.clientY - bounds.top : bounds.height / 2;
     window.clearTimeout(reset);
     hint.getAnimations().forEach(animation => animation.cancel());
+    button.classList.remove('hint-dismissed');
     button.classList.add('is-playing');
     const answer = play(button, x, y);
     if (className === 'lamp') prompt = answer;
     hint.textContent = answer || prompt;
     reset = window.setTimeout(() => {
       button.classList.remove('is-playing');
-      if (!button.classList.contains('hamster-signal')) hint.textContent = prompt;
+      if (hint.textContent !== prompt && !button.classList.contains('hamster-signal')) {
+        button.classList.add('hint-dismissed');
+      }
     }, 1200);
   });
   return button;
