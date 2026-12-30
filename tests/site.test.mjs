@@ -700,7 +700,7 @@ test('every page has essential metadata and accessible document landmarks', () =
     assert.match(html, /<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\btype=["']image\/png["'])(?=[^>]*\bhref=["']\/assets\/icons\/kiki-heart-192\.png["'])[^>]*>/i, `${pageName} must use the Android launcher artwork for its PNG fallback`);
     assert.match(html, /<link\b(?=[^>]*\brel=["']apple-touch-icon["'])(?=[^>]*\bhref=["']\/apple-touch-icon\.png["'])[^>]*>/i, `${pageName} must include the Apple touch icon`);
     assert.match(html, /<link\b(?=[^>]*\brel=["']manifest["'])(?=[^>]*\bhref=["']\/site\.webmanifest["'])[^>]*>/i, `${pageName} must include the web app manifest`);
-    assert.match(html, /<meta\b(?=[^>]*\bname=["']msapplication-TileImage["'])(?=[^>]*\bcontent=["']\/assets\/icons\/cat-head-favicon-192\.png["'])[^>]*>/i, `${pageName} must include the Windows tile icon`);
+    assert.match(html, /<meta\b(?=[^>]*\bname=["']msapplication-TileImage["'])(?=[^>]*\bcontent=["']\/assets\/icons\/kiki-heart-192\.png["'])[^>]*>/i, `${pageName} must include the Windows tile icon`);
     assert.match(html, /<main\b[^>]*\bid=["']main-content["'][^>]*>/i, `${pageName} is missing the main landmark`);
     assert.match(html, /<a\b(?=[^>]*\bclass=["'][^"']*\bskip-link\b[^"']*["'])(?=[^>]*\bhref=["']#main-content["'])[^>]*>/i, `${pageName} is missing a skip link to #main-content`);
     assert.equal((html.match(/<h1\b/gi) ?? []).length, 1, `${pageName} must contain exactly one h1`);
@@ -1027,12 +1027,27 @@ test('Cloudflare headers and redirects preserve deployment contracts', () => {
   }
 });
 
+test('older Android launch URLs and shortcuts resolve to the current heart artwork', () => {
+  const oldIcon = '/assets/icons/cat-head-favicon-192.png';
+  const manifest = JSON.parse(read(resolve(siteRoot, 'site.webmanifest')));
+  const icon = manifest.icons.find(item => item.sizes === '192x192').src;
+  assert.ok(!existsSync(localTarget(siteRoot, oldIcon)));
+  assert.ok(read(resolve(siteRoot, '_redirects')).split(/\r?\n/).includes(`${oldIcon} ${icon} 301`));
+  for (const page of pages) {
+    const html = read(page);
+    assert.ok(!html.includes(oldIcon), displayPath(page));
+    const shortcut = html.match(/<link\b[^>]*rel="shortcut icon"[^>]*>/i);
+    assert.equal(htmlAttribute(shortcut[0], 'href'), icon, displayPath(page));
+  }
+  const launch = read(resolve(siteRoot, 'styles/pages.css')).match(/\.lab-launch:is\([^{]+\{([^}]+)\}/);
+  assert.ok(launch[1].includes('background: ' + manifest.background_color + ';'));
+});
+
 test('referenced content images use WebP, with explicit favicon exceptions', () => {
   const sources = [...pages, ...stylesheets, ...scripts].map(read).join('\n');
   const legacyImages = [...sources.matchAll(/assets\/[^\s"')]+\.(?:png|jpe?g)/gi)]
     .map((match) => match[0])
     .filter((path) => ![
-      'assets/icons/cat-head-favicon-192.png',
       'assets/icons/kiki-heart-192.png',
       'assets/icons/kiki-heart-512.png',
     ].some((allowedPath) => path.endsWith(allowedPath)));
@@ -1165,13 +1180,6 @@ test('the repository contains no duplicate, orphaned, or misplaced public assets
   const touchIconAlpha = pngAlphaValues(touchIcon, 'apple-touch-icon.png');
   assert.ok(touchIconAlpha.has(0), 'apple-touch-icon.png must keep a transparent background');
   assert.ok(touchIconAlpha.has(255), 'apple-touch-icon.png must keep opaque artwork');
-
-  const pngFavicon = readFileSync(resolve(assetRoot, 'icons/cat-head-favicon-192.png'));
-  assert.equal(pngFavicon.readUInt32BE(16), 192, 'the PNG favicon must retain a sharp 192px source');
-  assert.equal(pngFavicon.readUInt32BE(20), 192, 'the PNG favicon must be square');
-  const pngFaviconAlpha = pngAlphaValues(pngFavicon, 'the PNG favicon');
-  assert.ok(pngFaviconAlpha.has(0), 'the PNG favicon must keep a transparent background');
-  assert.ok(pngFaviconAlpha.has(255), 'the PNG favicon must keep opaque artwork');
 
   const icoFavicon = readFileSync(resolve(siteRoot, 'favicon.ico'));
   assert.equal(icoFavicon.readUInt16LE(0), 0, 'favicon.ico has an invalid header');

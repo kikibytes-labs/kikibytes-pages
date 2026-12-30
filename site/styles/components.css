@@ -134,13 +134,15 @@
 
 /* A workbench framing the invitation */
 .lab-bench {
-  --bench-art: url("/assets/backgrounds/glassware.webp?v=3") center bottom / contain no-repeat;
+  --bench-scale: 1;
+  --glass-shift: 1.95%;
+  --bench-fade: linear-gradient(transparent, #000 38% 97%, transparent);
   background: linear-gradient(var(--color-bg), #020c26 40%, var(--color-nav));
   isolation: isolate;
   position: relative;
 }
 /* Keep the painting and the glassware controls on the same 2172 × 724 canvas. */
-.lab-bench::after, .lab-bench > .container::after, .glassware {
+.lab-bench::before, .lab-bench::after, .lab-bench > .container::after, .glassware {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -150,11 +152,26 @@
   aspect-ratio: 3;
   pointer-events: none;
 }
-.lab-bench::after {
-  background: var(--bench-art);
+/* Overlap the two ends of the bench so the glass can move independently of the scope. */
+.lab-bench::before, .lab-bench::after {
   content: "";
-  mask-image: linear-gradient(transparent, #000 38% 97%, transparent);
+  width: min(54%, 777.6px);
+  aspect-ratio: 1.62 / var(--bench-scale);
+  background: url("/assets/backgrounds/glassware.webp?v=6") right bottom / auto 100% no-repeat;
+  mask-image: var(--bench-fade);
   z-index: -3;
+}
+.lab-bench::before {
+  left: max(0px, 50% - 720px);
+  right: auto;
+  /* Background percentages use the difference between the crop and image widths. */
+  background-position-x: calc(var(--glass-shift) * var(--bench-scale) / (var(--bench-scale) - .54));
+}
+.lab-bench::after {
+  left: auto;
+  right: max(0px, 50% - 720px);
+  mask-image: var(--bench-fade), linear-gradient(90deg, transparent, #000 14%);
+  mask-composite: intersect;
 }
 /* Connect the two blue strips at row 701 of the 724px painting. */
 .lab-bench > .container::after {
@@ -164,10 +181,12 @@
   mask-image: linear-gradient(90deg, transparent 12%, #000 23% 77%, transparent 88%);
 }
 @media (min-width: 1441px) {
-  .lab-bench::after {
-    mask-image: linear-gradient(transparent, #000 38% 97%, transparent),
-      linear-gradient(90deg, transparent, #000 4% 96%, transparent);
+  .lab-bench::before {
+    mask-image: var(--bench-fade), linear-gradient(90deg, transparent, #000 4%);
     mask-composite: intersect;
+  }
+  .lab-bench::after {
+    mask-image: var(--bench-fade), linear-gradient(90deg, transparent, #000 14% 93%, transparent);
   }
 }
 /* Register the animated trace to the glass inside the oscilloscope bezel. */
@@ -229,6 +248,7 @@
   transition: opacity .18s ease;
   position: absolute;
   inset: 0;
+  translate: calc(-1 * var(--glass-shift)) 0;
 }
 /* The four streams line up with the painted rims. */
 .fizz > span {
@@ -253,7 +273,7 @@
   position: absolute;
   width: 17.496%;
   height: 35.359%;
-  left: 2.947%;
+  left: calc(2.947% - var(--glass-shift));
   top: 49.309%;
 }
 .fizz > span.gold { --rim: #ffbd49; }
@@ -280,7 +300,7 @@
 /* A 520 × 640 drawing surface aligned with the mouth at (189, 384). */
 .glassware .boom {
   position: absolute;
-  left: 0;
+  left: calc(-1 * var(--glass-shift));
   bottom: 13.812%;
   width: 23.941%;
   height: 88.398%;
@@ -292,7 +312,7 @@
 .glassware.mixing .fizz { opacity: 0; }
 .glassware .mix {
   bottom: 9%;
-  left: 2.5%;
+  left: calc(2.5% - var(--glass-shift));
   width: 18.5%;
   height: 41%;
   min-height: 44px;
@@ -312,7 +332,7 @@
   .fizz { display: none; }
 }
 
-/* Only the case moves. All three wires and the brass plugs remain in the original painting. */
+/* Only the case moves. The cable and brass plug stay in the painting. */
 .meter {
   --housing: polygon(
     81.814% 66.436%, 81.906% 65.055%, 82.182% 63.950%, 82.689% 63.260%,
@@ -1106,30 +1126,11 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
      interactive canvas to one scale, with a short blend across the join. */
   .lab-bench {
     --bench-scale: 1.8;
+    --bench-fade: linear-gradient(transparent, #000 32% 98%, transparent);
     --bench-crop: calc(100% - 100% / var(--bench-scale));
     overflow-x: clip;
   }
   .lab-bench.studio-invite { padding-bottom: calc(20.25vw * var(--bench-scale) + .75rem); }
-  .lab-bench::before, .lab-bench::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: 54%;
-    aspect-ratio: 1.62 / var(--bench-scale);
-    z-index: -3;
-    pointer-events: none;
-    background: var(--bench-art);
-    background-size: auto 100%;
-    mask-image: linear-gradient(transparent, #000 32% 98%, transparent);
-  }
-  .lab-bench::before { left: 0; background-position: left bottom; }
-  .lab-bench::after {
-    left: auto;
-    background-position: right bottom;
-    mask-image: linear-gradient(transparent, #000 32% 98%, transparent),
-      linear-gradient(90deg, transparent, #000 14%);
-    mask-composite: intersect;
-  }
   .lab-bench > .container::after {
     aspect-ratio: 3 / var(--bench-scale);
     mask-image: linear-gradient(90deg, transparent 20%, #000 35% 65%, transparent 80%);
