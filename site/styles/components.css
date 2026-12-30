@@ -140,7 +140,7 @@
   position: relative;
 }
 /* Keep the painting and the glassware controls on the same 2172 × 724 canvas. */
-.lab-bench::after, .glassware {
+.lab-bench::after, .lab-bench > .container::after, .glassware {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -155,6 +155,13 @@
   content: "";
   mask-image: linear-gradient(transparent, #000 38% 97%, transparent);
   z-index: -3;
+}
+/* Connect the two blue strips at row 701 of the 724px painting. */
+.lab-bench > .container::after {
+  content: "";
+  background: linear-gradient(transparent 95.5%, #008fff40 96.6%, #08caff 96.87%,
+    #009ef0 97.04%, #008fff30 97.24%, transparent 98%);
+  mask-image: linear-gradient(90deg, transparent 12%, #000 23% 77%, transparent 88%);
 }
 @media (min-width: 1441px) {
   .lab-bench::after {
@@ -1123,16 +1130,9 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
       linear-gradient(90deg, transparent, #000 14%);
     mask-composite: intersect;
   }
-  /* Join the two fading blue strips at row 701 of the 724px painting. */
   .lab-bench > .container::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    inset: auto 20% 0;
-    aspect-ratio: 1.8 / var(--bench-scale);
-    background: linear-gradient(transparent 95.5%, #008fff40 96.6%, #08caff 96.87%,
-      #009ef0 97.04%, #008fff30 97.24%, transparent 98%);
-    mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+    aspect-ratio: 3 / var(--bench-scale);
+    mask-image: linear-gradient(90deg, transparent 20%, #000 35% 65%, transparent 80%);
   }
   .glassware { width: calc(100% * var(--bench-scale)); right: auto; }
   .glassware .meter { translate: calc(-1 * var(--bench-crop)) 0; }
