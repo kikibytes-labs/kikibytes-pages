@@ -19,6 +19,79 @@
   }
 }
 /* Home */
+/* The installed app starts at #launch. Ordinary page visits skip the artwork. */
+.lab-launch { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-launch:is(:target, .launching) {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    overflow: hidden;
+    background: #010829;
+    animation: launch-out 1.35s ease-in-out forwards;
+  }
+  .lab-launch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #569fff38 1px, transparent 1.5px) center / 19px 19px;
+    mask-image: radial-gradient(ellipse closest-side, black, transparent 88%);
+  }
+  .launch-board {
+    position: relative;
+    width: min(57.2vw, 40.56dvh, 16.64rem);
+    aspect-ratio: 1;
+  }
+  .launch-board svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .launch-board::before,
+  .launch-board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/assets/icons/kiki-heart-512.png") center / contain no-repeat;
+  }
+  .launch-board::before {
+    z-index: 1;
+    filter: url(#launch-no-halo);
+  }
+  /* Follow the held heart's outline between the paws so only the heart beats. */
+  .launch-board::after {
+    z-index: 2;
+    clip-path: polygon(40.5% 66%, 42% 63.6%, 47.5% 63.6%, 50% 66%, 52.4% 63.6%,
+      58% 63.6%, 59.5% 66%, 58% 69%, 58.4% 71%, 56% 74%, 56% 77%,
+      54.6% 78.6%, 53% 79%, 52% 81.4%, 48% 81.4%, 47% 79%, 45% 78.6%,
+      44% 77%, 44% 74%, 41.6% 71%, 42% 69%);
+    transform-origin: 50% 72%;
+    animation: launch-heart .94s ease-in-out both;
+  }
+  .launch-burst {
+    transform-origin: 50% 72%;
+    animation: launch-sparks .65s .14s ease-out both;
+  }
+  .launch-burst + .launch-burst { animation-delay: .42s; }
+  @keyframes launch-heart {
+    0%, 40%, 100% { transform: scale(1); filter: brightness(1); }
+    23% { transform: scale(1.15); filter: brightness(1.35); }
+    57% { transform: scale(1.23); filter: brightness(1.6); }
+  }
+  @keyframes launch-sparks {
+    from { transform: scale(.47); opacity: 0; }
+    32%, 55% { opacity: 1; }
+    to { transform: translateY(-6%) scale(1.18); opacity: 0; }
+  }
+  @keyframes launch-out {
+    0%, 72% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+}
 /* Register both details to the full painting, including the left extension. */
 .heart-plan, .gem-glints {
   position: absolute;
@@ -2139,19 +2212,20 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 .story-back:disabled { visibility: hidden; }
 .story-close {
   position: absolute;
-  right: -.9rem;
-  top: -1.1rem;
+  right: -10px;
+  top: -10px;
   z-index: 5;
-  font: 500 1.85rem/1 var(--font-display);
+  appearance: none;
   background: #112a56;
   color: #fff7e5;
   border: 2px solid #79dafa;
-  box-shadow: 0 3px 4px #33190152;
+  box-shadow: 0 0 0 3px #14234a, 0 3px 5px #01031780;
 }
+.story-close svg { display: block; }
 .story-pages :focus-visible { outline-color: #104e9a; }
 @media (max-width: 720px) and (orientation: portrait), (max-width: 560px) {
   .lolo-story { width: min(88vw, 25.5rem); inset-block-start: 60px; }
-  .story-tabs { left: 4%; right: 12%; gap: clamp(4px, 1.3vw, 6px); }
+  .story-tabs { left: 4%; right: max(12%, 42px); gap: clamp(4px, 1.3vw, 6px); }
   .story-tabs button {
     flex-direction: column;
     font-size: clamp(.74rem,3.6vw,.95rem);
@@ -2223,7 +2297,7 @@ html:has(.lolo-story[open]) { overflow: hidden; }
   .story-rings { left: .5%; width: 15%; }
   .story-rings i { height: 46%; }
   .story-turns { inset: auto 6% 2% 10%; }
-  .story-close { top: -2.25rem; right: -.9rem; width: 42px; height: 42px; }
+  .story-close { top: -16px; right: -12px; box-shadow: 0 0 0 2px #14234a, 0 3px 5px #01031780; }
   @media (max-height: 640px) {
     .story-art { height: 23dvh; }
     .story-copy { padding-top: .4rem; font-size: .925rem; line-height: 1.35; }

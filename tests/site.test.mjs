@@ -524,9 +524,13 @@ function htmlReferences(html) {
     references.push({ attribute: match[1].toLowerCase(), value: match[3].trim() });
   }
 
-  // Some illustrated banners are used only when sharing a page.
+  // Include platform tiles and social images referenced only in metadata.
   for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
     const attribute = htmlAttribute(tag, 'property') ?? htmlAttribute(tag, 'name');
+    if (attribute === 'msapplication-TileImage') {
+      references.push({ attribute, value: htmlAttribute(tag, 'content') });
+      continue;
+    }
     if (attribute !== 'og:image' && attribute !== 'twitter:image') continue;
     const url = new URL(htmlAttribute(tag, 'content'));
     assert.equal(url.origin, 'https://www.kikibytes.com', 'Social images must be self-hosted');
@@ -693,7 +697,7 @@ test('every page has essential metadata and accessible document landmarks', () =
     assert.match(html, /<title>\s*[^<]+\s*<\/title>/i, `${pageName} is missing a document title`);
     assert.match(html, /<link\b(?=[^>]*\brel=["'][^"']*\bicon\b[^"']*["'])[^>]*>/i, `${pageName} is missing a favicon`);
     assert.match(html, /<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\bhref=["']\/favicon\.ico["'])(?=[^>]*\btype=["']image\/x-icon["'])(?=[^>]*\bsizes=["']16x16 32x32 48x48 96x96["'])[^>]*>/i, `${pageName} must reference the root multi-size ICO`);
-    assert.match(html, /<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\btype=["']image\/png["'])(?=[^>]*\bhref=["']\/assets\/icons\/cat-head-favicon-192\.png["'])[^>]*>/i, `${pageName} must include the sharp PNG favicon fallback`);
+    assert.match(html, /<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\btype=["']image\/png["'])(?=[^>]*\bhref=["']\/assets\/icons\/kiki-heart-192\.png["'])[^>]*>/i, `${pageName} must use the Android launcher artwork for its PNG fallback`);
     assert.match(html, /<link\b(?=[^>]*\brel=["']apple-touch-icon["'])(?=[^>]*\bhref=["']\/apple-touch-icon\.png["'])[^>]*>/i, `${pageName} must include the Apple touch icon`);
     assert.match(html, /<link\b(?=[^>]*\brel=["']manifest["'])(?=[^>]*\bhref=["']\/site\.webmanifest["'])[^>]*>/i, `${pageName} must include the web app manifest`);
     assert.match(html, /<meta\b(?=[^>]*\bname=["']msapplication-TileImage["'])(?=[^>]*\bcontent=["']\/assets\/icons\/cat-head-favicon-192\.png["'])[^>]*>/i, `${pageName} must include the Windows tile icon`);
@@ -1029,6 +1033,8 @@ test('referenced content images use WebP, with explicit favicon exceptions', () 
     .map((match) => match[0])
     .filter((path) => ![
       'assets/icons/cat-head-favicon-192.png',
+      'assets/icons/kiki-heart-192.png',
+      'assets/icons/kiki-heart-512.png',
     ].some((allowedPath) => path.endsWith(allowedPath)));
 
   assert.deepEqual(legacyImages, []);
@@ -1086,10 +1092,14 @@ test('the repository contains no duplicate, orphaned, or misplaced public assets
   const referencedAssets = new Set();
 
   const manifest = resolve(siteRoot, 'site.webmanifest');
-  const { icons } = JSON.parse(read(manifest));
+  const { icons, id, start_url } = JSON.parse(read(manifest));
+  assert.equal(id, '/', 'Keep the original installed app identity');
+  assert.equal(start_url, '/#launch');
+  assert.match(read(resolve(siteRoot, 'index.html')), /id="launch" class="lab-launch"/);
   for (const size of [192, 512]) {
     const icon = icons.find(item => item.sizes === size + 'x' + size);
     assert.ok(icon?.purpose.includes('maskable'), 'Android needs a maskable ' + size + 'px icon');
+    assert.equal(icon.src, '/assets/icons/kiki-heart-' + size + '.png');
     const target = localTarget(manifest, icon.src);
     const data = readFileSync(target);
     assert.equal(data.subarray(1, 4).toString(), 'PNG');

@@ -1,6 +1,14 @@
 document.documentElement.classList.remove('no-js');
 document.documentElement.classList.add('js');
 
+// Older Android installs still launch at / until Chrome updates their manifest.
+const launch = document.getElementById('launch');
+if (launch && !document.referrer && !location.hash && !location.search &&
+    matchMedia('(display-mode: standalone)').matches &&
+    performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  launch.classList.add('launching');
+}
+
 // Saves never depend on reporting. Keep only unsent counters in memory.
 function setupLabReporting() {
   if (!['https://www.kikibytes.com', 'https://kikibytes.com'].includes(location.origin) ||
