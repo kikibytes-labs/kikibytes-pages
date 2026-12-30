@@ -1160,6 +1160,10 @@ canvas.crystal-heart { opacity: .93; }
   overflow: clip;
 }
 .circuit-stage > * { grid-area: 1 / 1; }
+.hamster-trace {
+  transform-origin: center;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px #ff9b39ad);
+}
 .tune.hamster-signal.is-playing .play-hint { opacity: 1; }
 .circuit-stage .lab-scene {
   transform-origin: 21.355% 34.83%;

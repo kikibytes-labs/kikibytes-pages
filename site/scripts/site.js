@@ -748,11 +748,18 @@ function oscilloscope(parent) {
       ['Gold triangles', '#ffd54d', 'l16 -26 32 52 16 -26'.repeat(2)],
       ['Violet steps', '#c68aff', 'h8v-22h32v44h32v-44h32v22h24'],
       ['Mint ripples', '#63ffab', 'q8 -17 16 0t16 0q8 -49 16 0t16 0q8 -49 16 0t16 0q8 -17 16 0t16 0'],
-      // Round ears, full cheeks and two front teeth. Return to the baseline
-      // at x=128 so the next copy joins the trace as it scrolls.
-      ['Hamster', '#ffb052', 'h21q0 -10 6 -16c-9 -21 11 -34 23 -16q14 -6 28 0c12 -18 32 -5 23 16q6 6 6 16' +
-        'c13 48 -99 48 -86 0m23 -7v6m40 -6v6m-24 5h8l-4 4z m-7 9q11 4 11 -5q0 9 11 5m-16 3v6h10v-6m38 -16h21']
+      ['Hamster', '#ffc267', null]
     ];
+    const hamster = document.createElementNS(svgNS, 'g');
+    hamster.classList.add('hamster-trace');
+    for (const x of [0, 128]) {
+      const face = document.createElementNS(svgNS, 'use');
+      face.setAttribute('href', '#hamster-trace');
+      face.setAttribute('x', x);
+      face.setAttribute('width', 128);
+      face.setAttribute('height', 100);
+      hamster.append(face);
+    }
     let index = 0;
     let pulse;
     reducedMotionQuery.addEventListener('change', () => pulse?.cancel());
@@ -761,10 +768,13 @@ function oscilloscope(parent) {
       const launch = index === 0 && window.openCircuit;
       if (!launch) window.playSiteSound?.('signal', [1, 1.12, .9, 1.2, .82, 1.32][index]);
       const [name, color, path] = signals[index];
-      trace.setAttribute('d', 'M0 50' + path.repeat(2));
+      const isHamster = path === null;
+      const signal = isHamster ? hamster : trace;
+      if (!isHamster) trace.setAttribute('d', 'M0 50' + path.repeat(2));
+      if (strip.firstChild !== signal) strip.replaceChildren(signal);
       scope.setAttribute('color', color);
       button.setAttribute('aria-label', 'Change the signal. Now showing ' + name);
-      button.classList.toggle('hamster-signal', index === signals.length - 1);
+      button.classList.toggle('hamster-signal', isHamster);
       if (launch) {
         launch();
         return name;
@@ -772,11 +782,11 @@ function oscilloscope(parent) {
       if (!reducedMotionQuery.matches) {
         sweep.currentTime = 0;
         pulse?.cancel();
-        pulse = trace.animate([
+        pulse = signal.animate([
           { transform: 'scaleY(.2)' }, { transform: 'scaleY(1.12)' }, { transform: 'scaleY(1)' }
         ], { duration: 300, easing: 'ease-out' });
       }
-      if (index === signals.length - 1 && window.openCircuit) {
+      if (isHamster && window.openCircuit) {
         button.setAttribute('aria-label', 'Hamster! Tap once more to tune in to Channel 7.');
         return 'One more time…';
       }
