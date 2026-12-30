@@ -134,6 +134,7 @@
 
 /* A workbench framing the invitation */
 .lab-bench {
+  --bench-art: url("/assets/backgrounds/glassware.webp?v=6");
   --bench-scale: 1;
   --glass-shift: 1.95%;
   --bench-fade: linear-gradient(transparent, #000 38% 97%, transparent);
@@ -157,7 +158,7 @@
   content: "";
   width: min(54%, 777.6px);
   aspect-ratio: 1.62 / var(--bench-scale);
-  background: url("/assets/backgrounds/glassware.webp?v=6") right bottom / auto 100% no-repeat;
+  background: var(--bench-art) right bottom / auto 100% no-repeat;
   mask-image: var(--bench-fade);
   z-index: -3;
 }
@@ -370,7 +371,7 @@
     linear-gradient(transparent 83.3%, #5e3745 83.6%, #49304a 84.2%, #2b1c39 85.5%, #231936 87%, #1d183a 88%),
     radial-gradient(ellipse 10% 35% at 88% 62%, #281728, #0d1025 74%, #070d24);
 }
-.scope-case::before { background: var(--bench-art); }
+.scope-case::before { background: var(--bench-art) center bottom / contain no-repeat; }
 .glassware .zap {
   right: 4%;
   bottom: 9%;
