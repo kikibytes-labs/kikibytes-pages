@@ -1680,7 +1680,7 @@ canvas.crystal-heart { opacity: .93; }
   background:
     url("/assets/icons/detective-face.svg") 49% 45% / 61% auto,
     radial-gradient(ellipse at 50% 48%, #0696cc50, transparent 42%),
-    url("/assets/illustrations/monitor.webp") center / contain;
+    url("/assets/illustrations/monitor.webp?v=2") center / contain;
   background-repeat: no-repeat;
   filter: drop-shadow(0 1px 1px #020317d9) drop-shadow(1px 4px 4px #0208218a);
   animation: lolo-arrives .4s ease-out;
@@ -1700,7 +1700,7 @@ canvas.crystal-heart { opacity: .93; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask: url("/assets/illustrations/monitor.webp") center / contain no-repeat;
+  mask: url("/assets/illustrations/monitor.webp?v=2") center / contain no-repeat;
   background: radial-gradient(ellipse 46% 60% at var(--source), var(--bounce), transparent 77%),
     linear-gradient(145deg, #fff5c44d, transparent 38% 64%, #03103240);
 }
