@@ -17,6 +17,12 @@
   .home-page .wide-lab {
     --scene-mask: linear-gradient(90deg, transparent, #0002 5%, #000 13% 95%, transparent);
   }
+  /* Keep the rays above the period and clear of the lab equipment. */
+  :is(.home-page, .about-page) .studio-copy h1 span::after {
+    top: -.13em;
+    right: 0;
+    rotate: -30deg;
+  }
 }
 /* Home */
 /* The installed app starts at #launch. Ordinary page visits skip the artwork. */
@@ -316,9 +322,6 @@ canvas.crystal-heart { opacity: .93; }
 }
 .home-page .wide-lab > .container { display: grid; grid-template-columns: minmax(0, 1fr); }
 .home-page .studio-copy, .spark-panel { grid-area: 1 / 1; align-self: center; }
-@media (min-width: 701px) {
-  .home-page .studio-copy h1 { font-size: min(4.1vw, 3.375rem); }
-}
 .spark-open .studio-copy { visibility: hidden; pointer-events: none; opacity: 0; }
 .spark-open :is(.fireflies, .projector i) { visibility: hidden; }
 /* Grow the projection down from its top edge so Lolo rides just above the crop. */
