@@ -131,6 +131,13 @@
 /* Shared compositions */
 .section-heading { gap: 1rem; justify-content: space-between; margin-bottom: 1.75rem; }
 .section-heading h2 { margin-bottom: 0; }
+.section-heading .text-link { display: flex; align-items: center; min-height: 44px; }
+@media (min-width: 651px) {
+  .section-heading h2 { align-self: start; }
+}
+@media (max-width: 650px) {
+  .section-heading { flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+}
 
 /* A workbench framing the invitation */
 .lab-bench {
@@ -634,6 +641,7 @@
   --art-width: min(56%, calc(28.75rem * 1610 / 977));
   --scene-mask: linear-gradient(90deg, transparent, #0002 6%, #0008 12%, #000 19%);
 }
+.wide-lab .studio-copy > .text-link { display: inline-flex; align-items: center; min-height: 52px; }
 .wide-lab .lab-scene { width: var(--art-width); }
 .wide-lab .studio-scene, .wide-lab .mailroom {
   width: calc(100% * 1954 / 1610);
@@ -1148,7 +1156,7 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
   .wide-lab .studio-copy { padding-block: .25rem; }
   .wide-lab .studio-copy h1 { font-size: 6vw; }
   .wide-lab .studio-copy p { font-size: min(2.12vw, 1rem); }
-  .wide-lab .studio-copy .button { min-height: 44px; padding-block: .55rem; }
+  .wide-lab .studio-copy .button, .wide-lab .studio-copy > .text-link { min-height: 44px; padding-block: .55rem; }
 }
 @media (max-width: 700px) {
   /* Crop the middle of the bench. Match the two painted ends and the
@@ -1175,10 +1183,12 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
   .wide-lab .lab-scene { margin-right: -6%; }
   .studio-scene, .lab-scene::after { mask-image: linear-gradient(#000 91%, transparent); }
   .studio-copy { padding: .75rem 0 1.35rem; width: 100%; text-align: center; }
+  .wide-lab .studio-copy { padding-bottom: .5rem; }
   .studio-copy h1 { line-height: 1; }
   .studio-copy p { font-size: clamp(1rem, 4.4vw, 1.18rem); line-height: 1.45; margin: .85rem auto 1.1rem; max-width: 22em; }
   .studio-copy .actions { justify-content: center; }
   .studio-copy .button { font-size: .965rem; gap: .85rem; min-height: 48px; padding-inline: 1.35rem; }
+  .wide-lab .studio-copy .button, .wide-lab .studio-copy > .text-link { min-height: 48px; padding-block: .6rem; }
   .lab-scene .play-hint { font-size: .84rem; padding: .4rem .65rem; }
 }
 @media (max-width: 800px) {

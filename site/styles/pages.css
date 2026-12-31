@@ -627,8 +627,6 @@ canvas.crystal-heart { opacity: .93; }
   .spark-panel .game-guide { margin-block: .45rem .6rem; }
   .spark-progress { gap: .45em .75em; }
 }
-.projects-preview { padding-top: clamp(1.25rem, 2.2vw, 2rem); }
-.projects-preview h2 { font-size: clamp(1.75rem, 3vw, 2.65rem); }
 /* The tabby occupies the glass of the illustrated monitor. */
 .section.lab-intro { padding-bottom: .45rem; padding-top: clamp(1.5rem, 3vw, 3rem); }
 .assistant {
@@ -731,10 +729,8 @@ canvas.crystal-heart { opacity: .93; }
 }
 
 /* Projects */
-.projects-page .studio-copy p { max-width: 21em; margin-bottom: .65rem; }
-.projects-page .studio-copy .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.projects-page .studio-copy p { max-width: 21em; }
 .projects-page .studio-copy .text-link:hover span { transform: translateY(3px); }
-.catalog { padding-top: clamp(1.5rem, 3.6vw, 3rem); }
 /* Spin a round strip inside the perspective of the robot's earpiece. */
 .ear-led, .robot-leds { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1152,14 +1148,6 @@ canvas.crystal-heart { opacity: .93; }
   from { opacity: .95; transform: scale(.58); }
   to { opacity: 0; transform: scale(1.75); }
 }
-@media (max-width: 700px) {
-  :is(.about-page, .projects-page, .contact-page) .studio-hero { min-height: auto; }
-  :is(.about-page, .projects-page, .contact-page) .studio-copy { padding-bottom: .5rem; }
-  .contact-page .lab-bench { padding-top: 1.125rem; }
-  .projects-page .studio-copy p { margin: .8rem auto .2rem; }
-  .catalog { padding-top: 1.125rem; }
-}
-
 /* Keep the pixel canvas at its final resolution as the TV moves into view. */
 .circuit-stage {
   display: grid;
@@ -1364,12 +1352,20 @@ canvas.crystal-heart { opacity: .93; }
 .visor-arcade button:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -2px; }
 @media (max-width: 700px) {
   .robot-stage.is-open { mask-image: none; }
-  .robot-stage .lab-scene { margin-right: -4%; }
   .robot-stage {
-    --art-width: 113%;
+    --extra-width: 7%;
     /* Center the visor at 70.85% of the scene after the mobile crop. */
     --zoom: 4.85;
     --pan: -18.64%;
+  }
+  /* Only the room's floor can extend into the headline gap. Keep the
+     full height of the visor when Lab Dash is open. */
+  .robot-stage:not(.is-open) {
+    margin-bottom: calc(-1 * var(--extra-width) * 977 / 1610);
+  }
+  .robot-stage .lab-scene {
+    width: calc(var(--art-width) + var(--extra-width));
+    margin-right: -4%;
   }
 }
 
@@ -2668,7 +2664,10 @@ html:has(.lolo-story[open]) { overflow: hidden; }
 
 .contact-page .lab-bench { padding-bottom: clamp(10rem, 15vw, 13.5rem); }
 @media (max-width: 700px) {
-  .contact-page .lab-bench { padding-bottom: max(10rem, 23.25vw * var(--bench-scale) + .75rem); }
+  .contact-page .lab-bench {
+    padding-top: 1.125rem;
+    padding-bottom: max(10rem, 23.25vw * var(--bench-scale) + .75rem);
+  }
 }
 
 .contact-page .lab-bench .container { max-width: 46rem; }
@@ -4757,27 +4756,17 @@ html:has(.passport-view[open]) { overflow: hidden; }
   .studio-story p:not(:last-child) { margin-bottom: .7rem; }
 }
 @media (max-width: 700px) {
-  .about-page .studio-copy h1 br { display: none; }
   .contact-page .studio-copy p { margin: 1rem auto .4rem; max-width: 22em; }
   .contact-email { margin-inline: auto; }
 }
 @media (max-width: 680px) {
-  .projects-preview { padding-top: .95rem; }
-  .projects-preview .section-heading { gap: .5rem; margin-bottom: .95rem; }
-  .projects-preview h2 { font-size: clamp(1.5rem, 7.5vw, 2rem); }
-  .projects-preview h2 span { display: none; }
-  .projects-preview .text-link { align-items: center; display: flex; font-size: .89rem; min-height: 44px; }
   .contact-form { gap: 1.25rem; }
   .letter-paper { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
   .contact-form .button { justify-self: stretch; }
 }
 @media (max-width: 600px) {
   .studio-story { grid-template-columns: minmax(0,1fr); gap: 1.15rem; }
-  .studio-story h2 { font-size: clamp(1.7rem,7.6vw,2.2rem); }
   .prototype { width: min(92%,21rem); margin-inline: auto; }
-}
-@media (max-width: 365px) {
-  .projects-preview .text-link { font-size: .81rem; }
 }
 
 .catalog-tools:not([hidden]) {
@@ -4813,7 +4802,6 @@ html:has(.passport-view[open]) { overflow: hidden; }
   transform: translateY(-.09em) rotate(-45deg);
 }
 @media (max-width: 650px) {
-  .catalog .section-heading { flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
   .catalog-tools:not([hidden]) { gap: 1rem; padding-right: 1rem; }
 }
 
