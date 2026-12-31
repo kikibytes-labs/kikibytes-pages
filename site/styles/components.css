@@ -137,7 +137,8 @@
   --bench-art: url("/assets/backgrounds/glassware.webp?v=6");
   --bench-scale: 1;
   --glass-shift: 1.95%;
-  --bench-fade: linear-gradient(transparent, #000 38% 97%, transparent);
+  --bench-fade-start: 38%;
+  --bench-fade: linear-gradient(transparent, #000 var(--bench-fade-start) 94%, transparent 94.5%);
   background: linear-gradient(var(--color-bg), #020c26 40%, var(--color-nav));
   isolation: isolate;
   position: relative;
@@ -174,12 +175,13 @@
   mask-image: var(--bench-fade), linear-gradient(90deg, transparent, #000 14%);
   mask-composite: intersect;
 }
-/* Connect the two blue strips at row 701 of the 724px painting. */
+/* Finish the copper edge above the painted bends, then run one level strip across both halves. */
 .lab-bench > .container::after {
   content: "";
-  background: linear-gradient(transparent 95.5%, #008fff40 96.6%, #08caff 96.87%,
-    #009ef0 97.04%, #008fff30 97.24%, transparent 98%);
-  mask-image: linear-gradient(90deg, transparent 12%, #000 23% 77%, transparent 88%);
+  aspect-ratio: 3 / var(--bench-scale);
+  background: linear-gradient(transparent 92.9%, #501917 94%, #46161a 94.8%,
+    #683330 95%, #14070e 95.3%, #008fff45 calc(97% - 1px),
+    #12caff calc(97% - .5px), #00aff4 calc(97% + .5px), #008fff45 calc(97% + 1px), transparent 99%);
 }
 @media (min-width: 1441px) {
   .lab-bench::before {
@@ -188,6 +190,9 @@
   }
   .lab-bench::after {
     mask-image: var(--bench-fade), linear-gradient(90deg, transparent, #000 14% 93%, transparent);
+  }
+  .lab-bench > .container::after {
+    mask-image: linear-gradient(90deg, transparent, #000 2.16% 96.22%, transparent);
   }
 }
 /* Register the animated trace to the glass inside the oscilloscope bezel. */
@@ -1131,15 +1136,11 @@ main:has(.lab-bench) + .site-footer { border-top: 0; }
      interactive canvas to one scale, with a short blend across the join. */
   .lab-bench {
     --bench-scale: 1.8;
-    --bench-fade: linear-gradient(transparent, #000 32% 98%, transparent);
+    --bench-fade-start: 32%;
     --bench-crop: calc(100% - 100% / var(--bench-scale));
     overflow-x: clip;
   }
   .lab-bench.studio-invite { padding-bottom: calc(20.25vw * var(--bench-scale) + .75rem); }
-  .lab-bench > .container::after {
-    aspect-ratio: 3 / var(--bench-scale);
-    mask-image: linear-gradient(90deg, transparent 20%, #000 35% 65%, transparent 80%);
-  }
   .glassware { width: calc(100% * var(--bench-scale)); right: auto; }
   .glassware .meter { translate: calc(-1 * var(--bench-crop)) 0; }
   .glassware .zap { right: calc(4% + var(--bench-crop)); }
