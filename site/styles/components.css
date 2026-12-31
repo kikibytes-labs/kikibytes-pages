@@ -662,11 +662,7 @@
   --glow-x: 37%;
   --glow-y: 52%;
 }
-.home-page .lab-scene {
-  /* The projected heart's visible center is at x = 604 on the 1610-unit scene. */
-  --lamp-x: 37.52%;
-  --lamp-y: 19.3%;
-}
+.home-page .lab-scene { --lamp-y: 19.3%; }
 .about-page .lab-scene {
   --lamp-x: 21.75%;
   --lamp-y: 17.6%;
@@ -794,12 +790,11 @@
   transform: translate(-50%,-50%);
 }
 .lab-scene .lamp .play-hint { top: 100%; left: 65%; }
-:is(.home-page, .about-page) .lamp .play-hint {
+.about-page .lamp .play-hint {
   top: 50%;
+  left: calc(100% + .35rem);
   transform: translateY(-50%);
 }
-.home-page .lamp .play-hint { left: auto; right: 100%; }
-.about-page .lamp .play-hint { left: calc(100% + .35rem); }
 .lab-scene .lamp::before {
   position: absolute;
   content: "";
