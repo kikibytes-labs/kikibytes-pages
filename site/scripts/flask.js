@@ -308,7 +308,7 @@
     ctx.strokeStyle = '#ffe7a8';
     ctx.lineWidth = 6;
     ctx.stroke();
-    glow(906, 108, 27);
+    glow(914, 108, 27);
     ctx.restore();
   }
 

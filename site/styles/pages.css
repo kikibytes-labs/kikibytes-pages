@@ -762,6 +762,10 @@ canvas.crystal-heart { opacity: .93; }
     animation: spectrum var(--cycle) -.9s linear infinite;
     filter: drop-shadow(0 0 10px currentColor);
   }
+  /* Mirror each foot light across the sole in the painting's coordinate system. */
+  .robot-leds .foot-light {
+    filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 44px 13px currentColor);
+  }
   .robot-leds path:nth-child(2) { animation-delay: -1.5s; }
   .robot-leds path:nth-child(3) { animation-delay: -.3s; }
 }

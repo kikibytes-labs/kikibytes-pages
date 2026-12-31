@@ -680,6 +680,10 @@
   z-index: 1;
   transition: filter .28s ease;
 }
+/* The thin gold rim aliases when a standard-density screen samples the full artwork. */
+@media (max-resolution: 1.5dppx) {
+  .pendant { background-image: url("/assets/illustrations/pendant-small.webp"); }
+}
 .night .pendant {
   filter: brightness(.8) saturate(.85);
 }
