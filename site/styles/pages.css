@@ -725,7 +725,6 @@ canvas.crystal-heart { opacity: .93; }
 }
 
 /* Projects */
-.projects-page .studio-copy h1 { max-width: 4.5em; }
 .projects-page .studio-copy p { max-width: 21em; margin-bottom: .65rem; }
 .projects-page .studio-copy .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .projects-page .studio-copy .text-link:hover span { transform: translateY(3px); }
@@ -1151,7 +1150,6 @@ canvas.crystal-heart { opacity: .93; }
   :is(.about-page, .projects-page, .contact-page) .studio-hero { min-height: auto; }
   :is(.about-page, .projects-page, .contact-page) .studio-copy { padding-bottom: .5rem; }
   .contact-page .lab-bench { padding-top: 1.125rem; }
-  .projects-page .studio-copy h1 { max-width: none; }
   .projects-page .studio-copy p { margin: .8rem auto .2rem; }
   .catalog { padding-top: 1.125rem; }
 }
