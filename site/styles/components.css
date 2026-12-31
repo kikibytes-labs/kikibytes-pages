@@ -684,26 +684,40 @@
   translate: -50% 0;
   width: 13.5%;
   height: calc(var(--lamp-y) + 2.6%);
-  background: url("/assets/illustrations/pendant.webp") center bottom / 100% auto no-repeat;
+  container-type: inline-size;
+  overflow: hidden;
   pointer-events: none;
   z-index: 1;
   transition: filter .28s ease;
 }
-/* The thin gold rim aliases when a standard-density screen samples the full artwork. */
-@media (max-resolution: 1.5dppx) {
-  .pendant { background-image: url("/assets/illustrations/pendant-small.webp"); }
-}
-.night .pendant {
-  filter: brightness(.8) saturate(.85);
-}
-/* Fade only the reflector and glass to an unlit finish. Match the
-   artwork's footprint independently of the exposed cord length. */
-.pendant::after {
+/* Match the thin rim to the shade's width as well as the screen density.
+   The lit and unlit layers share a single size and image choice. */
+.pendant::before, .pendant::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   aspect-ratio: 380 / 442;
-  background: inherit;
+  background: url("/assets/illustrations/pendant-small.webp?v=2") center / 100% 100% no-repeat;
+  background-image: image-set(
+    url("/assets/illustrations/pendant-small.webp?v=2") 1.25x,
+    url("/assets/illustrations/pendant-medium.webp") 2.5x,
+    url("/assets/illustrations/pendant.webp") 3x
+  );
+}
+@container (max-width: 68px) {
+  .pendant::before, .pendant::after {
+    background-image: image-set(
+      url("/assets/illustrations/pendant-tiny.webp") 1.25x,
+      url("/assets/illustrations/pendant-small.webp?v=2") 2x,
+      url("/assets/illustrations/pendant-medium.webp") 3x
+    );
+  }
+}
+.night .pendant {
+  filter: brightness(.8) saturate(.85);
+}
+/* Fade only the reflector and glass to an unlit finish. */
+.pendant::after {
   mask-image:
     radial-gradient(ellipse 46% 6.2% at 50% 89%, #000 95%, transparent),
     radial-gradient(ellipse 13.2% 7.2% at 50% 93%, #000 96%, transparent);
